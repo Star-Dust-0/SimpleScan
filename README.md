@@ -13,14 +13,31 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/jorjanion/SimpleScan/releases/latest"><img src="https://img.shields.io/github/v/release/jorjanion/SimpleScan?color=2ea44f&label=Latest%20Release" alt="Latest Release" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" /></a>
   <a href="https://microsoft.com/windows"><img src="https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-0078D6.svg" alt="Platform: Windows 10 / 11" /></a>
   <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-9.0-512BD4.svg" alt=".NET 9.0" /></a>
+  <a href="https://github.com/jorjanion/SimpleScan"><img src="https://img.shields.io/badge/Bloatware-0%25-brightgreen.svg" alt="Zero Bloatware" /></a>
 </p>
 
 ---
 
 **SimpleScan** is a clean, lightweight, native Windows desktop application for scanning documents without bloatware, advertisements, background telemetry, or mandatory cloud logins. It works with any scanner or multifunction printer compatible with **WIA 2.0 / eSCL** (HP, Canon, Epson, Brother, and others).
+
+---
+
+## ⚡ Why SimpleScan? (The Bloatware-Free Alternative)
+
+Proprietary scanner utilities (such as *HP Smart*, *Canon IJ Scan Utility*, or *Epson Scan*) have become bloated, slow, and increasingly require mandatory user accounts and cloud connectivity just to scan a sheet of paper. **SimpleScan** gives you back full control:
+
+| Feature | Vendor Apps (HP Smart, Canon, etc.) | SimpleScan |
+| :--- | :--- | :--- |
+| **Account / Sign-In** | ❌ Mandatory cloud login | ✅ **None (€0 account / 100% offline)** |
+| **Telemetry & Tracking** | ❌ Background analytics & telemetry services | ✅ **Zero background services or telemetry** |
+| **Startup Speed** | ❌ 10-20 seconds (heavy web wrapper) | ✅ **Instant (< 1 second native .NET 9)** |
+| **Installer Size** | ❌ 200 MB – 500 MB+ | ✅ **~45 MB standalone (zero dependencies)** |
+| **OCR & Searchable PDF** | ❌ Often gated behind subscriptions | ✅ **Included free via native local Windows OCR** |
+| **Privacy** | ❌ Scanned documents may touch vendor clouds | ✅ **100% local — data never leaves your device** |
 
 ---
 

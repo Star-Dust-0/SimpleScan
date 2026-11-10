@@ -13,14 +13,31 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/jorjanion/SimpleScan/releases/latest"><img src="https://img.shields.io/github/v/release/jorjanion/SimpleScan?color=2ea44f&label=%C3%9Altima%20Versi%C3%B3n" alt="Última Versión" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" /></a>
   <a href="https://microsoft.com/windows"><img src="https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-0078D6.svg" alt="Platform: Windows 10 / 11" /></a>
   <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-9.0-512BD4.svg" alt=".NET 9.0" /></a>
+  <a href="https://github.com/jorjanion/SimpleScan"><img src="https://img.shields.io/badge/Bloatware-0%25-brightgreen.svg" alt="Sin Bloatware" /></a>
 </p>
 
 ---
 
 **SimpleScan** es una aplicación de escritorio nativa para Windows, rápida y ligera, diseñada para escanear documentos sin publicidad, bloatware ni cuentas en la nube. Funciona con cualquier escáner o impresora multifunción compatible con el estándar **WIA 2.0 / eSCL** (HP, Canon, Epson, Brother, etc.).
+
+---
+
+## ⚡ ¿Por qué SimpleScan? (La alternativa libre de bloatware)
+
+El software oficial de los fabricantes (*HP Smart*, *Canon IJ Scan Utility* o *Epson Scan*) se ha vuelto pesado, lento y frecuentemente obliga a registrarse en la nube solo para escanear un folio. **SimpleScan** te devuelve el control:
+
+| Característica | Apps de fabricantes (HP Smart, Canon, etc.) | SimpleScan |
+| :--- | :--- | :--- |
+| **Cuenta / Registro** | ❌ Inicio de sesión obligatorio en la nube | ✅ **Sin cuentas (€0 / 100% offline)** |
+| **Telemetría y rastreo** | ❌ Servicios pesados en segundo plano | ✅ **Cero telemetría y cero servicios en segundo plano** |
+| **Tiempo de inicio** | ❌ 10-20 segundos (pesadas capas web) | ✅ **Instantáneo (< 1 segundo en .NET 9 nativo)** |
+| **Tamaño de descarga** | ❌ 200 MB – 500 MB+ | ✅ **~45 MB autónomo (sin dependencias externas)** |
+| **OCR y PDF con búsqueda** | ❌ A menudo limitado o de pago | ✅ **Incluido gratis con el motor OCR nativo de Windows** |
+| **Privacidad** | ❌ Los documentos pasan por servidores de terceros | ✅ **100% local — tus documentos nunca salen del PC** |
 
 ---
 
