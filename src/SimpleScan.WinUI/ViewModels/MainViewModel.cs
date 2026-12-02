@@ -5,6 +5,7 @@ using System.Runtime.CompilerServices;
 using SimpleScan.Core.Configuration;
 using SimpleScan.Core.Export;
 using SimpleScan.Core.Models;
+using SimpleScan.Core.Processing;
 using SimpleScan.Core.Ocr;
 using SimpleScan.Core.Scanning;
 
@@ -33,11 +34,21 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private bool _promptSaveLocation = true;
     private string _defaultSaveDirectory = string.Empty;
     private string _theme = "system";
+    private string _selectedOcrLanguage = "en-US";
+    private bool _ocrAvailable = true;
     private CancellationTokenSource? _scanCancellation;
+    private readonly SemaphoreSlim _settingsGate = new(1, 1);
+    private int _settingsSavePending;
 
     public ObservableCollection<ScannerDevice> Scanners { get; } = new();
 
     public ObservableCollection<PageViewModel> Pages { get; } = new();
+
+    /// <summary>OCR languages installed on this PC. Empty when Windows OCR has none.</summary>
+    public ObservableCollection<string> OcrLanguages { get; } = new();
+
+    /// <summary>Set by the window so work that finishes off the UI thread can report back safely.</summary>
+    public Action<Action>? UiDispatch { get; set; }
 
     public ScannerDevice? SelectedScanner
     {
@@ -117,6 +128,23 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
     }
 
+    public bool OcrAvailable
+    {
+        get => _ocrAvailable;
+        private set => SetField(ref _ocrAvailable, value);
+    }
+
+    public string SelectedOcrLanguage
+    {
+        get => _selectedOcrLanguage;
+        set
+        {
+            if (string.IsNullOrWhiteSpace(value) || !SetField(ref _selectedOcrLanguage, value)) return;
+            _settings.OcrLanguage = value;
+            SaveSettings();
+        }
+    }
+
     public bool PromptSaveLocation
     {
         get => _promptSaveLocation;
@@ -176,6 +204,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         _promptSaveLocation = _settings.PromptSaveLocation;
         _defaultSaveDirectory = _settings.DefaultSaveDirectory;
         _theme = _settings.Theme;
+        _selectedOcrLanguage = _settings.OcrLanguage;
 
         Pages.CollectionChanged += (_, _) =>
         {
@@ -208,21 +237,93 @@ public sealed class MainViewModel : INotifyPropertyChanged
         if (string.IsNullOrWhiteSpace(settings.OcrLanguage)) settings.OcrLanguage = "en-US";
     }
 
+    // Settings change on every keystroke-sized step (a combo box, a toggle); write them a
+    // moment later on a worker thread instead of blocking the UI on each change.
     private void SaveSettings()
     {
-        try
+        if (Interlocked.Exchange(ref _settingsSavePending, 1) == 1) return;
+
+        _ = Task.Run(async () =>
         {
-            _settingsService.SaveSettings(_settings);
-        }
-        catch (Exception ex)
-        {
-            StatusMessage = "Could not save the settings: " + ex.Message;
-        }
+            try
+            {
+                await Task.Delay(400);
+                Interlocked.Exchange(ref _settingsSavePending, 0);
+
+                await _settingsGate.WaitAsync();
+                try
+                {
+                    if (_settingsService.SaveSettings(_settings)) return;
+
+                    string? error = _settingsService.LastError;
+                    if (error != null)
+                    {
+                        UiDispatch?.Invoke(() => StatusMessage = error);
+                    }
+                }
+                finally
+                {
+                    _settingsGate.Release();
+                }
+            }
+            catch
+            {
+                Interlocked.Exchange(ref _settingsSavePending, 0);
+            }
+        });
     }
 
     public async Task InitializeAsync()
     {
+        LoadOcrLanguages();
+
+        if (_settingsService.LastError != null)
+        {
+            StatusMessage = _settingsService.LastError;
+        }
+
         await RefreshScannersAsync();
+    }
+
+    private void LoadOcrLanguages()
+    {
+        OcrLanguages.Clear();
+
+        try
+        {
+            if (!_ocrService.IsOcrSupported()) OcrAvailable = false;
+        }
+        catch
+        {
+            OcrAvailable = false;
+        }
+
+        if (!OcrAvailable)
+        {
+            StatusMessage = "Windows OCR is not available on this PC. Install a language pack to recognize text.";
+            return;
+        }
+
+        foreach (var language in _ocrService.GetAvailableLanguages())
+        {
+            OcrLanguages.Add(language);
+        }
+
+        if (OcrLanguages.Count == 0)
+        {
+            OcrAvailable = false;
+            StatusMessage = "Windows OCR has no recognizer installed. Add one in Windows settings to recognize text.";
+            return;
+        }
+
+        if (!OcrLanguages.Contains(_selectedOcrLanguage))
+        {
+            var fallback = OcrLanguages.Contains("en-US") ? "en-US" : OcrLanguages[0];
+            _selectedOcrLanguage = fallback;
+            _settings.OcrLanguage = fallback;
+            OnPropertyChanged(nameof(SelectedOcrLanguage));
+            SaveSettings();
+        }
     }
 
     public async Task RefreshScannersAsync()
@@ -299,7 +400,15 @@ public sealed class MainViewModel : INotifyPropertyChanged
         IsScanning = true;
         _scanCancellation = new CancellationTokenSource();
         var cancellation = _scanCancellation;
-        var progress = new Progress<string>(message => StatusMessage = message);
+
+        // A scanner that stops answering must not leave every control disabled, so the timeout
+        // measures silence rather than the whole document: a feeder job reports progress per sheet.
+        DateTime lastActivity = DateTime.UtcNow;
+        var progress = new Progress<string>(message =>
+        {
+            lastActivity = DateTime.UtcNow;
+            StatusMessage = message;
+        });
 
         try
         {
@@ -308,47 +417,100 @@ public sealed class MainViewModel : INotifyPropertyChanged
                 SelectedDeviceId = SelectedScanner.Id,
                 Dpi = SelectedDpi,
                 ColorMode = SelectedColorMode,
-                EnableOcr = EnableOcr
+                Source = SelectedSource,
+                EnableOcr = EnableOcr,
+                OcrLanguage = SelectedOcrLanguage
             };
 
-            var scanTask = _scannerService.ScanPageAsync(SelectedScanner.Id, settings, progress, cancellation.Token);
+            var scanTask = _scannerService.ScanPagesAsync(SelectedScanner.Id, settings, progress, cancellation.Token);
 
-            // A WIA transfer that never returns would otherwise leave every control disabled.
-            var completed = await Task.WhenAny(scanTask, Task.Delay(ScanTimeout, cancellation.Token));
-            if (completed != scanTask)
+            while (!scanTask.IsCompleted)
             {
-                _ = scanTask.ContinueWith(t => _ = t.Exception, TaskContinuationOptions.OnlyOnFaulted);
+                await Task.WhenAny(scanTask, Task.Delay(2000));
 
-                StatusMessage = cancellation.IsCancellationRequested
-                    ? "Scan cancelled. The scanner may still be finishing the current sheet."
-                    : "The scanner did not respond within two minutes. Check that it is switched on and connected, then try again.";
+                if (scanTask.IsCompleted) break;
+
+                if (DateTime.UtcNow - lastActivity > ScanTimeout)
+                {
+                    _ = scanTask.ContinueWith(t => _ = t.Exception, TaskContinuationOptions.OnlyOnFaulted);
+
+                    StatusMessage = cancellation.IsCancellationRequested
+                        ? "Scan cancelled. The scanner may still be finishing the current sheet."
+                        : "The scanner stopped responding. Check that it is switched on and connected, then try again.";
+                    return;
+                }
+
+                if (cancellation.IsCancellationRequested)
+                {
+                    _ = scanTask.ContinueWith(t => _ = t.Exception, TaskContinuationOptions.OnlyOnFaulted);
+                    StatusMessage = "Scan cancelled. The scanner may still be finishing the current sheet.";
+                    return;
+                }
+            }
+
+            IReadOnlyList<byte[]> images = await scanTask;
+            if (images.Count == 0)
+            {
+                StatusMessage = "The scanner did not return any pages.";
                 return;
             }
 
-            byte[] imageBytes = await scanTask;
-            int pageNumber = Pages.Count + 1;
-            var scannedPage = new ScannedPage(imageBytes, pageNumber, SelectedDpi);
-
-            if (EnableOcr)
+            int added = 0;
+            foreach (byte[] imageBytes in images)
             {
-                StatusMessage = "Recognizing text with Windows OCR...";
+                cancellation.Token.ThrowIfCancellationRequested();
+
+                int pageNumber = Pages.Count + 1;
+                var scannedPage = new ScannedPage(imageBytes, pageNumber, SelectedDpi);
                 try
                 {
-                    var ocr = await _ocrService.RecognizeTextAsync(imageBytes, _settings.OcrLanguage);
-                    scannedPage.Ocr = ocr;
+                    var (width, height, _, _) = await ImageProcessingHelper.GetImageDimensionsAsync(imageBytes);
+                    scannedPage.PixelWidth = width;
+                    scannedPage.PixelHeight = height;
                 }
-                catch (Exception ocrEx)
+                catch
                 {
-                    StatusMessage = "Warning: text recognition was skipped (" + ocrEx.Message + ")";
+                    // Dimensions are informational; the scan itself is already safe.
+                }
+
+                if (EnableOcr && OcrAvailable)
+                {
+                    StatusMessage = images.Count > 1
+                        ? $"Recognizing text on page {pageNumber} with Windows OCR..."
+                        : "Recognizing text with Windows OCR...";
+                    try
+                    {
+                        scannedPage.Ocr = await _ocrService.RecognizeTextAsync(imageBytes, SelectedOcrLanguage);
+                    }
+                    catch (Exception ocrEx)
+                    {
+                        StatusMessage = "Warning: text recognition was skipped (" + ocrEx.Message + ")";
+                    }
+                }
+
+                var pageViewModel = new PageViewModel(scannedPage, pageNumber);
+
+                // The page is kept even if its preview cannot be decoded; a good scan is worth
+                // more than a thumbnail.
+                Pages.Add(pageViewModel);
+                SelectedPage = pageViewModel;
+                added++;
+
+                try
+                {
+                    await pageViewModel.LoadImagesAsync();
+                }
+                catch (Exception previewEx)
+                {
+                    StatusMessage = $"Page {pageNumber} scanned, but its preview could not be shown: {previewEx.Message}";
                 }
             }
 
-            var pageViewModel = new PageViewModel(scannedPage, pageNumber);
-            await pageViewModel.LoadImagesAsync();
-            Pages.Add(pageViewModel);
-            SelectedPage = pageViewModel;
-
-            StatusMessage = $"Page {pageNumber} scanned at {SelectedDpi} DPI.";
+            var lastPage = Pages[^1];
+            string ocrNote = lastPage.HasOcr ? $" Text recognized in {SelectedOcrLanguage}." : string.Empty;
+            StatusMessage = added == 1
+                ? $"Page {lastPage.DisplayPageNumber} scanned at {SelectedDpi} DPI.{ocrNote}"
+                : $"{added} pages scanned at {SelectedDpi} DPI.{ocrNote}";
         }
         catch (OperationCanceledException)
         {
@@ -364,6 +526,26 @@ public sealed class MainViewModel : INotifyPropertyChanged
             IsScanning = false;
             IsBusy = false;
             _scanCancellation = null;
+        }
+    }
+
+    public async Task RotateSelectedPageAsync(bool clockwise)
+    {
+        if (SelectedPage == null || IsBusy) return;
+
+        IsBusy = true;
+        try
+        {
+            if (clockwise) await SelectedPage.RotateClockwiseAsync();
+            else await SelectedPage.RotateCounterClockwiseAsync();
+
+            StatusMessage = SelectedPage.HasOcr
+                ? $"Page {SelectedPage.DisplayPageNumber} rotated. Its recognized text is kept."
+                : $"Page {SelectedPage.DisplayPageNumber} rotated.";
+        }
+        finally
+        {
+            IsBusy = false;
         }
     }
 
@@ -431,10 +613,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
     }
 
+    /// <summary>Recognized text for the whole document, as the copy button promises.</summary>
     public string BuildOcrText()
     {
-        if (SelectedPage is { HasOcr: true }) return SelectedPage.OcrText;
-
         var pagesWithText = Pages.Where(p => p.HasOcr).ToList();
         if (pagesWithText.Count == 0) return string.Empty;
         if (pagesWithText.Count == 1) return pagesWithText[0].OcrText;

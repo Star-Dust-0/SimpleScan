@@ -97,6 +97,7 @@ public class WindowsOcrService : IOcrService
 
         ct.ThrowIfCancellationRequested();
 
+        randomAccessStream.Seek(0);
         var decoder = await BitmapDecoder.CreateAsync(randomAccessStream);
         using var softwareBitmap = await decoder.GetSoftwareBitmapAsync(
             BitmapPixelFormat.Bgra8,

@@ -9,13 +9,19 @@ public enum ScanColorMode
     BlackAndWhite = 4
 }
 
+/// <summary>Where the scanner takes paper from. The numbers match the WIA document handling values.</summary>
+public enum DocumentSource
+{
+    Feeder = 1,
+    Flatbed = 2
+}
+
 public class ScanSettings
 {
     public string? SelectedDeviceId { get; set; }
     public int Dpi { get; set; } = 300;
     public ScanColorMode ColorMode { get; set; } = ScanColorMode.Color;
-    public int Brightness { get; set; } = 0;
-    public int Contrast { get; set; } = 0;
+    public DocumentSource Source { get; set; } = DocumentSource.Flatbed;
     public bool EnableOcr { get; set; } = true;
     public string OcrLanguage { get; set; } = "en-US";
     public bool PromptSaveLocation { get; set; } = true;

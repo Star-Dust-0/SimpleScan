@@ -26,8 +26,8 @@ public static class UpdateService
                 return new UpdateCheckResult(false, null, htmlUrl, "The latest release has no version tag.");
 
             string latest = tag.TrimStart('v', 'V');
-            bool available = Version.TryParse(latest, out var latestVersion)
-                             && Version.TryParse(currentVersion, out var current)
+            bool available = TryParseVersion(latest, out var latestVersion)
+                             && TryParseVersion(currentVersion, out var current)
                              && latestVersion > current;
 
             return new UpdateCheckResult(available, latest, htmlUrl, null);
@@ -36,5 +36,28 @@ public static class UpdateService
         {
             return new UpdateCheckResult(false, null, null, "Could not check for updates: " + ex.Message);
         }
+    }
+
+    /// <summary>
+    /// Compares versions with the same number of parts, so "1.2" and "1.2.0" are the same release
+    /// instead of one looking newer than the other.
+    /// </summary>
+    private static bool TryParseVersion(string? text, out Version version)
+    {
+        version = new Version(0, 0, 0, 0);
+        if (string.IsNullOrWhiteSpace(text)) return false;
+
+        string core = text.Trim().TrimStart('v', 'V');
+        int cut = core.IndexOfAny(new[] { '-', '+' });
+        if (cut >= 0) core = core[..cut];
+
+        if (!Version.TryParse(core, out var parsed)) return false;
+
+        version = new Version(
+            Math.Max(parsed.Major, 0),
+            Math.Max(parsed.Minor, 0),
+            Math.Max(parsed.Build, 0),
+            Math.Max(parsed.Revision, 0));
+        return true;
     }
 }

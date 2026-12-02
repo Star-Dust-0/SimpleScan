@@ -100,8 +100,19 @@
                                 </StackPanel>
                             </Grid>
 
+                            <StackPanel Spacing="4" Margin="0,0,0,10">
+                                <TextBlock Text="Document source" Style="{StaticResource FieldLabel}" Margin="0"/>
+                                <ComboBox x:Name="SourceCombo" HorizontalAlignment="Stretch" MinHeight="32"
+                                          ItemsSource="{Binding DocumentSources}"
+                                          SelectedItem="{Binding SelectedSource, Mode=TwoWay}"
+                                          ToolTipService.ToolTip="The feeder pulls every sheet in the tray; the flatbed scans one page at a time."/>
+                            </StackPanel>
+
                             <ToggleSwitch x:Name="OcrToggle" Header="Recognize text (OCR)"
                                           IsOn="{Binding EnableOcr, Mode=TwoWay}" Margin="0,0,0,2"/>
+                            <TextBlock x:Name="OcrUnavailableText" Text="Windows OCR is not available on this PC."
+                                       FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       TextWrapping="Wrap" Visibility="Collapsed" Margin="0,0,0,8"/>
 
                         </StackPanel>
                     </Border>
@@ -264,6 +275,14 @@
                     <TextBlock x:Name="SaveFolderText" Text="{Binding DefaultSaveDirectoryDisplay}" TextWrapping="Wrap"
                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12"/>
                     <Button Content="Change folder" Click="OnChangeFolderClick" Margin="0,4,0,0"/>
+                </StackPanel>
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Text recognition language" Style="{StaticResource FieldLabel}" Margin="0"/>
+                    <ComboBox x:Name="OcrLanguageCombo" HorizontalAlignment="Stretch"
+                              ItemsSource="{Binding OcrLanguages}" SelectedItem="{Binding SelectedOcrLanguage, Mode=TwoWay}"
+                              PlaceholderText="No OCR language installed"/>
+                    <TextBlock Text="Only languages installed in Windows are listed. Add more under Windows settings, Language and region."
+                               FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
                 </StackPanel>
                 <StackPanel Spacing="4">
                     <TextBlock Text="App theme" Style="{StaticResource FieldLabel}" Margin="0"/>

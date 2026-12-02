@@ -23,8 +23,9 @@ public class WiaScannerService : IScannerService
     private const int WiaPropIdVerticalResolution = 6148;
     private const int WiaPropIdHorizontalExtent = 6151;
     private const int WiaPropIdVerticalExtent = 6152;
-    private const int WiaPropIdBrightness = 6154;
-    private const int WiaPropIdContrast = 6155;
+    private const int WiaPropIdDocumentHandlingCapabilities = 3086;
+    private const int WiaPropIdDocumentHandlingStatus = 3087;
+    private const int WiaPropIdDocumentHandlingSelect = 3088;
 
     public Task<IReadOnlyList<ScannerDevice>> GetDevicesAsync()
     {
@@ -66,7 +67,7 @@ public class WiaScannerService : IScannerService
                                     desc.Contains("HP", StringComparison.OrdinalIgnoreCase) ||
                                     id.Contains("HP", StringComparison.OrdinalIgnoreCase);
 
-                        list.Add(new ScannerDevice(id, name, manufacturer, desc, isHp));
+                        list.Add(new ScannerDevice(id, name, manufacturer, desc, IsDefault: isHp));
                     }
                     catch
                     {
@@ -80,7 +81,7 @@ public class WiaScannerService : IScannerService
                 ReleaseComObject(manager);
             }
 
-            // Order so that HP Smart Tank or preferred devices come first
+            // Preferred (HP) devices first, then alphabetical.
             return (IReadOnlyList<ScannerDevice>)list
                 .OrderByDescending(d => d.IsDefault)
                 .ThenBy(d => d.Name)
@@ -88,13 +89,28 @@ public class WiaScannerService : IScannerService
         });
     }
 
-    public Task<byte[]> ScanPageAsync(
+    public async Task<byte[]> ScanPageAsync(
         string? deviceId,
         ScanSettings settings,
         IProgress<string>? progress = null,
         CancellationToken cancellationToken = default)
     {
-        return RunInStaThread(() =>
+        var pages = await ScanPagesAsync(deviceId, settings, progress, cancellationToken);
+        if (pages.Count == 0)
+        {
+            throw new InvalidOperationException("The scanner finished without returning image data.");
+        }
+
+        return pages[0];
+    }
+
+    public Task<IReadOnlyList<byte[]>> ScanPagesAsync(
+        string? deviceId,
+        ScanSettings settings,
+        IProgress<string>? progress = null,
+        CancellationToken cancellationToken = default)
+    {
+        return RunInStaThread<IReadOnlyList<byte[]>>(() =>
         {
             cancellationToken.ThrowIfCancellationRequested();
             progress?.Report("Connecting to the scanner...");
@@ -158,56 +174,111 @@ public class WiaScannerService : IScannerService
                 item = ((dynamic)device).Items[1];
 
                 int appliedDpi = ApplyItemProperty(item.Properties, WiaPropIdHorizontalResolution, settings.Dpi);
-                ApplyItemProperty(item.Properties, WiaPropIdVerticalResolution, appliedDpi);
-                if (appliedDpi > 0 && appliedDpi != settings.Dpi)
+                ApplyItemProperty(item.Properties, WiaPropIdVerticalResolution, appliedDpi > 0 ? appliedDpi : settings.Dpi);
+
+                if (appliedDpi <= 0)
+                {
+                    progress?.Report($"This scanner does not report its resolution. The scan may not be at {settings.Dpi} DPI.");
+                }
+                else if (appliedDpi != settings.Dpi)
                 {
                     progress?.Report($"This scanner does not support {settings.Dpi} DPI. Scanning at {appliedDpi} DPI.");
                 }
 
                 int appliedIntent = ApplyItemProperty(item.Properties, WiaPropIdCurrentIntent, (int)settings.ColorMode);
-                if (appliedIntent > 0 && appliedIntent != (int)settings.ColorMode)
+                if (appliedIntent <= 0)
+                {
+                    progress?.Report("This scanner does not report its color mode. The scan may not use the mode you chose.");
+                }
+                else if (appliedIntent != (int)settings.ColorMode)
                 {
                     progress?.Report("This scanner does not support the requested color mode. Using the closest mode it offers.");
                 }
 
-                if (settings.Brightness != 0)
+                bool fromFeeder = settings.Source == DocumentSource.Feeder;
+                if (fromFeeder)
                 {
-                    ApplyItemProperty(item.Properties, WiaPropIdBrightness, settings.Brightness);
-                }
-                if (settings.Contrast != 0)
-                {
-                    ApplyItemProperty(item.Properties, WiaPropIdContrast, settings.Contrast);
+                    progress?.Report("Preparing the document feeder...");
+
+                    int feederCapabilities = ReadItemProperty(item.Properties, WiaPropIdDocumentHandlingCapabilities);
+                    bool feederReported = (feederCapabilities & 1) != 0;
+
+                    int appliedSource = ApplyItemProperty(item.Properties, WiaPropIdDocumentHandlingSelect, 1);
+                    if (appliedSource != 1)
+                    {
+                        throw new InvalidOperationException(
+                            feederReported
+                                ? "The document feeder could not be selected. Check that paper is loaded and the cover is closed, or switch the document source to flatbed."
+                                : "This scanner does not offer a document feeder. Switch the document source to flatbed and scan again.");
+                    }
+
+                    int feederStatus = ReadItemProperty(item.Properties, WiaPropIdDocumentHandlingStatus);
+                    if ((feederStatus & 1) != 0)
+                    {
+                        throw new InvalidOperationException("The document feeder reports a paper jam. Clear the feeder and try again.");
+                    }
                 }
 
-                cancellationToken.ThrowIfCancellationRequested();
-                progress?.Report("Scanning page... please wait.");
+                var pageImages = new List<byte[]>();
+                int maxPages = fromFeeder ? 100 : 1;
 
-                // The WIA transfer call itself cannot be interrupted; cancellation is checked
-                // before it starts and by the caller while it runs.
-                dynamic? imageFile;
-                try
+                for (int pageNumber = 1; pageNumber <= maxPages; pageNumber++)
                 {
-                    imageFile = item.Transfer(WiaFormatBmp);
-                }
-                catch (COMException cx)
-                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    progress?.Report(fromFeeder
+                        ? $"Scanning page {pageNumber} from the feeder... please wait."
+                        : "Scanning page... please wait.");
+
+                    // The WIA transfer call itself cannot be interrupted; cancellation is checked
+                    // before each sheet and by the caller while it runs.
+                    dynamic? imageFile = null;
                     try
                     {
-                        imageFile = item.Transfer();
+                        try
+                        {
+                            imageFile = item.Transfer(WiaFormatBmp);
+                        }
+                        catch (COMException cx)
+                        {
+                            try
+                            {
+                                imageFile = item.Transfer();
+                            }
+                            catch
+                            {
+                                throw InterpretComException(cx, devName);
+                            }
+                        }
                     }
-                    catch
+                    catch (Exception) when (fromFeeder && pageImages.Count > 0)
                     {
-                        throw InterpretComException(cx, devName);
+                        // A feeder reports the end of the stack as a transfer error; the pages
+                        // already pulled are good.
+                        break;
                     }
+
+                    if (imageFile == null)
+                    {
+                        if (fromFeeder && pageImages.Count > 0) break;
+                        throw new InvalidOperationException("The scanner finished without returning image data.");
+                    }
+
+                    progress?.Report(fromFeeder
+                        ? $"Processing page {pageNumber}..."
+                        : "Processing the scanned image...");
+                    pageImages.Add(ExtractBytesFromImageFile(imageFile));
+
+                    if (!fromFeeder) break;
                 }
 
-                if (imageFile == null)
+                if (pageImages.Count == 0)
                 {
-                    throw new InvalidOperationException("The scanner finished without returning image data.");
+                    throw new InvalidOperationException(fromFeeder
+                        ? "The document feeder did not return a page. Check that paper is loaded."
+                        : "The scanner finished without returning image data.");
                 }
 
-                progress?.Report("Processing the scanned image...");
-                return ExtractBytesFromImageFile(imageFile);
+                return (IReadOnlyList<byte[]>)pageImages;
             }
             finally
             {
@@ -225,7 +296,7 @@ public class WiaScannerService : IScannerService
 
     private static byte[] ExtractBytesFromImageFile(dynamic imageFile)
     {
-        string tempFile = Path.Combine(Path.GetTempPath(), $"simplescan_{Guid.NewGuid():N}.tmp");
+        string tempFile = Path.Combine(Path.GetTempPath(), $"simplescan_{Guid.NewGuid():N}.bmp");
         try
         {
             imageFile.SaveFile(tempFile);
@@ -253,6 +324,29 @@ public class WiaScannerService : IScannerService
         }
     }
 
+    /// <summary>Reads a scanner property, or -1 when the driver does not expose it.</summary>
+    private static int ReadItemProperty(dynamic properties, int propertyId)
+    {
+        try
+        {
+            foreach (dynamic prop in properties)
+            {
+                if (prop.PropertyID != propertyId) continue;
+                try { return Convert.ToInt32(prop.Value); } catch { return -1; }
+            }
+        }
+        catch
+        {
+            // A driver that cannot enumerate its properties reports nothing.
+        }
+
+        return -1;
+    }
+
+    /// <summary>
+    /// Sets a scanner property and returns the value the driver reports afterwards, or -1 when
+    /// the driver does not expose the property at all.
+    /// </summary>
     private static int ApplyItemProperty(dynamic properties, int propertyId, int value)
     {
         try
@@ -271,7 +365,7 @@ public class WiaScannerService : IScannerService
             // A driver that cannot report the property is left at whatever it accepted.
         }
 
-        return value;
+        return -1;
     }
 
     private static bool IsScannerInfo(dynamic info)
