@@ -21,6 +21,10 @@ SimpleScan scans documents from any WIA-compatible scanner or multifunction prin
 
 This is the WinUI 3 rebuild of [SimpleScan by Jorge (jorjanion)](https://github.com/jorjanion/SimpleScan), with a native Windows 11 interface and an English UI.
 
+<p align="center">
+  <img src="docs/screenshot-main.png" alt="The SimpleScan window: scanner picker, resolution, color mode, document source, OCR toggle, export buttons and a page preview" width="900" />
+</p>
+
 ## Features
 
 | | |
