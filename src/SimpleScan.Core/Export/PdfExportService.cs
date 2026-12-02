@@ -1,6 +1,6 @@
 using System.IO;
-using PdfSharpCore.Drawing;
-using PdfSharpCore.Pdf;
+using PdfSharp.Drawing;
+using PdfSharp.Pdf;
 using SimpleScan.Core.Models;
 using SimpleScan.Core.Processing;
 
