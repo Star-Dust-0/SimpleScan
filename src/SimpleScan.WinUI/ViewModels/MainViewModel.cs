@@ -30,6 +30,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private string _statusMessage = "Looking for scanners...";
     private bool _enableOcr = true;
     private int _selectedDpi = 300;
+    private DocumentSource _selectedSource = DocumentSource.Flatbed;
     private ScanColorMode _selectedColorMode = ScanColorMode.Color;
     private bool _promptSaveLocation = true;
     private string _defaultSaveDirectory = string.Empty;
@@ -128,6 +129,19 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
     }
 
+    public IReadOnlyList<DocumentSource> DocumentSources { get; } = new[] { DocumentSource.Flatbed, DocumentSource.Feeder };
+
+    public DocumentSource SelectedSource
+    {
+        get => _selectedSource;
+        set
+        {
+            if (!SetField(ref _selectedSource, value)) return;
+            _settings.Source = value;
+            SaveSettings();
+        }
+    }
+
     public bool OcrAvailable
     {
         get => _ocrAvailable;
@@ -200,6 +214,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
         _selectedDpi = _settings.Dpi;
         _selectedColorMode = _settings.ColorMode;
+        _selectedSource = _settings.Source;
         _enableOcr = _settings.EnableOcr;
         _promptSaveLocation = _settings.PromptSaveLocation;
         _defaultSaveDirectory = _settings.DefaultSaveDirectory;
@@ -220,6 +235,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
         if (!SupportedDpi.Contains(settings.Dpi)) settings.Dpi = 300;
 
         if (!Enum.IsDefined(typeof(ScanColorMode), settings.ColorMode)) settings.ColorMode = ScanColorMode.Color;
+
+        if (!Enum.IsDefined(typeof(DocumentSource), settings.Source)) settings.Source = DocumentSource.Flatbed;
 
         settings.Theme = settings.Theme switch
         {
