@@ -97,18 +97,6 @@
                     </Border>
 
                     <Border Style="{StaticResource CardPanel}">
-                        <StackPanel>
-                            <Grid Margin="0,0,0,10">
-                                <TextBlock Text="Document" Style="{StaticResource SectionHeader}" Margin="0"/>
-                                <TextBlock x:Name="PageCountText" HorizontalAlignment="Right" VerticalAlignment="Center"
-                                           Style="{StaticResource CaptionTextBlockStyle}"/>
-                            </Grid>
-                            <Button x:Name="ClearButton" Content="Clear document" HorizontalAlignment="Stretch"
-                                    Click="OnClearAllPagesClick"/>
-                        </StackPanel>
-                    </Border>
-
-                    <Border Style="{StaticResource CardPanel}">
                         <StackPanel Spacing="8">
                             <TextBlock Text="Save and export" Style="{StaticResource SectionHeader}" Margin="0,0,0,2"/>
                             <Button x:Name="SavePdfButton" Content="Save as PDF" HorizontalAlignment="Stretch" Click="OnSavePdfClick"/>
@@ -193,8 +181,15 @@
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
-                        <TextBlock Text="Pages" Style="{StaticResource SectionHeader}" Margin="0,0,0,8"/>
-                        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                        <Grid>
+                            <TextBlock Text="Pages" Style="{StaticResource SectionHeader}" Margin="0"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                                <TextBlock x:Name="PageCountText" VerticalAlignment="Center" Style="{StaticResource CaptionTextBlockStyle}"/>
+                                <Button x:Name="ClearButton" Content="Clear" Padding="10,2" Click="OnClearAllPagesClick"
+                                        ToolTipService.ToolTip="Remove every page from this document"/>
+                            </StackPanel>
+                        </Grid>
+                        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Margin="0,8,0,0"
                                       HorizontalScrollMode="Auto" VerticalScrollMode="Disabled">
                             <ItemsControl ItemsSource="{Binding Pages}">
                                 <ItemsControl.ItemsPanel>
