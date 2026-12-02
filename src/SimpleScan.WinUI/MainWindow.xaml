@@ -62,11 +62,19 @@
                     <Border Style="{StaticResource CardPanel}">
                         <StackPanel>
                             <TextBlock Text="Scanner" Style="{StaticResource SectionHeader}"/>
-                            <ComboBox x:Name="ScannerCombo" HorizontalAlignment="Stretch" MinHeight="34"
-                                      ItemsSource="{Binding Scanners}" SelectedItem="{Binding SelectedScanner, Mode=TwoWay}"
-                                      DisplayMemberPath="Name" PlaceholderText="No scanner detected"/>
-                            <Button x:Name="RefreshScannersButton" Content="Refresh" Margin="0,10,0,0" HorizontalAlignment="Stretch"
-                                    Click="OnRefreshScannersClick"/>
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <ComboBox x:Name="ScannerCombo" HorizontalAlignment="Stretch" MinHeight="34"
+                                          ItemsSource="{Binding Scanners}" SelectedItem="{Binding SelectedScanner, Mode=TwoWay}"
+                                          DisplayMemberPath="Name" PlaceholderText="No scanner detected"/>
+                                <Button x:Name="RefreshScannersButton" Grid.Column="1" MinHeight="34" Padding="12,0"
+                                        Click="OnRefreshScannersClick" ToolTipService.ToolTip="Look for scanners again">
+                                    <FontIcon Glyph="&#xE72C;" FontSize="14"/>
+                                </Button>
+                            </Grid>
                         </StackPanel>
                     </Border>
 
@@ -120,8 +128,15 @@
                     <Border Style="{StaticResource CardPanel}">
                         <StackPanel Spacing="8">
                             <TextBlock Text="Save and export" Style="{StaticResource SectionHeader}" Margin="0,0,0,2"/>
-                            <Button x:Name="SavePdfButton" Content="Save as PDF" HorizontalAlignment="Stretch" Click="OnSavePdfClick"/>
-                            <Button x:Name="SaveImagesButton" Content="Save as images (JPG)" HorizontalAlignment="Stretch" Click="OnSaveImagesClick"/>
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Button x:Name="SavePdfButton" Content="Save as PDF" HorizontalAlignment="Stretch" Click="OnSavePdfClick"/>
+                                <Button x:Name="SaveImagesButton" Grid.Column="1" Content="Save as images" HorizontalAlignment="Stretch"
+                                        Click="OnSaveImagesClick" ToolTipService.ToolTip="Save every page as a JPG image"/>
+                            </Grid>
                             <Button x:Name="CopyTextButton" Content="Copy recognized text" HorizontalAlignment="Stretch" Click="OnCopyTextClick"/>
                         </StackPanel>
                     </Border>

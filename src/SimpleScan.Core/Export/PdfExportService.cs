@@ -80,7 +80,7 @@ public class PdfExportService : IPdfExportService
             byte[] processedBytes = await ImageProcessingHelper.RotateImageAsync(
                 page.RawImageBytes,
                 page.RotationDegrees,
-                "png");
+                "jpg");
 
             var (pixelWidth, pixelHeight, dpiX, dpiY) = await ImageProcessingHelper.GetImageDimensionsAsync(processedBytes);
 

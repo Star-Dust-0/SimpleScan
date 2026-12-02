@@ -473,6 +473,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
             }
 
             int added = 0;
+            string? ocrWarning = null;
+
             foreach (byte[] imageBytes in images)
             {
                 cancellation.Token.ThrowIfCancellationRequested();
@@ -501,7 +503,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
                     }
                     catch (Exception ocrEx)
                     {
-                        StatusMessage = "Warning: text recognition was skipped (" + ocrEx.Message + ")";
+                        ocrWarning = "Text recognition was skipped: " + ocrEx.Message;
+                        StatusMessage = ocrWarning;
                     }
                 }
 
@@ -525,9 +528,11 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
             var lastPage = Pages[^1];
             string ocrNote = lastPage.HasOcr ? $" Text recognized in {SelectedOcrLanguage}." : string.Empty;
-            StatusMessage = added == 1
+            string summary = added == 1
                 ? $"Page {lastPage.DisplayPageNumber} scanned at {SelectedDpi} DPI.{ocrNote}"
                 : $"{added} pages scanned at {SelectedDpi} DPI.{ocrNote}";
+
+            StatusMessage = ocrWarning == null ? summary : summary + " " + ocrWarning;
         }
         catch (OperationCanceledException)
         {
