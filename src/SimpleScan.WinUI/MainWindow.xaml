@@ -74,24 +74,34 @@
                         <StackPanel>
                             <TextBlock Text="Scan settings" Style="{StaticResource SectionHeader}"/>
 
-                            <TextBlock Text="Resolution" Style="{StaticResource FieldLabel}"/>
-                            <ComboBox x:Name="DpiCombo" HorizontalAlignment="Stretch" MinHeight="34" Margin="0,0,0,12"
-                                      SelectionChanged="OnDpiChanged">
-                                <ComboBoxItem Content="150 DPI - Fast draft"/>
-                                <ComboBoxItem Content="300 DPI - Standard (recommended)"/>
-                                <ComboBoxItem Content="600 DPI - High quality (photos)"/>
-                            </ComboBox>
-
-                            <TextBlock Text="Color mode" Style="{StaticResource FieldLabel}"/>
-                            <ComboBox x:Name="ColorModeCombo" HorizontalAlignment="Stretch" MinHeight="34" Margin="0,0,0,12"
-                                      SelectionChanged="OnColorModeChanged">
-                                <ComboBoxItem Content="Color"/>
-                                <ComboBoxItem Content="Grayscale"/>
-                                <ComboBoxItem Content="Black and white"/>
-                            </ComboBox>
+                            <Grid ColumnSpacing="10" Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="Resolution" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox x:Name="DpiCombo" HorizontalAlignment="Stretch" MinHeight="32"
+                                              SelectionChanged="OnDpiChanged"
+                                              ToolTipService.ToolTip="300 DPI is the recommended setting for documents; 600 DPI suits photos.">
+                                        <ComboBoxItem Content="150 DPI"/>
+                                        <ComboBoxItem Content="300 DPI"/>
+                                        <ComboBoxItem Content="600 DPI"/>
+                                    </ComboBox>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="Color mode" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox x:Name="ColorModeCombo" HorizontalAlignment="Stretch" MinHeight="32"
+                                              SelectionChanged="OnColorModeChanged">
+                                        <ComboBoxItem Content="Color"/>
+                                        <ComboBoxItem Content="Grayscale"/>
+                                        <ComboBoxItem Content="Black &amp; white"/>
+                                    </ComboBox>
+                                </StackPanel>
+                            </Grid>
 
                             <ToggleSwitch x:Name="OcrToggle" Header="Recognize text (OCR)"
-                                          IsOn="{Binding EnableOcr, Mode=TwoWay}" Margin="0,0,0,10"/>
+                                          IsOn="{Binding EnableOcr, Mode=TwoWay}" Margin="0,0,0,2"/>
 
                         </StackPanel>
                     </Border>
