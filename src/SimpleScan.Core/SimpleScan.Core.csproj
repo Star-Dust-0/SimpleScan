@@ -11,7 +11,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="PdfSharpCore" Version="1.3.67" />
+    <!-- PDFsharp 6 replaces PdfSharpCore: same API surface, no 2021 ImageSharp dependency. -->
+    <PackageReference Include="PDFsharp-GDI" Version="6.5.0" />
   </ItemGroup>
 
 </Project>

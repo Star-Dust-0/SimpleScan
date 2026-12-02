@@ -29,10 +29,12 @@ This is the WinUI 3 rebuild of [SimpleScan by Jorge (jorjanion)](https://github.
 | **No account, no telemetry** | Nothing to sign into, no background services, no data leaves the PC |
 | **Any WIA scanner** | Works with USB and network scanners and multifunction printers |
 | **Scan quality control** | 150, 300 or 600 DPI, in color, grayscale or black and white |
-| **Local OCR** | Windows OCR recognizes text on the device and embeds it in the PDF |
+| **Document feeder** | Scan every sheet in the automatic feeder in one pass, or one page at a time on the flatbed |
+| **Local OCR** | Windows OCR recognizes text on the device and embeds it in the PDF, in any language pack you have installed |
 | **Searchable PDF export** | Multi-page PDFs with an invisible text layer you can search and copy |
 | **Image export** | Save every page as a JPG image into a folder of your choice |
 | **Page tools** | Rotate or delete a page before exporting, with a live thumbnail strip |
+| **Cancel any scan** | A scan can be cancelled, and a scanner that stops answering times out instead of freezing the app |
 | **Copy text** | Copy the recognized text of one page or the whole document |
 | **Settings** | Default save folder, optional save prompt, and light, dark or system theme |
 | **Built-in update check** | Checks the project releases from inside the app |
@@ -57,9 +59,10 @@ Open the [releases page](https://github.com/Star-Dust-0/SimpleScan/releases/late
 
 1. Turn the scanner on and connect it by USB or Wi-Fi.
 2. Pick the scanner, resolution and color mode in the left panel.
-3. Press **Scan page** for each sheet. Pages collect in the strip at the bottom.
-4. Rotate or delete pages if a sheet went in crooked.
-5. Press **Save as PDF** or **Save as images (JPG)**.
+3. Choose the document source in the settings: **flatbed** for one sheet at a time, or **feeder** to pull every sheet in the tray.
+4. Press **Scan**. Pages collect in the strip at the bottom; **Cancel** stops a scan that is still running.
+5. Rotate or delete pages if a sheet went in crooked.
+6. Press **Save as PDF** or **Save as images (JPG)**.
 
 ## Built with
 
