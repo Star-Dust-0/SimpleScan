@@ -45,8 +45,20 @@ public class PdfExportService : IPdfExportService
                 "png");
 
             var (pixelWidth, pixelHeight, dpiX, dpiY) = await ImageProcessingHelper.GetImageDimensionsAsync(processedBytes);
-            if (dpiX <= 0) dpiX = page.Dpi > 0 ? page.Dpi : 300;
-            if (dpiY <= 0) dpiY = page.Dpi > 0 ? page.Dpi : 300;
+
+            // The resolution the user scanned at is authoritative. A BMP straight from the
+            // driver often carries a 96 DPI stamp, which would otherwise turn an A4 sheet into
+            // a 26 x 36 inch PDF page.
+            if (page.Dpi > 0)
+            {
+                dpiX = page.Dpi;
+                dpiY = page.Dpi;
+            }
+            else
+            {
+                if (dpiX <= 0) dpiX = 300;
+                if (dpiY <= 0) dpiY = 300;
+            }
 
             // PDF dimensions in points (72 points per inch)
             double pointWidth = (pixelWidth / dpiX) * 72.0;
@@ -103,8 +115,24 @@ public class PdfExportService : IPdfExportService
         }
 
         ct.ThrowIfCancellationRequested();
-        progress?.Report("Guardando archivo PDF...");
-        document.Save(outputPath);
-        progress?.Report("PDF guardado correctamente.");
+        progress?.Report("Saving the PDF file...");
+
+        // Write beside the destination and move it into place, so a failed export never
+        // leaves a half-written PDF where a good one used to be.
+        string tempPath = outputPath + ".saving";
+        try
+        {
+            document.Save(tempPath);
+            File.Move(tempPath, outputPath, overwrite: true);
+        }
+        finally
+        {
+            if (File.Exists(tempPath))
+            {
+                try { File.Delete(tempPath); } catch { }
+            }
+        }
+
+        progress?.Report("PDF saved.");
     }
 }

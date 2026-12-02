@@ -117,8 +117,16 @@
                 </StackPanel>
                 </ScrollViewer>
 
-                <Button Grid.Row="1" x:Name="ScanButton" Content="Scan page" HorizontalAlignment="Stretch" Height="40"
-                        Style="{StaticResource AccentButtonStyle}" Click="OnScanPageClick"/>
+                <Grid Grid.Row="1" ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Button x:Name="ScanButton" Content="Scan page" HorizontalAlignment="Stretch" Height="40"
+                            Style="{StaticResource AccentButtonStyle}" Click="OnScanPageClick"/>
+                    <Button x:Name="CancelButton" Grid.Column="1" Content="Cancel" Height="40" Visibility="Collapsed"
+                            Click="OnCancelScanClick" ToolTipService.ToolTip="Stop waiting for this scan"/>
+                </Grid>
             </Grid>
 
             <!-- Right column: preview and thumbnails -->
@@ -211,7 +219,7 @@
                                     <DataTemplate>
                                         <Grid Width="78" Height="98" Margin="0,0,8,0" CornerRadius="6" Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
                                               Tapped="OnThumbnailTapped" Tag="{Binding}">
-                                            <Image Source="{Binding PreviewImage}" Stretch="UniformToFill" Margin="4"/>
+                                            <Image Source="{Binding ThumbnailImage}" Stretch="UniformToFill" Margin="4"/>
                                             <Border VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,4"
                                                     Background="#CC000000" CornerRadius="4" Padding="6,1">
                                                 <TextBlock Text="{Binding PageLabel}" FontSize="11" Foreground="White"/>
