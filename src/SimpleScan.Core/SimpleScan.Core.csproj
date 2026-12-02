@@ -11,8 +11,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- PDFsharp 6 replaces PdfSharpCore: same API surface, no 2021 ImageSharp dependency. -->
-    <PackageReference Include="PDFsharp-GDI" Version="6.5.0" />
+    <!-- PDFsharp 6.1 replaces PdfSharpCore: same API surface, MIT licensed, no 2021 ImageSharp dependency.
+         6.2 and later add a license-key check, which an MIT app must not depend on. -->
+    <PackageReference Include="PDFsharp-GDI" Version="6.1.1" />
   </ItemGroup>
 
 </Project>
