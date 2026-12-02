@@ -16,7 +16,7 @@ public class ImageExportService : IImageExportService
     {
         if (pages == null || pages.Count == 0)
         {
-            throw new ArgumentException("No hay páginas para exportar.", nameof(pages));
+            throw new ArgumentException("There are no pages to export.", nameof(pages));
         }
 
         if (!Directory.Exists(targetDirectory))
@@ -48,7 +48,7 @@ public class ImageExportService : IImageExportService
             outputPaths.Add(fullPath);
         }
 
-        progress?.Report("Imágenes guardadas correctamente.");
+        progress?.Report("Images saved successfully.");
         return outputPaths;
     }
 }

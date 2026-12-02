@@ -17,10 +17,10 @@ public class PdfExportService : IPdfExportService
     {
         if (pages == null || pages.Count == 0)
         {
-            throw new ArgumentException("No hay páginas para exportar a PDF.", nameof(pages));
+            throw new ArgumentException("There are no pages to export to PDF.", nameof(pages));
         }
 
-        progress?.Report("Creando documento PDF...");
+        progress?.Report("Creating PDF document...");
 
         string? dir = Path.GetDirectoryName(outputPath);
         if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
@@ -37,7 +37,7 @@ public class PdfExportService : IPdfExportService
         {
             ct.ThrowIfCancellationRequested();
             var page = pages[i];
-            progress?.Report($"Procesando página {i + 1} de {totalPages}...");
+            progress?.Report($"Processing page {i + 1} of {totalPages}...");
 
             byte[] processedBytes = await ImageProcessingHelper.RotateImageAsync(
                 page.RawImageBytes,
@@ -68,7 +68,7 @@ public class PdfExportService : IPdfExportService
                 // Embed invisible OCR text layer if enabled and available
                 if (embedOcrText && page.Ocr != null && page.Ocr.HasText && page.RotationDegrees == 0)
                 {
-                    progress?.Report($"Incrustando capa de búsqueda OCR en página {i + 1}...");
+                    progress?.Report($"Embedding searchable OCR text on page {i + 1}...");
 
                     double scaleX = pointWidth / pixelWidth;
                     double scaleY = pointHeight / pixelHeight;

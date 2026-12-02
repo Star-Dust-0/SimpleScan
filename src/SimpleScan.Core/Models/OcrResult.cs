@@ -12,7 +12,7 @@ public record OcrResult(
     string LanguageTag
 )
 {
-    public static OcrResult Empty(string languageTag = "es-ES") =>
+    public static OcrResult Empty(string languageTag = "en-US") =>
         new(string.Empty, Array.Empty<OcrLine>(), languageTag);
 
     public bool HasText => !string.IsNullOrWhiteSpace(FullText);

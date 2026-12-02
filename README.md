@@ -1,103 +1,77 @@
 <p align="center">
-  <img src="assets/icon.png" width="100" height="100" alt="SimpleScan Icon" />
+  <img src="assets/icon.png" width="96" height="96" alt="SimpleScan icon" />
 </p>
 
 <h1 align="center">SimpleScan</h1>
 
 <p align="center">
-  <strong>Fast, native, bloatware-free scanner software for Windows</strong>
+  <strong>A fast, native document scanner for Windows, with no accounts and no bloatware</strong>
 </p>
 
 <p align="center">
-  <b>English</b> | <a href="README.es.md">Español</a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/jorjanion/SimpleScan/releases/latest"><img src="https://img.shields.io/github/v/release/jorjanion/SimpleScan?color=2ea44f&label=Latest%20Release" alt="Latest Release" /></a>
+  <a href="https://github.com/Star-Dust-0/SimpleScan/releases/latest"><img src="https://img.shields.io/github/v/release/Star-Dust-0/SimpleScan?color=2ea44f&label=Latest%20release" alt="Latest release" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" /></a>
-  <a href="https://microsoft.com/windows"><img src="https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-0078D6.svg" alt="Platform: Windows 10 / 11" /></a>
-  <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-9.0-512BD4.svg" alt=".NET 9.0" /></a>
-  <a href="https://github.com/jorjanion/SimpleScan"><img src="https://img.shields.io/badge/Bloatware-0%25-brightgreen.svg" alt="Zero Bloatware" /></a>
+  <img src="https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-0078D6.svg" alt="Platform: Windows 10 and 11" />
+  <img src="https://img.shields.io/badge/UI-WinUI%203-0067C0.svg" alt="UI: WinUI 3" />
 </p>
 
 ---
 
-**SimpleScan** is a clean, lightweight, native Windows desktop application for scanning documents without bloatware, advertisements, background telemetry, or mandatory cloud logins. It works with any scanner or multifunction printer compatible with **WIA 2.0 / eSCL** (HP, Canon, Epson, Brother, and others).
+SimpleScan scans documents from any WIA-compatible scanner or multifunction printer (HP, Canon, Epson, Brother and others) without a vendor account, telemetry or background services. It recognizes text locally with Windows OCR and saves searchable PDFs or JPG images.
 
----
-
-## ⚡ Why SimpleScan? (The Bloatware-Free Alternative)
-
-Proprietary scanner utilities (such as *HP Smart*, *Canon IJ Scan Utility*, or *Epson Scan*) have become bloated, slow, and increasingly require mandatory user accounts and cloud connectivity just to scan a sheet of paper. **SimpleScan** gives you back full control:
-
-| Feature | Vendor Apps (HP Smart, Canon, etc.) | SimpleScan |
-| :--- | :--- | :--- |
-| **Account / Sign-In** | ❌ Mandatory cloud login | ✅ **None (€0 account / 100% offline)** |
-| **Telemetry & Tracking** | ❌ Background analytics & telemetry services | ✅ **Zero background services or telemetry** |
-| **Startup Speed** | ❌ 10-20 seconds (heavy web wrapper) | ✅ **Instant (< 1 second native .NET 9)** |
-| **Installer Size** | ❌ 200 MB – 500 MB+ | ✅ **~45 MB standalone (zero dependencies)** |
-| **OCR & Searchable PDF** | ❌ Often gated behind subscriptions | ✅ **Included free via native local Windows OCR** |
-| **Privacy** | ❌ Scanned documents may touch vendor clouds | ✅ **100% local — data never leaves your device** |
-
----
+This is the WinUI 3 rebuild of [SimpleScan by Jorge (jorjanion)](https://github.com/jorjanion/SimpleScan), with a native Windows 11 interface and an English UI.
 
 ## Features
 
-- **Fast and Lightweight**: Instant startup with minimal memory and CPU usage.
-- **Auto-Detection**: Automatically detects scanners connected via USB or local network via WIA.
-- **Multi-page Management**: Scan consecutive pages, preview thumbnails, reorder pages, rotate 90°, and delete unwanted pages before saving.
-- **Configurable Quality**: Adjust scan resolution (75, 150, 300, 600 DPI) and color modes (Color, Grayscale, Black & White).
-- **Native Windows OCR**: Integrated optical character recognition using the hardware-accelerated Windows OCR engine (`Windows.Media.Ocr`). Completely local and private, with no cloud communication required.
-- **Searchable PDF Export**: Creates PDF files where recognized text can be selected, searched (Ctrl+F), and copied in any standard PDF reader.
-- **Copy Text to Clipboard**: Instantly copy OCR text from scanned pages with a single click.
-- **Flexible Export Formats**: Save as a combined multi-page PDF or individual image files (PNG, JPEG).
-- **Zero Bloatware**: No account requirements, no background services, no subscriptions, and no telemetry.
+| | |
+| :--- | :--- |
+| **Native Windows 11 design** | WinUI 3 with a Mica Alt backdrop and an integrated title bar |
+| **No account, no telemetry** | Nothing to sign into, no background services, no data leaves the PC |
+| **Any WIA scanner** | Works with USB and network scanners and multifunction printers |
+| **Scan quality control** | 150, 300 or 600 DPI, in color, grayscale or black and white |
+| **Local OCR** | Windows OCR recognizes text on the device and embeds it in the PDF |
+| **Searchable PDF export** | Multi-page PDFs with an invisible text layer you can search and copy |
+| **Image export** | Save every page as a JPG image into a folder of your choice |
+| **Page tools** | Rotate or delete a page before exporting, with a live thumbnail strip |
+| **Copy text** | Copy the recognized text of one page or the whole document |
+| **Settings** | Default save folder, optional save prompt, and light, dark or system theme |
+| **Built-in update check** | Checks the project releases from inside the app |
 
----
+## Download
 
-## System Requirements
+Open the [releases page](https://github.com/Star-Dust-0/SimpleScan/releases/latest) and pick one of the three downloads:
 
-- **Operating System**: Windows 10 (version 19041 or higher) or Windows 11 (64-bit).
-- **Scanner**: Any WIA 2.0 or eSCL compatible scanner or multifunction printer supported by Windows.
-- **Runtime**: Portable and installer releases are self-contained and require no additional runtime installation.
+- **Portable**: unzip the whole archive and run `SimpleScan.exe`. Keep all files together.
+- **Installer**: installs to `C:\Program Files\SimpleScan`, offers a desktop shortcut, and closes a running copy before updating.
+- **Full offline kit**: the installer plus the original Microsoft runtime installers, for a PC with no internet access.
 
----
+.NET and the Windows App SDK are bundled in every download, so nothing else needs to be installed.
 
-## Downloads
+## Requirements
 
-Download pre-built packages from the [GitHub Releases](https://github.com/jorjanion/SimpleScan/releases) section:
+- Windows 10 version 2004 or later, or Windows 11, 64-bit
+- A scanner or multifunction printer with a WIA driver
+- A language pack with OCR support if you want text recognition (English is included with Windows)
 
-- **`SimpleScan-Setup.exe`**: Standard interactive installer (Inno Setup) with setup wizard, desktop and start menu shortcuts, and clean uninstaller.
-- **`SimpleScan-Installer.msi`**: Windows Installer (MSI) package for system installation or enterprise deployment.
-- **`SimpleScan-Portable.exe`**: Standalone portable single-file executable. Runs without installation.
-- **`SimpleScan-Portable.zip`**: Compressed archive containing the portable executable.
+## Usage
 
----
+1. Turn the scanner on and connect it by USB or Wi-Fi.
+2. Pick the scanner, resolution and color mode in the left panel.
+3. Press **Scan page** for each sheet. Pages collect in the strip at the bottom.
+4. Rotate or delete pages if a sheet went in crooked.
+5. Press **Save as PDF** or **Save as images (JPG)**.
 
-## Building and Development
+## Built with
 
-Building from source requires the [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0):
+C#, .NET 8, WinUI 3 (Windows App SDK), WIA 2.0 through COM interop, Windows Media OCR, and PdfSharpCore for PDF output.
 
-```powershell
-# Clone the repository
-git clone https://github.com/jorjanion/SimpleScan.git
-cd SimpleScan
+## Credits
 
-# Restore dependencies
-dotnet restore SimpleScan.sln
+- Original SimpleScan by [Jorge (jorjanion)](https://github.com/jorjanion/SimpleScan), MIT licensed.
+- WinUI 3 interface and English rebuild by Mohamed Elnaggar.
 
-# Run automated tests
-dotnet test SimpleScan.sln -c Release
-
-# Run the UI project in development mode
-dotnet run --project src/SimpleScan.UI
-
-# Publish self-contained portable executable
-dotnet publish src/SimpleScan.UI/SimpleScan.UI.csproj -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o dist/portable
-```
-
----
+brought to you by [Instinct](https://instinct.com)
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+[MIT](LICENSE). The original copyright notice is kept in the license file.

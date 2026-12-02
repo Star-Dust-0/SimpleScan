@@ -43,7 +43,7 @@ public class WindowsOcrService : IOcrService
     {
         if (imageBytes == null || imageBytes.Length == 0)
         {
-            return ModelOcrResult.Empty(languageTag ?? "es-ES");
+            return ModelOcrResult.Empty(languageTag ?? "en-US");
         }
 
         OcrEngine? engine = null;
@@ -63,12 +63,12 @@ public class WindowsOcrService : IOcrService
             }
         }
 
-        // Try Spanish if requested language wasn't available
+        // Try English (US) if the requested language is not available
         if (engine == null)
         {
             try
             {
-                var es = new Language("es-ES");
+                var es = new Language("en-US");
                 if (OcrEngine.IsLanguageSupported(es))
                 {
                     engine = OcrEngine.TryCreateFromLanguage(es);
@@ -82,7 +82,7 @@ public class WindowsOcrService : IOcrService
 
         if (engine == null)
         {
-            return ModelOcrResult.Empty(languageTag ?? "es-ES");
+            return ModelOcrResult.Empty(languageTag ?? "en-US");
         }
 
         ct.ThrowIfCancellationRequested();

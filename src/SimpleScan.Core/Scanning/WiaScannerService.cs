@@ -65,9 +65,9 @@ public class WiaScannerService : IScannerService
                             continue;
                         }
 
-                        string name = GetDevicePropertyById(info.Properties, WiaDevPropIdName, "Escáner WIA");
+                        string name = GetDevicePropertyById(info.Properties, WiaDevPropIdName, "WIA scanner");
                         string desc = GetDevicePropertyById(info.Properties, WiaDevPropIdDescription, name);
-                        string manufacturer = GetDevicePropertyById(info.Properties, WiaDevPropIdManufacturer, "Genérico");
+                        string manufacturer = GetDevicePropertyById(info.Properties, WiaDevPropIdManufacturer, "Generic");
 
                         bool isHp = name.Contains("HP", StringComparison.OrdinalIgnoreCase) ||
                                     desc.Contains("HP", StringComparison.OrdinalIgnoreCase) ||
@@ -103,12 +103,12 @@ public class WiaScannerService : IScannerService
         return RunInStaThread(() =>
         {
             cancellationToken.ThrowIfCancellationRequested();
-            progress?.Report("Conectando con el escáner...");
+            progress?.Report("Connecting to the scanner...");
 
             Type? devMgrType = Type.GetTypeFromProgID("WIA.DeviceManager");
             if (devMgrType == null)
             {
-                throw new InvalidOperationException("El subsistema WIA no está disponible en este equipo Windows.");
+                throw new InvalidOperationException("The WIA subsystem is not available on this Windows PC.");
             }
 
             dynamic? manager = Activator.CreateInstance(devMgrType);
@@ -143,16 +143,16 @@ public class WiaScannerService : IScannerService
 
                 if (targetInfo == null)
                 {
-                    throw new FileNotFoundException("No se encontró ningún escáner conectado. Asegúrate de que la impresora está encendida y conectada a la red Wi-Fi o por cable USB.");
+                    throw new FileNotFoundException("No connected scanner was found. Make sure the printer is turned on and connected by USB or Wi-Fi.");
                 }
 
-                string devName = GetDevicePropertyById(targetInfo.Properties, WiaDevPropIdName, "Escáner");
-                progress?.Report($"Conectado a {devName}. Configurando resolución ({settings.Dpi} DPI)...");
+                string devName = GetDevicePropertyById(targetInfo.Properties, WiaDevPropIdName, "Scanner");
+                progress?.Report($"Connected to {devName}. Setting resolution ({settings.Dpi} DPI)...");
 
                 device = targetInfo.Connect();
                 if (device == null || ((dynamic)device).Items.Count == 0)
                 {
-                    throw new InvalidOperationException("El dispositivo está conectado pero no ofrece elementos de escaneo disponibles.");
+                    throw new InvalidOperationException("The device is connected but offers no scanning items.");
                 }
 
                 dynamic item = ((dynamic)device).Items[1];
@@ -175,7 +175,7 @@ public class WiaScannerService : IScannerService
                 }
 
                 cancellationToken.ThrowIfCancellationRequested();
-                progress?.Report("Escaneando página... Espere por favor.");
+                progress?.Report("Scanning page... please wait.");
 
                 // Transfer image
                 dynamic? imageFile = null;
@@ -199,7 +199,7 @@ public class WiaScannerService : IScannerService
 
                 if (imageFile == null)
                 {
-                    throw new InvalidOperationException("El escáner finalizó el proceso sin devolver datos de imagen.");
+                    throw new InvalidOperationException("The scanner finished without returning image data.");
                 }
 
                 progress?.Report("Procesando imagen escaneada...");
@@ -284,12 +284,12 @@ public class WiaScannerService : IScannerService
         uint hr = (uint)cx.ErrorCode;
         return hr switch
         {
-            0x80210006 => new InvalidOperationException($"El escáner '{scannerName}' está ocupado en otra tarea. Inténtalo de nuevo en unos segundos."),
-            0x80210003 => new InvalidOperationException($"El escáner '{scannerName}' no responde o está apagado. Verifica la conexión."),
+            0x80210006 => new InvalidOperationException($"The scanner '{scannerName}' is busy with another job. Try again in a few seconds."),
+            0x80210003 => new InvalidOperationException($"The scanner '{scannerName}' is not responding or is turned off. Check the connection."),
             0x80210001 => new InvalidOperationException($"Error general en el controlador de '{scannerName}'."),
-            0x80210005 => new InvalidOperationException($"La tapa del escáner está abierta o falta papel en el alimentador."),
+            0x80210005 => new InvalidOperationException($"The scanner lid is open or the feeder is out of paper."),
             0x80210007 => new OperationCanceledException("El escaneo fue cancelado por el usuario."),
-            _ => new InvalidOperationException($"Error de comunicación con el escáner (0x{hr:X8}): {cx.Message}", cx)
+            _ => new InvalidOperationException($"Scanner communication error (0x{hr:X8}): {cx.Message}", cx)
         };
     }
 

@@ -17,13 +17,14 @@ public class ScanSettings
     public int Brightness { get; set; } = 0;
     public int Contrast { get; set; } = 0;
     public bool EnableOcr { get; set; } = true;
-    public string OcrLanguage { get; set; } = "es-ES";
+    public string OcrLanguage { get; set; } = "en-US";
     public bool PromptSaveLocation { get; set; } = true;
     public string DefaultSaveDirectory { get; set; } = string.Empty;
+    public string Theme { get; set; } = "system";
 
     public ScanSettings()
     {
         var docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-        DefaultSaveDirectory = Path.Combine(docs, "Escaneos");
+        DefaultSaveDirectory = Path.Combine(docs, "Scanned Documents");
     }
 }
