@@ -1,0 +1,218 @@
+name: Build and release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version without the v prefix'
+        required: true
+      publish:
+        description: 'Publish the three verified downloads as a release'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build, test and package
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Set up MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Resolve version
+        id: version
+        shell: pwsh
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          if ($env:EVENT_NAME -eq 'workflow_dispatch' -and $env:INPUT_VERSION) {
+            $v = $env:INPUT_VERSION.TrimStart('v')
+          } elseif ($env:EVENT_NAME -eq 'push' -and $env:REF_NAME -like 'v*') {
+            $v = $env:REF_NAME.TrimStart('v')
+          } else {
+            $v = ([xml](Get-Content src/SimpleScan.WinUI/SimpleScan.WinUI.csproj)).Project.PropertyGroup.Version | Select-Object -First 1
+          }
+          if ($v -notmatch '^\d+\.\d+\.\d+$') { throw "Invalid version: $v" }
+          "value=$v" >> $env:GITHUB_OUTPUT
+          Write-Host "Version: $v"
+
+      - name: Restore
+        run: msbuild src/SimpleScan.WinUI/SimpleScan.WinUI.csproj /t:Restore /p:Configuration=Release /p:Platform=x64
+
+      - name: Unit tests
+        run: dotnet test tests/SimpleScan.Tests/SimpleScan.Tests.csproj -c Release --verbosity normal
+
+      - name: Build app
+        run: >
+          msbuild src/SimpleScan.WinUI/SimpleScan.WinUI.csproj
+          /p:Configuration=Release /p:Platform=x64 /p:RuntimeIdentifier=win-x64
+          /p:SelfContained=true /p:WindowsAppSDKSelfContained=true
+          /p:Version=${{ steps.version.outputs.value }}
+
+      - name: Verify bundled dependencies
+        shell: pwsh
+        run: |
+          $build = "src/SimpleScan.WinUI/bin/x64/Release/net8.0-windows10.0.19041.0/win-x64"
+          if (-not (Test-Path "$build/SimpleScan.exe")) { throw 'SimpleScan.exe was not produced' }
+          foreach ($file in @('SimpleScan.exe','Microsoft.WinUI.dll','Microsoft.WindowsAppRuntime.dll','coreclr.dll','hostfxr.dll','Assets/icon.ico')) {
+            if (-not (Test-Path "$build/$file")) { throw "Missing bundled dependency: $file" }
+          }
+          $config = Get-Content "$build/SimpleScan.runtimeconfig.json" -Raw | ConvertFrom-Json
+          if ($config.runtimeOptions.framework) { throw 'Still depends on a shared .NET runtime' }
+          Get-ChildItem $build | Measure-Object Length -Sum | ForEach-Object { "Build size: {0:N1} MB" -f ($_.Sum / 1MB) }
+
+      - name: Launch check and screenshot
+        shell: pwsh
+        run: |
+          $build = (Resolve-Path "src/SimpleScan.WinUI/bin/x64/Release/net8.0-windows10.0.19041.0/win-x64").Path
+          $process = Start-Process "$build/SimpleScan.exe" -PassThru
+          Start-Sleep -Seconds 18
+          $process.Refresh()
+          if ($process.HasExited) {
+            Get-Content "$env:LOCALAPPDATA/SimpleScan/app.log" -ErrorAction SilentlyContinue
+            throw "App exited at launch (code $($process.ExitCode))"
+          }
+          Add-Type -AssemblyName System.Drawing,System.Windows.Forms
+          $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bitmap = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
+          $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+          $graphics.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
+          $bitmap.Save("$PWD/app-launch.png")
+          $graphics.Dispose(); $bitmap.Dispose()
+          Get-Content "$env:LOCALAPPDATA/SimpleScan/app.log" -ErrorAction SilentlyContinue
+          Stop-Process -Id $process.Id -Force
+          'App launched and stayed running'
+
+      - name: Package portable, installer and full offline kit
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          $build = (Resolve-Path "src/SimpleScan.WinUI/bin/x64/Release/net8.0-windows10.0.19041.0/win-x64").Path
+          New-Item -ItemType Directory -Force dist | Out-Null
+
+          @"
+          SimpleScan $env:VERSION - x64
+          Windows 10 version 2004 or later / Windows 11 (x64).
+
+          Portable: extract the whole ZIP, then run SimpleScan.exe. Keep all files together.
+          .NET and the Windows App SDK are bundled, so no runtime installation is required.
+          The installer installs to C:\Program Files\SimpleScan and offers a desktop shortcut.
+
+          brought to you by Instinct - https://instinct.com
+          "@ | Set-Content "$build/README.txt" -Encoding utf8
+          Copy-Item LICENSE "$build/LICENSE.txt" -Force
+
+          Compress-Archive -Path "$build/*" -DestinationPath "dist/SimpleScan-v$env:VERSION-portable-win-x64.zip" -CompressionLevel Optimal
+
+          choco install innosetup --no-progress -y | Out-Null
+          iscc "/DBuildDir=$build" "/DMyAppVersion=$env:VERSION" "/O$PWD/dist" "/FSimpleScan-v$env:VERSION-installer-win-x64" installer/SimpleScan.iss
+          if ($LASTEXITCODE -ne 0) { throw 'Installer build failed' }
+
+          New-Item -ItemType Directory -Force offline/runtimes | Out-Null
+          Copy-Item "dist/SimpleScan-v$env:VERSION-installer-win-x64.exe" offline/Install.exe
+          $downloads = @(
+            @{ url='https://aka.ms/dotnet/8.0/windowsdesktop-runtime-win-x64.exe'; name='windowsdesktop-runtime-8-x64.exe' },
+            @{ url='https://aka.ms/windowsappsdk/1.6/latest/windowsappruntimeinstall-x64.exe'; name='windowsappruntimeinstall-x64.exe' },
+            @{ url='https://aka.ms/vs/17/release/vc_redist.x64.exe'; name='vc_redist.x64.exe' }
+          )
+          foreach ($file in $downloads) {
+            $path = "offline/runtimes/$($file.name)"
+            Invoke-WebRequest $file.url -OutFile $path -MaximumRedirection 5
+            $sig = Get-AuthenticodeSignature $path
+            if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'Microsoft Corporation') { throw "Invalid Microsoft signature: $path" }
+          }
+          @"
+          Full offline kit - SimpleScan $env:VERSION
+          Run Install.exe to install the app without internet access.
+          The app bundles .NET and the Windows App SDK, so the runtimes folder is only a fallback:
+          it holds the original signed Microsoft installers for .NET Desktop Runtime 8, Windows App Runtime 1.6 and the Visual C++ x64 runtime.
+          brought to you by Instinct - https://instinct.com
+          "@ | Set-Content offline/README.txt -Encoding utf8
+          Get-ChildItem offline -Recurse -File | Get-FileHash -Algorithm SHA256 | Select-Object Path,Hash | ConvertTo-Json | Set-Content offline/SHA256.json
+          Compress-Archive offline/* "dist/SimpleScan-v$env:VERSION-full-offline-win-x64.zip" -CompressionLevel Optimal
+
+          Get-ChildItem dist | Select-Object Name, Length | Format-Table | Out-String | Write-Host
+          (Get-ChildItem dist -File | Where-Object { $_.Name -ne 'SHA256SUMS.txt' } | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)" }) | Set-Content dist/SHA256SUMS.txt
+          Get-Content dist/SHA256SUMS.txt
+
+      - name: Verify installer installs and the installed app starts
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          $setup = "dist/SimpleScan-v$env:VERSION-installer-win-x64.exe"
+          $p = Start-Process $setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/TASKS=desktopicon' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Installer failed: $($p.ExitCode)" }
+          $dir = Join-Path $env:ProgramFiles 'SimpleScan'
+          if (-not (Test-Path "$dir/SimpleScan.exe")) { throw 'Installed app missing' }
+          $fv = (Get-Item "$dir/SimpleScan.exe").VersionInfo.FileVersion
+          Write-Host "Installed file version: $fv"
+          if ($fv -notlike "$env:VERSION*") { throw "Unexpected installed version: $fv" }
+          $desktop = [Environment]::GetFolderPath('CommonDesktopDirectory')
+          if (-not (Test-Path "$desktop/SimpleScan.lnk")) { throw 'Desktop shortcut missing' }
+          $app = Start-Process "$dir/SimpleScan.exe" -PassThru
+          Start-Sleep -Seconds 15
+          $app.Refresh()
+          if ($app.HasExited) { throw "Installed app exited at launch ($($app.ExitCode))" }
+          Add-Type -AssemblyName System.Drawing,System.Windows.Forms
+          $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bitmap = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
+          $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+          $graphics.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
+          $bitmap.Save("$PWD/installed-launch.png")
+          $graphics.Dispose(); $bitmap.Dispose()
+          Stop-Process -Id $app.Id -Force
+          'Installed app launched and stayed running'
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: SimpleScan-build
+          path: |
+            dist/*.zip
+            dist/*.exe
+            dist/SHA256SUMS.txt
+            app-launch.png
+            installed-launch.png
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          $tag = "v$env:VERSION"
+          $notes = "version-notes.md"
+          $sections = (Get-Content CHANGELOG.md -Raw) -split '(?m)^## '
+          $section = $sections | Where-Object { $_ -match ('^' + [regex]::Escape($env:VERSION) + '\s') } | Select-Object -First 1
+          if (-not $section) { throw "CHANGELOG.md has no section for $env:VERSION" }
+          ($section -replace '^[^\r\n]*\r?\n', '').Trim() | Set-Content $notes -Encoding utf8
+          gh release view $tag --json tagName | Out-Null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag --title "SimpleScan $tag" --notes-file $notes --latest
+            if ($LASTEXITCODE -ne 0) { throw 'Release creation failed' }
+          }
+          gh release upload $tag "dist/SimpleScan-v$env:VERSION-portable-win-x64.zip" "dist/SimpleScan-v$env:VERSION-installer-win-x64.exe" "dist/SimpleScan-v$env:VERSION-full-offline-win-x64.zip" "dist/SHA256SUMS.txt" --clobber
+          if ($LASTEXITCODE -ne 0) { throw 'Asset upload failed' }
+          gh release view $tag --json assets --jq '.assets[] | "\(.name) \(.size)"'

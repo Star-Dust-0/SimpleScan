@@ -1,0 +1,523 @@
+using System.ComponentModel;
+using Microsoft.UI.Composition.SystemBackdrops;
+using Microsoft.UI.Windowing;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
+using SimpleScan.Core.Configuration;
+using SimpleScan.Core.Export;
+using SimpleScan.Core.Models;
+using SimpleScan.Core.Ocr;
+using SimpleScan.Core.Scanning;
+using SimpleScan.WinUI.Services;
+using SimpleScan.WinUI.ViewModels;
+using Windows.ApplicationModel.DataTransfer;
+using Windows.Storage.Pickers;
+using WinRT.Interop;
+
+namespace SimpleScan.WinUI;
+
+public sealed partial class MainWindow : Window
+{
+    private readonly IntPtr _hwnd;
+    private bool _dialogOpen;
+
+    public MainViewModel VM { get; }
+
+    public MainWindow()
+    {
+        InitializeComponent();
+
+        Title = "SimpleScan";
+        _hwnd = WindowNative.GetWindowHandle(this);
+
+        VM = new MainViewModel(
+            new WiaScannerService(),
+            new WindowsOcrService(),
+            new PdfExportService(),
+            new ImageExportService(),
+            new SettingsService());
+
+        RootGrid.DataContext = VM;
+        SettingsDialog.DataContext = VM;
+
+        SystemBackdrop = new MicaBackdrop { Kind = MicaKind.BaseAlt };
+        ExtendsContentIntoTitleBar = true;
+        AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Collapsed;
+        SetTitleBar(AppTitleBar);
+
+        try
+        {
+            AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "icon.ico"));
+        }
+        catch
+        {
+            // The window icon is cosmetic.
+        }
+
+        AppWindow.Changed += (_, _) => UpdateMaximizeGlyph();
+        VM.PropertyChanged += OnViewModelPropertyChanged;
+        RootGrid.Loaded += OnRootLoaded;
+        Closed += (_, _) => App.Log("Window closed.");
+    }
+
+    private async void OnRootLoaded(object sender, RoutedEventArgs e)
+    {
+        VersionText.Text = "v" + AppInfo.Version;
+        AboutVersionText.Text = $"SimpleScan {AppInfo.Version}";
+        SelectSettingsFromViewModel();
+        ApplyTheme();
+        UpdateVisualState();
+
+        try
+        {
+            await VM.InitializeAsync();
+        }
+        catch (Exception ex)
+        {
+            App.Log(ex);
+            ShowNotice("Could not start scanning: " + ex.Message, InfoBarSeverity.Error);
+        }
+
+        UpdateVisualState();
+    }
+
+    private void SelectSettingsFromViewModel()
+    {
+        DpiCombo.SelectedIndex = VM.SelectedDpi switch
+        {
+            150 => 0,
+            600 => 2,
+            _ => 1
+        };
+
+        ColorModeCombo.SelectedIndex = VM.SelectedColorMode switch
+        {
+            ScanColorMode.Grayscale => 1,
+            ScanColorMode.BlackAndWhite => 2,
+            _ => 0
+        };
+
+        ThemeCombo.SelectedIndex = VM.Theme switch
+        {
+            "light" => 1,
+            "dark" => 2,
+            _ => 0
+        };
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e) => UpdateVisualState();
+
+    private void UpdateVisualState()
+    {
+        bool hasPages = VM.HasPages;
+        bool hasSelection = VM.HasSelectedPage && VM.SelectedPage != null;
+
+        EmptyState.Visibility = hasPages ? Visibility.Collapsed : Visibility.Visible;
+        PreviewImage.Visibility = hasSelection ? Visibility.Visible : Visibility.Collapsed;
+        PreviewScroller.Visibility = hasSelection ? Visibility.Visible : Visibility.Collapsed;
+
+        PageIndicator.Text = hasSelection
+            ? $"Page {VM.SelectedPage!.DisplayPageNumber} of {VM.Pages.Count}"
+            : "No pages";
+
+        PageCountText.Text = hasPages ? $"{VM.Pages.Count} page{(VM.Pages.Count == 1 ? "" : "s")}" : "Empty";
+
+        RotateLeftButton.IsEnabled = hasSelection && !VM.IsBusy;
+        RotateRightButton.IsEnabled = hasSelection && !VM.IsBusy;
+        DeletePageButton.IsEnabled = hasSelection && !VM.IsBusy;
+        ClearButton.IsEnabled = hasPages && !VM.IsBusy;
+        SavePdfButton.IsEnabled = hasPages && !VM.IsBusy;
+        SaveImagesButton.IsEnabled = hasPages && !VM.IsBusy;
+        CopyTextButton.IsEnabled = hasPages && !VM.IsBusy;
+        ScanButton.IsEnabled = VM.CanScan && VM.SelectedScanner != null;
+        EmptyScanButton.IsEnabled = VM.CanScan && VM.SelectedScanner != null;
+        RefreshScannersButton.IsEnabled = !VM.IsBusy;
+        DpiCombo.IsEnabled = !VM.IsBusy;
+        ColorModeCombo.IsEnabled = !VM.IsBusy;
+        OcrToggle.IsEnabled = !VM.IsBusy;
+
+        BusyRing.IsActive = VM.IsBusy;
+        BusyRing.Visibility = VM.IsBusy ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void ApplyTheme()
+    {
+        RootGrid.RequestedTheme = VM.Theme switch
+        {
+            "light" => ElementTheme.Light,
+            "dark" => ElementTheme.Dark,
+            _ => ElementTheme.Default
+        };
+    }
+
+    private void ShowNotice(string message, InfoBarSeverity severity)
+    {
+        NoticeBar.Message = message;
+        NoticeBar.Severity = severity;
+        NoticeBar.Title = severity switch
+        {
+            InfoBarSeverity.Error => "Something went wrong",
+            InfoBarSeverity.Warning => "Warning",
+            InfoBarSeverity.Success => "Done",
+            _ => "Notice"
+        };
+        NoticeBar.IsOpen = true;
+    }
+
+    private async Task ShowMessageAsync(string title, string message)
+    {
+        if (_dialogOpen) return;
+        _dialogOpen = true;
+        try
+        {
+            var dialog = new ContentDialog
+            {
+                Title = title,
+                Content = new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap },
+                CloseButtonText = "OK",
+                DefaultButton = ContentDialogButton.Close,
+                XamlRoot = RootGrid.XamlRoot
+            };
+            await dialog.ShowAsync();
+        }
+        finally
+        {
+            _dialogOpen = false;
+        }
+    }
+
+    private async Task<bool> ConfirmAsync(string title, string message, string primaryText)
+    {
+        if (_dialogOpen) return false;
+        _dialogOpen = true;
+        try
+        {
+            var dialog = new ContentDialog
+            {
+                Title = title,
+                Content = new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap },
+                PrimaryButtonText = primaryText,
+                CloseButtonText = "Cancel",
+                DefaultButton = ContentDialogButton.Close,
+                XamlRoot = RootGrid.XamlRoot
+            };
+            var result = await dialog.ShowAsync();
+            return result == ContentDialogResult.Primary;
+        }
+        finally
+        {
+            _dialogOpen = false;
+        }
+    }
+
+    // ---- title bar ----
+    private void OnMinimizeClick(object sender, RoutedEventArgs e)
+    {
+        if (AppWindow.Presenter is OverlappedPresenter presenter) presenter.Minimize();
+    }
+
+    private void OnMaximizeClick(object sender, RoutedEventArgs e)
+    {
+        if (AppWindow.Presenter is OverlappedPresenter presenter)
+        {
+            if (presenter.State == OverlappedPresenterState.Maximized) presenter.Restore();
+            else presenter.Maximize();
+            UpdateMaximizeGlyph();
+        }
+    }
+
+    private void OnCloseClick(object sender, RoutedEventArgs e) => Close();
+
+    private void UpdateMaximizeGlyph()
+    {
+        if (AppWindow.Presenter is OverlappedPresenter presenter)
+        {
+            MaximizeCaptionGlyph.Glyph = presenter.State == OverlappedPresenterState.Maximized ? "\uE923" : "\uE922";
+        }
+    }
+
+    // ---- scanning ----
+    private async void OnRefreshScannersClick(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            await VM.RefreshScannersAsync();
+        }
+        catch (Exception ex)
+        {
+            App.Log(ex);
+            ShowNotice(ex.Message, InfoBarSeverity.Error);
+        }
+    }
+
+    private async void OnScanPageClick(object sender, RoutedEventArgs e)
+    {
+        NoticeBar.IsOpen = false;
+        try
+        {
+            await VM.ScanPageAsync();
+        }
+        catch (Exception ex)
+        {
+            App.Log(ex);
+            ShowNotice(ex.Message, InfoBarSeverity.Error);
+        }
+
+        UpdateVisualState();
+    }
+
+    private void OnDpiChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (DpiCombo.SelectedIndex < 0) return;
+        VM.SelectedDpi = DpiCombo.SelectedIndex switch
+        {
+            0 => 150,
+            2 => 600,
+            _ => 300
+        };
+    }
+
+    private void OnColorModeChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (ColorModeCombo.SelectedIndex < 0) return;
+        VM.SelectedColorMode = ColorModeCombo.SelectedIndex switch
+        {
+            1 => ScanColorMode.Grayscale,
+            2 => ScanColorMode.BlackAndWhite,
+            _ => ScanColorMode.Color
+        };
+    }
+
+    // ---- page actions ----
+    private async void OnRotateLeftClick(object sender, RoutedEventArgs e)
+    {
+        if (VM.SelectedPage == null) return;
+        try
+        {
+            await VM.SelectedPage.RotateCounterClockwiseAsync();
+        }
+        catch (Exception ex)
+        {
+            App.Log(ex);
+            ShowNotice("Could not rotate the page: " + ex.Message, InfoBarSeverity.Error);
+        }
+    }
+
+    private async void OnRotateRightClick(object sender, RoutedEventArgs e)
+    {
+        if (VM.SelectedPage == null) return;
+        try
+        {
+            await VM.SelectedPage.RotateClockwiseAsync();
+        }
+        catch (Exception ex)
+        {
+            App.Log(ex);
+            ShowNotice("Could not rotate the page: " + ex.Message, InfoBarSeverity.Error);
+        }
+    }
+
+    private void OnDeletePageClick(object sender, RoutedEventArgs e) => VM.DeletePage(VM.SelectedPage);
+
+    private async void OnClearAllPagesClick(object sender, RoutedEventArgs e)
+    {
+        if (!VM.HasPages) return;
+        bool confirmed = await ConfirmAsync(
+            "Clear document",
+            "Remove all scanned pages from this document? This cannot be undone.",
+            "Clear document");
+        if (confirmed) VM.ClearAllPages();
+    }
+
+    private void OnThumbnailTapped(object sender, TappedRoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: PageViewModel page }) VM.SelectedPage = page;
+    }
+
+    // ---- export ----
+    private async void OnSavePdfClick(object sender, RoutedEventArgs e)
+    {
+        if (!VM.HasPages) return;
+        NoticeBar.IsOpen = false;
+
+        string targetPath;
+        if (VM.PromptSaveLocation)
+        {
+            var path = await PickPdfPathAsync(VM.SuggestedPdfName());
+            if (string.IsNullOrEmpty(path)) return;
+            targetPath = path;
+        }
+        else
+        {
+            targetPath = Path.Combine(VM.EnsureSaveDirectory(), VM.SuggestedPdfName());
+        }
+
+        try
+        {
+            await VM.SaveAsPdfAsync(targetPath);
+            await ShowMessageAsync("PDF saved", $"The document was saved to:\n{targetPath}");
+        }
+        catch (Exception ex)
+        {
+            App.Log(ex);
+            ShowNotice("Could not save the PDF: " + ex.Message, InfoBarSeverity.Error);
+        }
+
+        UpdateVisualState();
+    }
+
+    private async void OnSaveImagesClick(object sender, RoutedEventArgs e)
+    {
+        if (!VM.HasPages) return;
+        NoticeBar.IsOpen = false;
+
+        string targetFolder;
+        if (VM.PromptSaveLocation)
+        {
+            var folder = await PickFolderAsync("Choose a folder for the scanned images");
+            if (string.IsNullOrEmpty(folder)) return;
+            targetFolder = folder;
+        }
+        else
+        {
+            targetFolder = VM.EnsureSaveDirectory();
+        }
+
+        try
+        {
+            var exported = await VM.SaveAsImagesAsync(targetFolder);
+            await ShowMessageAsync("Images saved", $"{exported.Count} image{(exported.Count == 1 ? "" : "s")} saved to:\n{targetFolder}");
+        }
+        catch (Exception ex)
+        {
+            App.Log(ex);
+            ShowNotice("Could not save the images: " + ex.Message, InfoBarSeverity.Error);
+        }
+
+        UpdateVisualState();
+    }
+
+    private async void OnCopyTextClick(object sender, RoutedEventArgs e)
+    {
+        string text = VM.BuildOcrText();
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            ShowNotice("No recognized text yet. Turn on text recognition and scan a page first.", InfoBarSeverity.Informational);
+            return;
+        }
+
+        var package = new DataPackage();
+        package.SetText(text);
+        Clipboard.SetContent(package);
+        ShowNotice("Recognized text copied to the clipboard.", InfoBarSeverity.Success);
+        await Task.CompletedTask;
+    }
+
+    // ---- pickers ----
+    private async Task<string?> PickPdfPathAsync(string suggestedName)
+    {
+        var picker = new FileSavePicker
+        {
+            SuggestedStartLocation = PickerLocationId.DocumentsLibrary,
+            SuggestedFileName = Path.GetFileNameWithoutExtension(suggestedName)
+        };
+        picker.FileTypeChoices.Add("PDF document", new List<string> { ".pdf" });
+        InitializeWithWindow.Initialize(picker, _hwnd);
+
+        var file = await picker.PickSaveFileAsync();
+        return file?.Path;
+    }
+
+    private async Task<string?> PickFolderAsync(string description)
+    {
+        var picker = new FolderPicker
+        {
+            SuggestedStartLocation = PickerLocationId.DocumentsLibrary
+        };
+        picker.FileTypeFilter.Add("*");
+        InitializeWithWindow.Initialize(picker, _hwnd);
+
+        var folder = await picker.PickSingleFolderAsync();
+        return folder?.Path;
+    }
+
+    // ---- dialogs ----
+    private async void OnSettingsClick(object sender, RoutedEventArgs e)
+    {
+        if (_dialogOpen) return;
+        _dialogOpen = true;
+        try
+        {
+            await SettingsDialog.ShowAsync();
+        }
+        finally
+        {
+            _dialogOpen = false;
+        }
+    }
+
+    private async void OnAboutClick(object sender, RoutedEventArgs e)
+    {
+        if (_dialogOpen) return;
+        _dialogOpen = true;
+        try
+        {
+            await AboutDialog.ShowAsync();
+        }
+        finally
+        {
+            _dialogOpen = false;
+        }
+    }
+
+    private void OnChangeFolderClick(object sender, RoutedEventArgs e)
+    {
+        _ = ChangeDefaultFolderAsync();
+    }
+
+    private async Task ChangeDefaultFolderAsync()
+    {
+        var folder = await PickFolderAsync("Choose the default folder for scans");
+        if (!string.IsNullOrEmpty(folder)) VM.DefaultSaveDirectory = folder;
+    }
+
+    private void OnThemeChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (ThemeCombo.SelectedIndex < 0) return;
+        VM.Theme = ThemeCombo.SelectedIndex switch
+        {
+            1 => "light",
+            2 => "dark",
+            _ => "system"
+        };
+        ApplyTheme();
+    }
+
+    private async void OnCheckUpdatesClick(object sender, RoutedEventArgs e)
+    {
+        CheckUpdatesButton.IsEnabled = false;
+        UpdateStatusText.Text = "Checking...";
+        try
+        {
+            var result = await UpdateService.CheckAsync(AppInfo.RepositorySlug, AppInfo.Version);
+            if (result.Error != null)
+            {
+                UpdateStatusText.Text = result.Error;
+            }
+            else if (result.UpdateAvailable)
+            {
+                UpdateStatusText.Text = $"Version {result.LatestVersion} is available. Open the releases page to download it.";
+            }
+            else
+            {
+                UpdateStatusText.Text = $"You are on the latest version ({AppInfo.Version}).";
+            }
+        }
+        finally
+        {
+            CheckUpdatesButton.IsEnabled = true;
+        }
+    }
+}

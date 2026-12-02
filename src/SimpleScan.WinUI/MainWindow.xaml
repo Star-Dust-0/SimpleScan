@@ -1,0 +1,280 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="SimpleScan.WinUI.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid x:Name="RootGrid" Background="Transparent">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="32"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Custom title bar: native caption collapsed, XAML caption buttons follow the app theme. -->
+        <Grid x:Name="TitleBarRoot" Grid.Row="0" Canvas.ZIndex="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <Grid x:Name="AppTitleBar" Background="Transparent">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Image Source="ms-appx:///Assets/icon.png" Width="18" Height="18" Margin="14,0,8,0" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1" Text="SimpleScan" VerticalAlignment="Center" Style="{StaticResource CaptionTextBlockStyle}"/>
+            </Grid>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                <Button x:Name="MinimizeCaption" Width="46" Height="32" CornerRadius="0" Background="Transparent" BorderThickness="0"
+                        Click="OnMinimizeClick" AutomationProperties.Name="Minimize">
+                    <FontIcon Glyph="&#xE921;" FontSize="10"/>
+                </Button>
+                <Button x:Name="MaximizeCaption" Width="46" Height="32" CornerRadius="0" Background="Transparent" BorderThickness="0"
+                        Click="OnMaximizeClick" AutomationProperties.Name="Maximize or restore">
+                    <FontIcon x:Name="MaximizeCaptionGlyph" Glyph="&#xE922;" FontSize="10"/>
+                </Button>
+                <Button x:Name="CloseCaption" Width="46" Height="32" CornerRadius="0" Background="Transparent" BorderThickness="0"
+                        Click="OnCloseClick" AutomationProperties.Name="Close">
+                    <FontIcon Glyph="&#xE8BB;" FontSize="10"/>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- Body -->
+        <Grid Grid.Row="1" Margin="16,8,16,12" ColumnSpacing="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="340"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Left column: scanner, settings, document, export -->
+            <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Spacing="12">
+
+                    <Border Style="{StaticResource CardPanel}">
+                        <StackPanel>
+                            <TextBlock Text="Scanner" Style="{StaticResource SectionHeader}"/>
+                            <ComboBox x:Name="ScannerCombo" HorizontalAlignment="Stretch" MinHeight="34"
+                                      ItemsSource="{Binding Scanners}" SelectedItem="{Binding SelectedScanner, Mode=TwoWay}"
+                                      DisplayMemberPath="Name" PlaceholderText="No scanner detected"/>
+                            <Button x:Name="RefreshScannersButton" Content="Refresh" Margin="0,10,0,0" HorizontalAlignment="Stretch"
+                                    Click="OnRefreshScannersClick"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardPanel}">
+                        <StackPanel>
+                            <TextBlock Text="Scan settings" Style="{StaticResource SectionHeader}"/>
+
+                            <TextBlock Text="Resolution" Style="{StaticResource FieldLabel}"/>
+                            <ComboBox x:Name="DpiCombo" HorizontalAlignment="Stretch" MinHeight="34" Margin="0,0,0,12"
+                                      SelectionChanged="OnDpiChanged">
+                                <ComboBoxItem Content="150 DPI - Fast draft"/>
+                                <ComboBoxItem Content="300 DPI - Standard (recommended)"/>
+                                <ComboBoxItem Content="600 DPI - High quality (photos)"/>
+                            </ComboBox>
+
+                            <TextBlock Text="Color mode" Style="{StaticResource FieldLabel}"/>
+                            <ComboBox x:Name="ColorModeCombo" HorizontalAlignment="Stretch" MinHeight="34" Margin="0,0,0,12"
+                                      SelectionChanged="OnColorModeChanged">
+                                <ComboBoxItem Content="Color"/>
+                                <ComboBoxItem Content="Grayscale"/>
+                                <ComboBoxItem Content="Black and white"/>
+                            </ComboBox>
+
+                            <ToggleSwitch x:Name="OcrToggle" Header="Recognize text (OCR)"
+                                          IsOn="{Binding EnableOcr, Mode=TwoWay}" Margin="0,0,0,10"/>
+
+                            <Button x:Name="ScanButton" Content="Scan page" HorizontalAlignment="Stretch" Height="40"
+                                    Style="{StaticResource AccentButtonStyle}" Click="OnScanPageClick"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardPanel}">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,10">
+                                <TextBlock Text="Document" Style="{StaticResource SectionHeader}" Margin="0"/>
+                                <TextBlock x:Name="PageCountText" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                           Style="{StaticResource CaptionTextBlockStyle}"/>
+                            </Grid>
+                            <Button x:Name="ClearButton" Content="Clear document" HorizontalAlignment="Stretch"
+                                    Click="OnClearAllPagesClick"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardPanel}">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Save and export" Style="{StaticResource SectionHeader}" Margin="0,0,0,2"/>
+                            <Button x:Name="SavePdfButton" Content="Save as PDF" HorizontalAlignment="Stretch" Click="OnSavePdfClick"/>
+                            <Button x:Name="SaveImagesButton" Content="Save as images (JPG)" HorizontalAlignment="Stretch" Click="OnSaveImagesClick"/>
+                            <Button x:Name="CopyTextButton" Content="Copy recognized text" HorizontalAlignment="Stretch" Click="OnCopyTextClick"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Right column: preview and thumbnails -->
+            <Grid Grid.Column="1" RowSpacing="12">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <InfoBar x:Name="NoticeBar" Grid.Row="0" IsOpen="False" IsClosable="True"/>
+
+                <Border Grid.Row="1" Style="{StaticResource CardPanel}" Padding="0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <Border Padding="16,10" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,0,0,1">
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Preview" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="PageIndicator" Grid.Column="1" VerticalAlignment="Center"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
+                                    <Button x:Name="RotateLeftButton" Click="OnRotateLeftClick" ToolTipService.ToolTip="Rotate 90 degrees left">
+                                        <FontIcon Glyph="&#xE7AD;" FontSize="14"/>
+                                    </Button>
+                                    <Button x:Name="RotateRightButton" Click="OnRotateRightClick" ToolTipService.ToolTip="Rotate 90 degrees right">
+                                        <FontIcon Glyph="&#xE7AD;" FontSize="14" RenderTransformOrigin="0.5,0.5">
+                                            <FontIcon.RenderTransform>
+                                                <ScaleTransform ScaleX="-1" ScaleY="1"/>
+                                            </FontIcon.RenderTransform>
+                                        </FontIcon>
+                                    </Button>
+                                    <Button x:Name="DeletePageButton" Click="OnDeletePageClick" ToolTipService.ToolTip="Delete current page">
+                                        <FontIcon Glyph="&#xE74D;" FontSize="14"/>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <Grid Grid.Row="1" Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}" CornerRadius="0,0,8,8">
+                            <ScrollViewer x:Name="PreviewScroller" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                                          Padding="16" ZoomMode="Enabled" MinZoomFactor="0.2" MaxZoomFactor="4">
+                                <Image x:Name="PreviewImage" Source="{Binding SelectedPage.PreviewImage}" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </ScrollViewer>
+
+                            <StackPanel x:Name="EmptyState" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8" MaxWidth="420">
+                                <FontIcon Glyph="&#xE7F4;" FontSize="44" HorizontalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                <TextBlock Text="No pages scanned yet" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                <TextBlock Text="Place a document on the scanner glass or in the feeder, then scan a page."
+                                           TextWrapping="Wrap" TextAlignment="Center"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,0,0,8"/>
+                                <Button x:Name="EmptyScanButton" Content="Scan now" HorizontalAlignment="Center" Height="38"
+                                        Style="{StaticResource AccentButtonStyle}" Click="OnScanPageClick"/>
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Row="2" Style="{StaticResource CardPanel}" Padding="12">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="Pages" Style="{StaticResource SectionHeader}" Margin="0,0,0,8"/>
+                        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                                      HorizontalScrollMode="Auto" VerticalScrollMode="Disabled">
+                            <ItemsControl ItemsSource="{Binding Pages}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Width="78" Height="98" Margin="0,0,8,0" CornerRadius="6" Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                                              Tapped="OnThumbnailTapped" Tag="{Binding}">
+                                            <Image Source="{Binding PreviewImage}" Stretch="UniformToFill" Margin="4"/>
+                                            <Border VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,4"
+                                                    Background="#CC000000" CornerRadius="4" Padding="6,1">
+                                                <TextBlock Text="{Binding PageLabel}" FontSize="11" Foreground="White"/>
+                                            </Border>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <!-- Status bar -->
+        <Border Grid.Row="2" Background="{ThemeResource LayerFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,1,0,0" Padding="16,6">
+            <Grid ColumnSpacing="10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <ProgressRing x:Name="BusyRing" Width="16" Height="16" IsActive="False" Visibility="Collapsed" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1" Text="{Binding StatusMessage}" Style="{StaticResource CaptionTextBlockStyle}"
+                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                    <TextBlock x:Name="VersionText" Style="{StaticResource CaptionTextBlockStyle}" VerticalAlignment="Center"/>
+                    <Button x:Name="SettingsButton" Content="Settings" Click="OnSettingsClick" Padding="8,2" Background="Transparent" BorderThickness="0"/>
+                    <Button x:Name="AboutButton" Content="About" Click="OnAboutClick" Padding="8,2" Background="Transparent" BorderThickness="0"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Settings dialog -->
+        <ContentDialog x:Name="SettingsDialog" Title="Settings" CloseButtonText="Done" DefaultButton="Close">
+            <StackPanel Spacing="12" MinWidth="360">
+                <ToggleSwitch x:Name="PromptSaveToggle" Header="Ask where to save each time"
+                              IsOn="{Binding PromptSaveLocation, Mode=TwoWay}"/>
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Default save folder" Style="{StaticResource FieldLabel}" Margin="0"/>
+                    <TextBlock x:Name="SaveFolderText" Text="{Binding DefaultSaveDirectoryDisplay}" TextWrapping="Wrap"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12"/>
+                    <Button Content="Change folder" Click="OnChangeFolderClick" Margin="0,4,0,0"/>
+                </StackPanel>
+                <StackPanel Spacing="4">
+                    <TextBlock Text="App theme" Style="{StaticResource FieldLabel}" Margin="0"/>
+                    <ComboBox x:Name="ThemeCombo" HorizontalAlignment="Stretch" SelectionChanged="OnThemeChanged">
+                        <ComboBoxItem Content="Match Windows"/>
+                        <ComboBoxItem Content="Light"/>
+                        <ComboBoxItem Content="Dark"/>
+                    </ComboBox>
+                </StackPanel>
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Updates" Style="{StaticResource FieldLabel}" Margin="0"/>
+                    <TextBlock x:Name="UpdateStatusText" Text="Not checked yet." TextWrapping="Wrap"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12"/>
+                    <Button x:Name="CheckUpdatesButton" Content="Check for updates" Click="OnCheckUpdatesClick" Margin="0,4,0,0"/>
+                </StackPanel>
+            </StackPanel>
+        </ContentDialog>
+
+        <!-- About dialog -->
+        <ContentDialog x:Name="AboutDialog" Title="About SimpleScan" CloseButtonText="Close" DefaultButton="Close">
+            <StackPanel Spacing="10" MinWidth="360">
+                <TextBlock x:Name="AboutVersionText" FontWeight="SemiBold"/>
+                <TextBlock Text="A fast, native document scanner for Windows. No accounts, no telemetry, no background services."
+                           TextWrapping="Wrap"/>
+                <TextBlock Text="Scans through WIA, recognizes text locally with Windows OCR, and exports searchable PDFs or JPG images."
+                           TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                <HyperlinkButton Content="Project repository" NavigateUri="https://github.com/Star-Dust-0/SimpleScan" Padding="0"/>
+                <HyperlinkButton Content="Based on SimpleScan by Jorge (jorjanion)" NavigateUri="https://github.com/jorjanion/SimpleScan" Padding="0"/>
+                <TextBlock Text="Licensed under the MIT License." FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                <HyperlinkButton Content="brought to you by Instinct" NavigateUri="https://instinct.com" Padding="0"/>
+            </StackPanel>
+        </ContentDialog>
+    </Grid>
+</Window>

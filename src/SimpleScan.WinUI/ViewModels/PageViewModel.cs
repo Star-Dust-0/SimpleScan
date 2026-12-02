@@ -1,16 +1,17 @@
 using System.ComponentModel;
-using System.IO;
 using System.Runtime.CompilerServices;
-using System.Windows.Media.Imaging;
+using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Imaging;
 using SimpleScan.Core.Models;
 using SimpleScan.Core.Processing;
+using Windows.Storage.Streams;
 
-namespace SimpleScan.UI.ViewModels;
+namespace SimpleScan.WinUI.ViewModels;
 
-public class PageViewModel : INotifyPropertyChanged
+public sealed class PageViewModel : INotifyPropertyChanged
 {
     private readonly ScannedPage _model;
-    private BitmapSource? _previewImage;
+    private ImageSource? _previewImage;
     private bool _isSelected;
     private int _displayPageNumber;
 
@@ -21,8 +22,13 @@ public class PageViewModel : INotifyPropertyChanged
     public int DisplayPageNumber
     {
         get => _displayPageNumber;
-        set => SetField(ref _displayPageNumber, value);
+        set
+        {
+            if (SetField(ref _displayPageNumber, value)) OnPropertyChanged(nameof(PageLabel));
+        }
     }
+
+    public string PageLabel => $"Page {DisplayPageNumber}";
 
     public int RotationDegrees => _model.RotationDegrees;
 
@@ -32,7 +38,7 @@ public class PageViewModel : INotifyPropertyChanged
         set => SetField(ref _isSelected, value);
     }
 
-    public BitmapSource? PreviewImage
+    public ImageSource? PreviewImage
     {
         get => _previewImage;
         private set => SetField(ref _previewImage, value);
@@ -40,60 +46,60 @@ public class PageViewModel : INotifyPropertyChanged
 
     public bool HasOcr => _model.Ocr != null && _model.Ocr.HasText;
 
-    public string OcrSummary => _model.Ocr?.FullText ?? string.Empty;
+    public string OcrText => _model.Ocr?.FullText ?? string.Empty;
 
     public PageViewModel(ScannedPage model, int displayPageNumber)
     {
         _model = model;
         _displayPageNumber = displayPageNumber;
-        LoadPreview();
     }
 
-    public async void RotateClockwise()
+    public async Task LoadPreviewAsync()
+    {
+        PreviewImage = await CreateImageAsync(_model.RawImageBytes);
+    }
+
+    public async Task RotateClockwiseAsync()
     {
         _model.RotateClockwise();
         await RefreshImageAsync();
-        OnPropertyChanged(nameof(RotationDegrees));
     }
 
-    public async void RotateCounterClockwise()
+    public async Task RotateCounterClockwiseAsync()
     {
         _model.RotateCounterClockwise();
         await RefreshImageAsync();
-        OnPropertyChanged(nameof(RotationDegrees));
     }
 
     public async Task RefreshImageAsync()
     {
         byte[] processed = await ImageProcessingHelper.RotateImageAsync(_model.RawImageBytes, _model.RotationDegrees, "png");
-        PreviewImage = LoadBitmapFromBytes(processed);
+        PreviewImage = await CreateImageAsync(processed);
+        OnPropertyChanged(nameof(RotationDegrees));
     }
 
-    private void LoadPreview()
-    {
-        PreviewImage = LoadBitmapFromBytes(_model.RawImageBytes);
-    }
-
-    private static BitmapImage LoadBitmapFromBytes(byte[] bytes)
+    private static async Task<ImageSource> CreateImageAsync(byte[] bytes)
     {
         var bitmap = new BitmapImage();
-        using var stream = new MemoryStream(bytes);
-        bitmap.BeginInit();
-        bitmap.CacheOption = BitmapCacheOption.OnLoad;
-        bitmap.StreamSource = stream;
-        bitmap.EndInit();
-        bitmap.Freeze();
+        using var stream = new InMemoryRandomAccessStream();
+        using (var writer = new DataWriter(stream.GetOutputStreamAt(0)))
+        {
+            writer.WriteBytes(bytes);
+            await writer.StoreAsync();
+            await writer.FlushAsync();
+        }
+
+        stream.Seek(0);
+        await bitmap.SetSourceAsync(stream);
         return bitmap;
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    protected void OnPropertyChanged([CallerMemberName] string? propertyName = null)
-    {
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-    }
+    private void OnPropertyChanged([CallerMemberName] string? propertyName = null)
+        => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
 
-    protected bool SetField<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)
+    private bool SetField<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)
     {
         if (EqualityComparer<T>.Default.Equals(field, value)) return false;
         field = value;
