@@ -99,9 +99,28 @@ public class WindowsOcrService : IOcrService
 
         randomAccessStream.Seek(0);
         var decoder = await BitmapDecoder.CreateAsync(randomAccessStream);
+
+        // The engine refuses images larger than MaxImageDimension on either side, which a
+        // 300 DPI A4 page exceeds. Shrink to fit and scale the boxes back afterwards.
+        uint maxSide = OcrEngine.MaxImageDimension;
+        double scale = 1.0;
+        if (decoder.PixelWidth > maxSide || decoder.PixelHeight > maxSide)
+        {
+            scale = Math.Min((double)maxSide / decoder.PixelWidth, (double)maxSide / decoder.PixelHeight);
+        }
+
+        var transform = new BitmapTransform
+        {
+            ScaledWidth = Math.Max(1, (uint)Math.Round(decoder.PixelWidth * scale)),
+            ScaledHeight = Math.Max(1, (uint)Math.Round(decoder.PixelHeight * scale))
+        };
+
         using var softwareBitmap = await decoder.GetSoftwareBitmapAsync(
             BitmapPixelFormat.Bgra8,
-            BitmapAlphaMode.Premultiplied);
+            BitmapAlphaMode.Premultiplied,
+            transform,
+            ExifOrientationMode.IgnoreExifOrientation,
+            ColorManagementMode.ColorManageToSRgb);
 
         ct.ThrowIfCancellationRequested();
 
@@ -114,7 +133,8 @@ public class WindowsOcrService : IOcrService
             foreach (var word in line.Words)
             {
                 var r = word.BoundingRect;
-                words.Add(new ModelOcrWord(word.Text, new ModelOcrRect(r.X, r.Y, r.Width, r.Height)));
+                double back = 1.0 / scale;
+                words.Add(new ModelOcrWord(word.Text, new ModelOcrRect(r.X * back, r.Y * back, r.Width * back, r.Height * back)));
             }
 
             var lineRect = words.Count > 0

@@ -9,10 +9,10 @@ public static class ImageProcessingHelper
     public static async Task<byte[]> RotateImageAsync(byte[] imageBytes, int rotationDegrees, string outputFormat = "png")
     {
         int normalizedRotation = ((rotationDegrees % 360) + 360) % 360;
-        if (normalizedRotation == 0 && string.Equals(outputFormat, "png", StringComparison.OrdinalIgnoreCase))
-        {
-            return imageBytes;
-        }
+
+        // The bytes are always re-encoded: a scanner hands back a BMP, and passing that through
+        // unchanged is what made PDFs carry 10-20 MB of raw bitmap per page.
+
 
         using var inStream = new InMemoryRandomAccessStream();
         using (var writer = new DataWriter(inStream.GetOutputStreamAt(0)))

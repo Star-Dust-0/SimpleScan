@@ -165,7 +165,14 @@ public class WiaScannerService : IScannerService
                 string devName = GetDevicePropertyById(targetInfo.Properties, WiaDevPropIdName, "Scanner");
                 progress?.Report($"Connected to {devName}. Setting resolution ({settings.Dpi} DPI)...");
 
-                device = targetInfo.Connect();
+                try
+                {
+                    device = targetInfo.Connect();
+                }
+                catch (COMException connectEx)
+                {
+                    throw InterpretComException(connectEx, devName);
+                }
                 if (device == null || ((dynamic)device).Items.Count == 0)
                 {
                     throw new InvalidOperationException("The device is connected but offers no scanning items.");
@@ -234,21 +241,19 @@ public class WiaScannerService : IScannerService
                     dynamic? imageFile = null;
                     try
                     {
-                        try
+                        // One transfer per sheet. Retrying a failed transfer would pull a second
+                        // page from a flatbed and hide the real error behind the first one.
+                        imageFile = item.Transfer(WiaFormatBmp);
+                    }
+                    catch (COMException cx)
+                    {
+                        if (fromFeeder && pageImages.Count > 0)
                         {
-                            imageFile = item.Transfer(WiaFormatBmp);
+                            // A feeder reports the end of the stack as a transfer error.
+                            break;
                         }
-                        catch (COMException cx)
-                        {
-                            try
-                            {
-                                imageFile = item.Transfer();
-                            }
-                            catch
-                            {
-                                throw InterpretComException(cx, devName);
-                            }
-                        }
+
+                        throw InterpretComException(cx, devName);
                     }
                     catch (Exception) when (fromFeeder && pageImages.Count > 0)
                     {
@@ -412,14 +417,24 @@ public class WiaScannerService : IScannerService
 
     private static Exception InterpretComException(COMException cx, string scannerName)
     {
+        // WIA error codes, as documented for IWiaItem2::Transfer and IWiaItem::Transfer.
         uint hr = (uint)cx.ErrorCode;
         return hr switch
         {
+            0x80210001 => new InvalidOperationException($"The driver for '{scannerName}' reported a general failure. Try reconnecting the scanner."),
+            0x80210002 => new InvalidOperationException($"The scanner '{scannerName}' is busy with another job. Try again in a few seconds."),
+            0x80210003 => new InvalidOperationException($"The scanner '{scannerName}' reports no paper. Load a page on the glass or in the feeder."),
+            0x80210004 => new InvalidOperationException($"The scanner '{scannerName}' is warming up. Wait a few seconds and scan again."),
+            0x80210005 => new InvalidOperationException($"The scanner '{scannerName}' is offline. Check that it is switched on and connected."),
             0x80210006 => new InvalidOperationException($"The scanner '{scannerName}' is busy with another job. Try again in a few seconds."),
-            0x80210003 => new InvalidOperationException($"The scanner '{scannerName}' is not responding or is turned off. Check the connection."),
-            0x80210001 => new InvalidOperationException($"The driver for '{scannerName}' reported an error."),
-            0x80210005 => new InvalidOperationException($"The scanner lid is open or the feeder is out of paper."),
-            0x80210007 => new OperationCanceledException("The scan was cancelled."),
+            0x80210007 => new InvalidOperationException($"The scanner '{scannerName}' is still warming up. Wait a few seconds and scan again."),
+            0x80210008 => new InvalidOperationException($"The scanner '{scannerName}' reported a paper jam. Clear it and try again."),
+            0x80210009 => new InvalidOperationException($"The scanner '{scannerName}' reports that its cover is open. Close it and try again."),
+            0x8021000A => new InvalidOperationException($"The scanner '{scannerName}' is out of memory for this scan. Try a lower resolution."),
+            0x8021000B => new InvalidOperationException($"The scanner '{scannerName}' cannot reach its network location."),
+            0x8021000C => new InvalidOperationException($"The scanner '{scannerName}' is not accepting jobs right now."),
+            0x8021000D => new InvalidOperationException($"The scanner '{scannerName}' reports a problem with its lamp or sensor."),
+            0x8021000E => new InvalidOperationException($"The scanner '{scannerName}' cannot scan while it is in use by another program."),
             _ => new InvalidOperationException($"Scanner communication error (0x{hr:X8}): {cx.Message}", cx)
         };
     }

@@ -438,11 +438,20 @@ public sealed partial class MainWindow : Window
             return;
         }
 
-        var package = new DataPackage();
-        package.SetText(text);
-        Clipboard.SetContent(package);
-        Clipboard.Flush();
-        ShowNotice("Recognized text copied to the clipboard.", InfoBarSeverity.Success);
+        try
+        {
+            var package = new DataPackage();
+            package.SetText(text);
+            Clipboard.SetContent(package);
+            Clipboard.Flush();
+            ShowNotice("Recognized text copied to the clipboard.", InfoBarSeverity.Success);
+        }
+        catch (Exception ex)
+        {
+            App.Log(ex);
+            ShowNotice("Could not copy the text: " + ex.Message, InfoBarSeverity.Error);
+        }
+
         await Task.CompletedTask;
     }
 
