@@ -50,9 +50,14 @@
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <!-- Left column: scanner, settings, document, export -->
-            <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                <StackPanel Spacing="12">
+            <!-- Left column: scanner, settings, document, export, with the primary action always visible -->
+            <Grid Grid.Column="0" RowSpacing="12">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Spacing="10">
 
                     <Border Style="{StaticResource CardPanel}">
                         <StackPanel>
@@ -88,8 +93,6 @@
                             <ToggleSwitch x:Name="OcrToggle" Header="Recognize text (OCR)"
                                           IsOn="{Binding EnableOcr, Mode=TwoWay}" Margin="0,0,0,10"/>
 
-                            <Button x:Name="ScanButton" Content="Scan page" HorizontalAlignment="Stretch" Height="40"
-                                    Style="{StaticResource AccentButtonStyle}" Click="OnScanPageClick"/>
                         </StackPanel>
                     </Border>
 
@@ -114,7 +117,11 @@
                         </StackPanel>
                     </Border>
                 </StackPanel>
-            </ScrollViewer>
+                </ScrollViewer>
+
+                <Button Grid.Row="1" x:Name="ScanButton" Content="Scan page" HorizontalAlignment="Stretch" Height="40"
+                        Style="{StaticResource AccentButtonStyle}" Click="OnScanPageClick"/>
+            </Grid>
 
             <!-- Right column: preview and thumbnails -->
             <Grid Grid.Column="1" RowSpacing="12">
@@ -180,7 +187,7 @@
                     </Grid>
                 </Border>
 
-                <Border Grid.Row="2" Style="{StaticResource CardPanel}" Padding="12">
+                <Border x:Name="PagesCard" Grid.Row="2" Style="{StaticResource CardPanel}" Padding="12">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>

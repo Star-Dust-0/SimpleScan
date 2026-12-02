@@ -56,10 +56,21 @@ public sealed partial class MainWindow : Window
             // The window icon is cosmetic.
         }
 
+        SizeAndCenterWindow();
         AppWindow.Changed += (_, _) => UpdateMaximizeGlyph();
         VM.PropertyChanged += OnViewModelPropertyChanged;
         RootGrid.Loaded += OnRootLoaded;
         Closed += (_, _) => App.Log("Window closed.");
+    }
+
+    private void SizeAndCenterWindow()
+    {
+        var workArea = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
+        int width = Math.Min(1180, workArea.Width - 80);
+        int height = Math.Min(860, workArea.Height - 80);
+        int x = workArea.X + (workArea.Width - width) / 2;
+        int y = workArea.Y + (workArea.Height - height) / 2;
+        AppWindow.MoveAndResize(new Windows.Graphics.RectInt32(x, y, width, height));
     }
 
     private async void OnRootLoaded(object sender, RoutedEventArgs e)
@@ -122,6 +133,7 @@ public sealed partial class MainWindow : Window
             ? $"Page {VM.SelectedPage!.DisplayPageNumber} of {VM.Pages.Count}"
             : "No pages";
 
+        PagesCard.Visibility = hasPages ? Visibility.Visible : Visibility.Collapsed;
         PageCountText.Text = hasPages ? $"{VM.Pages.Count} page{(VM.Pages.Count == 1 ? "" : "s")}" : "Empty";
 
         RotateLeftButton.IsEnabled = hasSelection && !VM.IsBusy;
