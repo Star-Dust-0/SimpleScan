@@ -66,6 +66,7 @@ public class PdfExportService : IPdfExportService
 
         using var document = new PdfDocument();
         var liveImages = new List<XImage>();
+        var liveStreams = new List<Stream>();
         document.Info.Title = Path.GetFileNameWithoutExtension(outputPath);
         document.Info.Creator = "SimpleScan for Windows";
 
@@ -110,7 +111,9 @@ public class PdfExportService : IPdfExportService
 
             using (var gfx = XGraphics.FromPdfPage(pdfPage))
             {
-                var xImage = XImage.FromStream(() => new MemoryStream(processedBytes));
+                var imageStream = new MemoryStream(processedBytes);
+                var xImage = XImage.FromStream(imageStream);
+                liveStreams.Add(imageStream);
                 liveImages.Add(xImage);
 
                 gfx.DrawImage(xImage, 0, 0, pointWidth, pointHeight);
@@ -195,6 +198,12 @@ public class PdfExportService : IPdfExportService
                 try { image.Dispose(); } catch { }
             }
             liveImages.Clear();
+
+            foreach (var stream in liveStreams)
+            {
+                try { stream.Dispose(); } catch { }
+            }
+            liveStreams.Clear();
         }
 
         progress?.Report("PDF saved.");
