@@ -144,6 +144,7 @@ public sealed partial class MainWindow : Window
         SaveImagesButton.IsEnabled = hasPages && !VM.IsBusy;
         CopyTextButton.IsEnabled = hasPages && !VM.IsBusy;
         ScanButton.IsEnabled = VM.CanScan && VM.SelectedScanner != null;
+        CancelButton.Visibility = VM.IsScanning ? Visibility.Visible : Visibility.Collapsed;
         EmptyScanButton.IsEnabled = VM.CanScan && VM.SelectedScanner != null;
         RefreshScannersButton.IsEnabled = !VM.IsBusy;
         DpiCombo.IsEnabled = !VM.IsBusy;
@@ -267,6 +268,7 @@ public sealed partial class MainWindow : Window
     private async void OnScanPageClick(object sender, RoutedEventArgs e)
     {
         NoticeBar.IsOpen = false;
+        CancelButton.IsEnabled = true;
         try
         {
             await VM.ScanPageAsync();
@@ -278,6 +280,12 @@ public sealed partial class MainWindow : Window
         }
 
         UpdateVisualState();
+    }
+
+    private void OnCancelScanClick(object sender, RoutedEventArgs e)
+    {
+        VM.CancelScan();
+        CancelButton.IsEnabled = false;
     }
 
     private void OnDpiChanged(object sender, SelectionChangedEventArgs e)
@@ -354,20 +362,20 @@ public sealed partial class MainWindow : Window
         if (!VM.HasPages) return;
         NoticeBar.IsOpen = false;
 
-        string targetPath;
-        if (VM.PromptSaveLocation)
-        {
-            var path = await PickPdfPathAsync(VM.SuggestedPdfName());
-            if (string.IsNullOrEmpty(path)) return;
-            targetPath = path;
-        }
-        else
-        {
-            targetPath = Path.Combine(VM.EnsureSaveDirectory(), VM.SuggestedPdfName());
-        }
-
         try
         {
+            string targetPath;
+            if (VM.PromptSaveLocation)
+            {
+                var path = await PickPdfPathAsync(VM.SuggestedPdfName());
+                if (string.IsNullOrEmpty(path)) return;
+                targetPath = path;
+            }
+            else
+            {
+                targetPath = Path.Combine(VM.EnsureSaveDirectory(), VM.SuggestedPdfName());
+            }
+
             await VM.SaveAsPdfAsync(targetPath);
             await ShowMessageAsync("PDF saved", $"The document was saved to:\n{targetPath}");
         }
@@ -385,20 +393,20 @@ public sealed partial class MainWindow : Window
         if (!VM.HasPages) return;
         NoticeBar.IsOpen = false;
 
-        string targetFolder;
-        if (VM.PromptSaveLocation)
-        {
-            var folder = await PickFolderAsync("Choose a folder for the scanned images");
-            if (string.IsNullOrEmpty(folder)) return;
-            targetFolder = folder;
-        }
-        else
-        {
-            targetFolder = VM.EnsureSaveDirectory();
-        }
-
         try
         {
+            string targetFolder;
+            if (VM.PromptSaveLocation)
+            {
+                var folder = await PickFolderAsync("Choose a folder for the scanned images");
+                if (string.IsNullOrEmpty(folder)) return;
+                targetFolder = folder;
+            }
+            else
+            {
+                targetFolder = VM.EnsureSaveDirectory();
+            }
+
             var exported = await VM.SaveAsImagesAsync(targetFolder);
             await ShowMessageAsync("Images saved", $"{exported.Count} image{(exported.Count == 1 ? "" : "s")} saved to:\n{targetFolder}");
         }

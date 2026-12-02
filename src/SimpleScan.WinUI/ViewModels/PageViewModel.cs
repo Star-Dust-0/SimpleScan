@@ -10,8 +10,14 @@ namespace SimpleScan.WinUI.ViewModels;
 
 public sealed class PageViewModel : INotifyPropertyChanged
 {
+    // A 600 DPI A4 scan is about 7000 x 9900 pixels. Decoding that at full size costs roughly
+    // 139 MB per page, so the preview and the thumbnail decode to the size they are shown at.
+    private const int PreviewDecodeWidth = 1600;
+    private const int ThumbnailDecodeWidth = 220;
+
     private readonly ScannedPage _model;
     private ImageSource? _previewImage;
+    private ImageSource? _thumbnailImage;
     private bool _isSelected;
     private int _displayPageNumber;
 
@@ -44,6 +50,12 @@ public sealed class PageViewModel : INotifyPropertyChanged
         private set => SetField(ref _previewImage, value);
     }
 
+    public ImageSource? ThumbnailImage
+    {
+        get => _thumbnailImage;
+        private set => SetField(ref _thumbnailImage, value);
+    }
+
     public bool HasOcr => _model.Ocr != null && _model.Ocr.HasText;
 
     public string OcrText => _model.Ocr?.FullText ?? string.Empty;
@@ -54,33 +66,41 @@ public sealed class PageViewModel : INotifyPropertyChanged
         _displayPageNumber = displayPageNumber;
     }
 
-    public async Task LoadPreviewAsync()
-    {
-        PreviewImage = await CreateImageAsync(_model.RawImageBytes);
-    }
+    public async Task LoadImagesAsync() => await LoadFromAsync(_model.RawImageBytes);
 
     public async Task RotateClockwiseAsync()
     {
         _model.RotateClockwise();
-        await RefreshImageAsync();
+        await RefreshAsync();
     }
 
     public async Task RotateCounterClockwiseAsync()
     {
         _model.RotateCounterClockwise();
-        await RefreshImageAsync();
+        await RefreshAsync();
     }
 
-    public async Task RefreshImageAsync()
+    private async Task RefreshAsync()
     {
         byte[] processed = await ImageProcessingHelper.RotateImageAsync(_model.RawImageBytes, _model.RotationDegrees, "png");
-        PreviewImage = await CreateImageAsync(processed);
+        await LoadFromAsync(processed);
         OnPropertyChanged(nameof(RotationDegrees));
     }
 
-    private static async Task<ImageSource> CreateImageAsync(byte[] bytes)
+    private async Task LoadFromAsync(byte[] bytes)
     {
-        var bitmap = new BitmapImage();
+        PreviewImage = await CreateImageAsync(bytes, PreviewDecodeWidth);
+        ThumbnailImage = await CreateImageAsync(bytes, ThumbnailDecodeWidth);
+    }
+
+    private static async Task<ImageSource> CreateImageAsync(byte[] bytes, int decodeWidth)
+    {
+        var bitmap = new BitmapImage
+        {
+            DecodePixelType = DecodePixelType.Physical,
+            DecodePixelWidth = decodeWidth
+        };
+
         using var stream = new InMemoryRandomAccessStream();
         using (var writer = new DataWriter(stream.GetOutputStreamAt(0)))
         {

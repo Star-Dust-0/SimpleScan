@@ -31,7 +31,7 @@ public class ImageExportService : IImageExportService
         for (int i = 0; i < count; i++)
         {
             ct.ThrowIfCancellationRequested();
-            progress?.Report($"Guardando imagen {i + 1} de {count}...");
+            progress?.Report($"Saving image {i + 1} of {count}...");
 
             var page = pages[i];
             byte[] processedBytes = await ImageProcessingHelper.RotateImageAsync(
@@ -43,12 +43,30 @@ public class ImageExportService : IImageExportService
                 ? $"{baseFileName}.{ext}"
                 : $"{baseFileName}_{i + 1:D2}.{ext}";
 
-            string fullPath = Path.Combine(targetDirectory, fileName);
+            // Never overwrite an existing image: pick the next free name instead.
+            string fullPath = MakeUniquePath(targetDirectory, fileName);
             await File.WriteAllBytesAsync(fullPath, processedBytes, ct);
             outputPaths.Add(fullPath);
         }
 
         progress?.Report("Images saved successfully.");
         return outputPaths;
+    }
+
+    private static string MakeUniquePath(string directory, string fileName)
+    {
+        string path = Path.Combine(directory, fileName);
+        if (!File.Exists(path)) return path;
+
+        string name = Path.GetFileNameWithoutExtension(fileName);
+        string extension = Path.GetExtension(fileName);
+
+        for (int i = 1; i < 1000; i++)
+        {
+            path = Path.Combine(directory, $"{name} ({i}){extension}");
+            if (!File.Exists(path)) return path;
+        }
+
+        throw new IOException($"Could not find a free file name for {fileName}.");
     }
 }

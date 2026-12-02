@@ -12,6 +12,9 @@ namespace SimpleScan.WinUI.ViewModels;
 
 public sealed class MainViewModel : INotifyPropertyChanged
 {
+    private static readonly TimeSpan ScanTimeout = TimeSpan.FromMinutes(2);
+    private static readonly int[] SupportedDpi = { 150, 300, 600 };
+
     private readonly IScannerService _scannerService;
     private readonly IOcrService _ocrService;
     private readonly IPdfExportService _pdfExportService;
@@ -22,6 +25,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private ScannerDevice? _selectedScanner;
     private PageViewModel? _selectedPage;
     private bool _isBusy;
+    private bool _isScanning;
     private string _statusMessage = "Looking for scanners...";
     private bool _enableOcr = true;
     private int _selectedDpi = 300;
@@ -29,6 +33,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private bool _promptSaveLocation = true;
     private string _defaultSaveDirectory = string.Empty;
     private string _theme = "system";
+    private CancellationTokenSource? _scanCancellation;
 
     public ObservableCollection<ScannerDevice> Scanners { get; } = new();
 
@@ -37,17 +42,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public ScannerDevice? SelectedScanner
     {
         get => _selectedScanner;
-        set
-        {
-            if (!SetField(ref _selectedScanner, value)) return;
-            OnPropertyChanged(nameof(CanScan));
-            if (value != null)
-            {
-                _settings.SelectedDeviceId = value.Id;
-                _settingsService.SaveSettings(_settings);
-                StatusMessage = $"Ready. Active scanner: {value.Name}";
-            }
-        }
+        set => ApplySelectedScanner(value, persist: true);
     }
 
     public PageViewModel? SelectedPage
@@ -75,6 +70,12 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
     }
 
+    public bool IsScanning
+    {
+        get => _isScanning;
+        private set => SetField(ref _isScanning, value);
+    }
+
     public bool CanScan => !IsBusy;
 
     public string StatusMessage
@@ -90,7 +91,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         {
             if (!SetField(ref _enableOcr, value)) return;
             _settings.EnableOcr = value;
-            _settingsService.SaveSettings(_settings);
+            SaveSettings();
         }
     }
 
@@ -101,7 +102,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         {
             if (!SetField(ref _selectedDpi, value)) return;
             _settings.Dpi = value;
-            _settingsService.SaveSettings(_settings);
+            SaveSettings();
         }
     }
 
@@ -112,7 +113,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         {
             if (!SetField(ref _selectedColorMode, value)) return;
             _settings.ColorMode = value;
-            _settingsService.SaveSettings(_settings);
+            SaveSettings();
         }
     }
 
@@ -123,7 +124,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         {
             if (!SetField(ref _promptSaveLocation, value)) return;
             _settings.PromptSaveLocation = value;
-            _settingsService.SaveSettings(_settings);
+            SaveSettings();
         }
     }
 
@@ -134,7 +135,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         {
             if (!SetField(ref _defaultSaveDirectory, value)) return;
             _settings.DefaultSaveDirectory = value;
-            _settingsService.SaveSettings(_settings);
+            SaveSettings();
             OnPropertyChanged(nameof(DefaultSaveDirectoryDisplay));
         }
     }
@@ -149,7 +150,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         {
             if (!SetField(ref _theme, value)) return;
             _settings.Theme = value;
-            _settingsService.SaveSettings(_settings);
+            SaveSettings();
         }
     }
 
@@ -167,18 +168,56 @@ public sealed class MainViewModel : INotifyPropertyChanged
         _settingsService = settingsService;
 
         _settings = _settingsService.LoadSettings();
+        ValidateSettings(_settings);
+
         _selectedDpi = _settings.Dpi;
         _selectedColorMode = _settings.ColorMode;
         _enableOcr = _settings.EnableOcr;
         _promptSaveLocation = _settings.PromptSaveLocation;
         _defaultSaveDirectory = _settings.DefaultSaveDirectory;
-        _theme = string.IsNullOrWhiteSpace(_settings.Theme) ? "system" : _settings.Theme;
+        _theme = _settings.Theme;
 
         Pages.CollectionChanged += (_, _) =>
         {
             OnPropertyChanged(nameof(HasPages));
             RenumberPages();
         };
+    }
+
+    // A settings file can be edited by hand or left over from an older build; anything
+    // outside the values the UI offers would leave a control showing a wrong state.
+    private static void ValidateSettings(ScanSettings settings)
+    {
+        if (!SupportedDpi.Contains(settings.Dpi)) settings.Dpi = 300;
+
+        if (!Enum.IsDefined(typeof(ScanColorMode), settings.ColorMode)) settings.ColorMode = ScanColorMode.Color;
+
+        settings.Theme = settings.Theme switch
+        {
+            "light" or "dark" => settings.Theme,
+            _ => "system"
+        };
+
+        if (string.IsNullOrWhiteSpace(settings.DefaultSaveDirectory))
+        {
+            settings.DefaultSaveDirectory = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                "Scanned Documents");
+        }
+
+        if (string.IsNullOrWhiteSpace(settings.OcrLanguage)) settings.OcrLanguage = "en-US";
+    }
+
+    private void SaveSettings()
+    {
+        try
+        {
+            _settingsService.SaveSettings(_settings);
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = "Could not save the settings: " + ex.Message;
+        }
     }
 
     public async Task InitializeAsync()
@@ -196,17 +235,21 @@ public sealed class MainViewModel : INotifyPropertyChanged
             Scanners.Clear();
             foreach (var device in devices) Scanners.Add(device);
 
-            if (Scanners.Count > 0)
+            if (Scanners.Count == 0)
             {
-                var target = Scanners.FirstOrDefault(s => s.Id == _settings.SelectedDeviceId)
-                             ?? Scanners.FirstOrDefault(s => s.IsDefault)
-                             ?? Scanners[0];
-                SelectedScanner = target;
-            }
-            else
-            {
-                SelectedScanner = null;
+                ApplySelectedScanner(null, persist: false);
                 StatusMessage = "No scanners detected. Make sure your printer is turned on and connected by USB or Wi-Fi.";
+                return;
+            }
+
+            // Prefer the scanner the user last chose. When it is not connected, show another
+            // scanner without overwriting the saved choice, so it comes back when it reconnects.
+            var saved = Scanners.FirstOrDefault(s => s.Id == _settings.SelectedDeviceId);
+            ApplySelectedScanner(saved ?? Scanners[0], persist: false);
+
+            if (saved == null && !string.IsNullOrEmpty(_settings.SelectedDeviceId))
+            {
+                StatusMessage = "The scanner you used last is not connected. Using " + Scanners[0].Name + ".";
             }
         }
         catch (Exception ex)
@@ -219,6 +262,29 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
     }
 
+    private void ApplySelectedScanner(ScannerDevice? value, bool persist)
+    {
+        bool changed = !EqualityComparer<ScannerDevice?>.Default.Equals(_selectedScanner, value);
+        if (changed)
+        {
+            _selectedScanner = value;
+            OnPropertyChanged(nameof(SelectedScanner));
+            OnPropertyChanged(nameof(CanScan));
+        }
+
+        if (value == null) return;
+
+        if (persist && _settings.SelectedDeviceId != value.Id)
+        {
+            _settings.SelectedDeviceId = value.Id;
+            SaveSettings();
+        }
+
+        if (changed) StatusMessage = $"Ready. Active scanner: {value.Name}";
+    }
+
+    public void CancelScan() => _scanCancellation?.Cancel();
+
     public async Task ScanPageAsync()
     {
         if (SelectedScanner == null)
@@ -227,8 +293,14 @@ public sealed class MainViewModel : INotifyPropertyChanged
             return;
         }
 
+        if (IsBusy) return;
+
         IsBusy = true;
+        IsScanning = true;
+        _scanCancellation = new CancellationTokenSource();
+        var cancellation = _scanCancellation;
         var progress = new Progress<string>(message => StatusMessage = message);
+
         try
         {
             var settings = new ScanSettings
@@ -239,7 +311,21 @@ public sealed class MainViewModel : INotifyPropertyChanged
                 EnableOcr = EnableOcr
             };
 
-            byte[] imageBytes = await _scannerService.ScanPageAsync(SelectedScanner.Id, settings, progress);
+            var scanTask = _scannerService.ScanPageAsync(SelectedScanner.Id, settings, progress, cancellation.Token);
+
+            // A WIA transfer that never returns would otherwise leave every control disabled.
+            var completed = await Task.WhenAny(scanTask, Task.Delay(ScanTimeout, cancellation.Token));
+            if (completed != scanTask)
+            {
+                _ = scanTask.ContinueWith(t => _ = t.Exception, TaskContinuationOptions.OnlyOnFaulted);
+
+                StatusMessage = cancellation.IsCancellationRequested
+                    ? "Scan cancelled. The scanner may still be finishing the current sheet."
+                    : "The scanner did not respond within two minutes. Check that it is switched on and connected, then try again.";
+                return;
+            }
+
+            byte[] imageBytes = await scanTask;
             int pageNumber = Pages.Count + 1;
             var scannedPage = new ScannedPage(imageBytes, pageNumber, SelectedDpi);
 
@@ -258,7 +344,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
             }
 
             var pageViewModel = new PageViewModel(scannedPage, pageNumber);
-            await pageViewModel.LoadPreviewAsync();
+            await pageViewModel.LoadImagesAsync();
             Pages.Add(pageViewModel);
             SelectedPage = pageViewModel;
 
@@ -275,7 +361,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
         finally
         {
+            IsScanning = false;
             IsBusy = false;
+            _scanCancellation = null;
         }
     }
 
@@ -307,12 +395,13 @@ public sealed class MainViewModel : INotifyPropertyChanged
     {
         if (Pages.Count == 0) throw new InvalidOperationException("Scan at least one page first.");
 
+        var models = Pages.Select(p => p.Model).ToList();
         IsBusy = true;
         var progress = new Progress<string>(message => StatusMessage = message);
         try
         {
-            var models = Pages.Select(p => p.Model).ToList();
-            await _pdfExportService.ExportToPdfAsync(models, targetPath, EnableOcr, progress);
+            // PDF composition is CPU work; keeping it off the UI thread keeps the window responsive.
+            await Task.Run(async () => await _pdfExportService.ExportToPdfAsync(models, targetPath, EnableOcr, progress));
             StatusMessage = $"PDF saved: {Path.GetFileName(targetPath)}";
         }
         finally
@@ -325,14 +414,14 @@ public sealed class MainViewModel : INotifyPropertyChanged
     {
         if (Pages.Count == 0) throw new InvalidOperationException("Scan at least one page first.");
 
+        var models = Pages.Select(p => p.Model).ToList();
         IsBusy = true;
         var progress = new Progress<string>(message => StatusMessage = message);
         try
         {
-            Directory.CreateDirectory(targetFolder);
-            var models = Pages.Select(p => p.Model).ToList();
-            var exported = await _imageExportService.ExportImagesAsync(
-                models, targetFolder, SuggestedImageBaseName(), ExportImageFormat.Jpeg, progress);
+            var exported = await Task.Run(async () => await _imageExportService.ExportImagesAsync(
+                models, targetFolder, SuggestedImageBaseName(), ExportImageFormat.Jpeg, progress));
+
             StatusMessage = $"Saved {exported.Count} images to {targetFolder}";
             return exported;
         }

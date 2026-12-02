@@ -40,9 +40,10 @@ public class WiaScannerService : IScannerService
             dynamic? manager = Activator.CreateInstance(devMgrType);
             if (manager == null) return list;
 
+            dynamic? deviceInfos = null;
             try
             {
-                dynamic deviceInfos = manager.DeviceInfos;
+                deviceInfos = manager.DeviceInfos;
                 int count = deviceInfos.Count;
 
                 for (int i = 1; i <= count; i++)
@@ -52,15 +53,7 @@ public class WiaScannerService : IScannerService
                         dynamic info = deviceInfos[i];
                         string id = Convert.ToString(info.DeviceID) ?? string.Empty;
 
-                        int type = 0;
-                        try { type = Convert.ToInt32(info.Type); } catch { }
-
-                        // In WIA: WiaDeviceType.ScannerDeviceType is 1 (or 65537 in raw STI properties)
-                        bool isScanner = type == 1 || type == 65537 ||
-                                         id.Contains("Scan", StringComparison.OrdinalIgnoreCase) ||
-                                         id.Contains("Escl", StringComparison.OrdinalIgnoreCase);
-
-                        if (!isScanner)
+                        if (!IsScannerInfo(info))
                         {
                             continue;
                         }
@@ -83,7 +76,8 @@ public class WiaScannerService : IScannerService
             }
             finally
             {
-                Marshal.ReleaseComObject(manager);
+                ReleaseComObject(deviceInfos);
+                ReleaseComObject(manager);
             }
 
             // Order so that HP Smart Tank or preferred devices come first
@@ -114,32 +108,38 @@ public class WiaScannerService : IScannerService
             dynamic? manager = Activator.CreateInstance(devMgrType);
             if (manager == null)
             {
-                throw new InvalidOperationException("No se pudo iniciar el gestor de dispositivos WIA.");
+                throw new InvalidOperationException("The WIA device manager could not be started.");
             }
 
             dynamic? device = null;
+            dynamic? deviceInfos = null;
+            dynamic? targetInfo = null;
+            dynamic? item = null;
+            var candidates = new List<dynamic>();
+
             try
             {
-                dynamic deviceInfos = manager.DeviceInfos;
-                dynamic? targetInfo = null;
+                deviceInfos = manager.DeviceInfos;
+                int infoCount = deviceInfos.Count;
 
-                if (!string.IsNullOrEmpty(deviceId))
+                for (int i = 1; i <= infoCount; i++)
                 {
-                    for (int i = 1; i <= deviceInfos.Count; i++)
+                    dynamic info = deviceInfos[i];
+                    bool isScanner;
+                    try { isScanner = IsScannerInfo(info); } catch { isScanner = false; }
+                    if (!isScanner) continue;
+
+                    candidates.Add(info);
+
+                    if (targetInfo == null && !string.IsNullOrEmpty(deviceId) &&
+                        string.Equals(Convert.ToString(info.DeviceID), deviceId, StringComparison.OrdinalIgnoreCase))
                     {
-                        if (string.Equals(Convert.ToString(deviceInfos[i].DeviceID), deviceId, StringComparison.OrdinalIgnoreCase))
-                        {
-                            targetInfo = deviceInfos[i];
-                            break;
-                        }
+                        targetInfo = info;
                     }
                 }
 
-                // If not found by ID, pick the first scanner
-                if (targetInfo == null && deviceInfos.Count > 0)
-                {
-                    targetInfo = deviceInfos[1];
-                }
+                // Fall back to the first real scanner, never to an arbitrary device entry.
+                targetInfo ??= candidates.Count > 0 ? candidates[0] : null;
 
                 if (targetInfo == null)
                 {
@@ -155,38 +155,42 @@ public class WiaScannerService : IScannerService
                     throw new InvalidOperationException("The device is connected but offers no scanning items.");
                 }
 
-                dynamic item = ((dynamic)device).Items[1];
+                item = ((dynamic)device).Items[1];
 
-                // Configure DPI
-                SetItemProperty(item.Properties, WiaPropIdHorizontalResolution, settings.Dpi);
-                SetItemProperty(item.Properties, WiaPropIdVerticalResolution, settings.Dpi);
+                int appliedDpi = ApplyItemProperty(item.Properties, WiaPropIdHorizontalResolution, settings.Dpi);
+                ApplyItemProperty(item.Properties, WiaPropIdVerticalResolution, appliedDpi);
+                if (appliedDpi > 0 && appliedDpi != settings.Dpi)
+                {
+                    progress?.Report($"This scanner does not support {settings.Dpi} DPI. Scanning at {appliedDpi} DPI.");
+                }
 
-                // Configure Color Intent (1 = Color, 2 = Grayscale, 4 = Text/B&W)
-                SetItemProperty(item.Properties, WiaPropIdCurrentIntent, (int)settings.ColorMode);
+                int appliedIntent = ApplyItemProperty(item.Properties, WiaPropIdCurrentIntent, (int)settings.ColorMode);
+                if (appliedIntent > 0 && appliedIntent != (int)settings.ColorMode)
+                {
+                    progress?.Report("This scanner does not support the requested color mode. Using the closest mode it offers.");
+                }
 
-                // Configure Brightness and Contrast if changed from 0
                 if (settings.Brightness != 0)
                 {
-                    SetItemProperty(item.Properties, WiaPropIdBrightness, settings.Brightness);
+                    ApplyItemProperty(item.Properties, WiaPropIdBrightness, settings.Brightness);
                 }
                 if (settings.Contrast != 0)
                 {
-                    SetItemProperty(item.Properties, WiaPropIdContrast, settings.Contrast);
+                    ApplyItemProperty(item.Properties, WiaPropIdContrast, settings.Contrast);
                 }
 
                 cancellationToken.ThrowIfCancellationRequested();
                 progress?.Report("Scanning page... please wait.");
 
-                // Transfer image
-                dynamic? imageFile = null;
+                // The WIA transfer call itself cannot be interrupted; cancellation is checked
+                // before it starts and by the caller while it runs.
+                dynamic? imageFile;
                 try
                 {
-                    // Attempt transfer in BMP format
                     imageFile = item.Transfer(WiaFormatBmp);
                 }
                 catch (COMException cx)
                 {
-                    // Fallback to default transfer format
                     try
                     {
                         imageFile = item.Transfer();
@@ -202,14 +206,19 @@ public class WiaScannerService : IScannerService
                     throw new InvalidOperationException("The scanner finished without returning image data.");
                 }
 
-                progress?.Report("Procesando imagen escaneada...");
-                byte[] imageBytes = ExtractBytesFromImageFile(imageFile);
-                return imageBytes;
+                progress?.Report("Processing the scanned image...");
+                return ExtractBytesFromImageFile(imageFile);
             }
             finally
             {
-                if (device != null) Marshal.ReleaseComObject(device);
-                Marshal.ReleaseComObject(manager);
+                ReleaseComObject(item);
+                foreach (var candidate in candidates)
+                {
+                    ReleaseComObject(candidate);
+                }
+                ReleaseComObject(deviceInfos);
+                ReleaseComObject(device);
+                ReleaseComObject(manager);
             }
         });
     }
@@ -231,7 +240,7 @@ public class WiaScannerService : IScannerService
             }
             catch (Exception ex)
             {
-                throw new InvalidOperationException("No se pudieron extraer los bytes de la imagen escaneada: " + ex.Message, ex);
+                throw new InvalidOperationException("Could not read the scanned image data: " + ex.Message, ex);
             }
         }
         finally
@@ -244,22 +253,50 @@ public class WiaScannerService : IScannerService
         }
     }
 
-    private static void SetItemProperty(dynamic properties, int propertyId, object value)
+    private static int ApplyItemProperty(dynamic properties, int propertyId, int value)
     {
         try
         {
             foreach (dynamic prop in properties)
             {
-                if (prop.PropertyID == propertyId)
-                {
-                    prop.Value = value;
-                    break;
-                }
+                if (prop.PropertyID != propertyId) continue;
+
+                try { prop.Value = value; } catch { }
+
+                try { return Convert.ToInt32(prop.Value); } catch { return value; }
             }
         }
         catch
         {
-            // Some drivers report properties as read-only; ignore and proceed
+            // A driver that cannot report the property is left at whatever it accepted.
+        }
+
+        return value;
+    }
+
+    private static bool IsScannerInfo(dynamic info)
+    {
+        int type = 0;
+        try { type = Convert.ToInt32(info.Type); } catch { }
+
+        string id = Convert.ToString(info.DeviceID) ?? string.Empty;
+
+        // WiaDeviceType.ScannerDeviceType is 1 (65537 in raw STI properties).
+        return type == 1 || type == 65537 ||
+               id.Contains("Scan", StringComparison.OrdinalIgnoreCase) ||
+               id.Contains("Escl", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static void ReleaseComObject(object? comObject)
+    {
+        if (comObject == null) return;
+        try
+        {
+            if (Marshal.IsComObject(comObject)) Marshal.ReleaseComObject(comObject);
+        }
+        catch
+        {
+            // Releasing is best effort; a double release or a released object must not fail a scan.
         }
     }
 
@@ -286,9 +323,9 @@ public class WiaScannerService : IScannerService
         {
             0x80210006 => new InvalidOperationException($"The scanner '{scannerName}' is busy with another job. Try again in a few seconds."),
             0x80210003 => new InvalidOperationException($"The scanner '{scannerName}' is not responding or is turned off. Check the connection."),
-            0x80210001 => new InvalidOperationException($"Error general en el controlador de '{scannerName}'."),
+            0x80210001 => new InvalidOperationException($"The driver for '{scannerName}' reported an error."),
             0x80210005 => new InvalidOperationException($"The scanner lid is open or the feeder is out of paper."),
-            0x80210007 => new OperationCanceledException("El escaneo fue cancelado por el usuario."),
+            0x80210007 => new OperationCanceledException("The scan was cancelled."),
             _ => new InvalidOperationException($"Scanner communication error (0x{hr:X8}): {cx.Message}", cx)
         };
     }
