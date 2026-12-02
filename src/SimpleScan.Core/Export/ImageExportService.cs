@@ -27,26 +27,39 @@ public class ImageExportService : IImageExportService
         string ext = format == ExportImageFormat.Png ? "png" : "jpg";
         var outputPaths = new List<string>();
 
-        int count = pages.Count;
-        for (int i = 0; i < count; i++)
+        try
         {
-            ct.ThrowIfCancellationRequested();
-            progress?.Report($"Saving image {i + 1} of {count}...");
+            int count = pages.Count;
+            for (int i = 0; i < count; i++)
+            {
+                ct.ThrowIfCancellationRequested();
+                progress?.Report($"Saving image {i + 1} of {count}...");
 
-            var page = pages[i];
-            byte[] processedBytes = await ImageProcessingHelper.RotateImageAsync(
-                page.RawImageBytes,
-                page.RotationDegrees,
-                ext);
+                var page = pages[i];
+                byte[] processedBytes = await ImageProcessingHelper.RotateImageAsync(
+                    page.RawImageBytes,
+                    page.RotationDegrees,
+                    ext);
 
-            string fileName = count == 1
-                ? $"{baseFileName}.{ext}"
-                : $"{baseFileName}_{i + 1:D2}.{ext}";
+                string fileName = count == 1
+                    ? $"{baseFileName}.{ext}"
+                    : $"{baseFileName}_{i + 1:D2}.{ext}";
 
-            // Never overwrite an existing image: pick the next free name instead.
-            string fullPath = MakeUniquePath(targetDirectory, fileName);
-            await File.WriteAllBytesAsync(fullPath, processedBytes, ct);
-            outputPaths.Add(fullPath);
+                // Never overwrite an existing image: pick the next free name instead.
+                string fullPath = MakeUniquePath(targetDirectory, fileName);
+                await File.WriteAllBytesAsync(fullPath, processedBytes, ct);
+                outputPaths.Add(fullPath);
+            }
+        }
+        catch
+        {
+            // A failed export must not leave a partial set of images behind.
+            foreach (var written in outputPaths)
+            {
+                try { File.Delete(written); } catch { }
+            }
+
+            throw;
         }
 
         progress?.Report("Images saved successfully.");

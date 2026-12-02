@@ -40,6 +40,7 @@ public sealed partial class MainWindow : Window
             new SettingsService());
 
         RootGrid.DataContext = VM;
+        VM.UiDispatch = action => DispatcherQueue.TryEnqueue(() => action());
         SettingsDialog.DataContext = VM;
 
         SystemBackdrop = new MicaBackdrop { Kind = MicaKind.BaseAlt };
@@ -60,7 +61,12 @@ public sealed partial class MainWindow : Window
         AppWindow.Changed += (_, _) => UpdateMaximizeGlyph();
         VM.PropertyChanged += OnViewModelPropertyChanged;
         RootGrid.Loaded += OnRootLoaded;
-        Closed += (_, _) => App.Log("Window closed.");
+        Closed += (_, _) =>
+        {
+            // Never leave a scanner busy: stop waiting for a transfer that is still running.
+            VM.CancelScan();
+            App.Log("Window closed.");
+        };
     }
 
     private void SizeAndCenterWindow()
@@ -149,7 +155,9 @@ public sealed partial class MainWindow : Window
         RefreshScannersButton.IsEnabled = !VM.IsBusy;
         DpiCombo.IsEnabled = !VM.IsBusy;
         ColorModeCombo.IsEnabled = !VM.IsBusy;
-        OcrToggle.IsEnabled = !VM.IsBusy;
+        OcrToggle.IsEnabled = !VM.IsBusy && VM.OcrAvailable;
+        OcrUnavailableText.Visibility = VM.OcrAvailable ? Visibility.Collapsed : Visibility.Visible;
+        SourceCombo.IsEnabled = !VM.IsBusy;
 
         BusyRing.IsActive = VM.IsBusy;
         BusyRing.Visibility = VM.IsBusy ? Visibility.Visible : Visibility.Collapsed;
@@ -181,7 +189,11 @@ public sealed partial class MainWindow : Window
 
     private async Task ShowMessageAsync(string title, string message)
     {
-        if (_dialogOpen) return;
+        if (_dialogOpen)
+        {
+            ShowNotice(message, InfoBarSeverity.Success);
+            return;
+        }
         _dialogOpen = true;
         try
         {
@@ -313,10 +325,9 @@ public sealed partial class MainWindow : Window
     // ---- page actions ----
     private async void OnRotateLeftClick(object sender, RoutedEventArgs e)
     {
-        if (VM.SelectedPage == null) return;
         try
         {
-            await VM.SelectedPage.RotateCounterClockwiseAsync();
+            await VM.RotateSelectedPageAsync(clockwise: false);
         }
         catch (Exception ex)
         {
@@ -327,10 +338,9 @@ public sealed partial class MainWindow : Window
 
     private async void OnRotateRightClick(object sender, RoutedEventArgs e)
     {
-        if (VM.SelectedPage == null) return;
         try
         {
-            await VM.SelectedPage.RotateClockwiseAsync();
+            await VM.RotateSelectedPageAsync(clockwise: true);
         }
         catch (Exception ex)
         {
@@ -431,6 +441,7 @@ public sealed partial class MainWindow : Window
         var package = new DataPackage();
         package.SetText(text);
         Clipboard.SetContent(package);
+        Clipboard.Flush();
         ShowNotice("Recognized text copied to the clipboard.", InfoBarSeverity.Success);
         await Task.CompletedTask;
     }

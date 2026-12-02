@@ -8,6 +8,42 @@ namespace SimpleScan.Core.Export;
 
 public class PdfExportService : IPdfExportService
 {
+    // One font per rounded size instead of one per word: a 300 DPI A4 page holds
+    // hundreds of words and XFont construction parses the font file.
+    private static readonly Dictionary<double, XFont?> FontCache = new();
+    private static readonly object FontCacheLock = new();
+
+    private static XFont? FontFor(double fontSize)
+    {
+        double key = Math.Round(fontSize * 2, MidpointRounding.AwayFromZero) / 2;
+
+        lock (FontCacheLock)
+        {
+            if (FontCache.TryGetValue(key, out var cached)) return cached;
+        }
+
+        XFont? font = null;
+        foreach (var family in new[] { "Arial", "Segoe UI", "Tahoma", "Microsoft Sans Serif" })
+        {
+            try
+            {
+                font = new XFont(family, key);
+                break;
+            }
+            catch
+            {
+                // Try the next installed family.
+            }
+        }
+
+        lock (FontCacheLock)
+        {
+            FontCache[key] = font;
+        }
+
+        return font;
+    }
+
     public async Task ExportToPdfAsync(
         IReadOnlyList<ScannedPage> pages,
         string outputPath,
@@ -29,6 +65,7 @@ public class PdfExportService : IPdfExportService
         }
 
         using var document = new PdfDocument();
+        var liveImages = new List<XImage>();
         document.Info.Title = Path.GetFileNameWithoutExtension(outputPath);
         document.Info.Creator = "SimpleScan for Windows";
 
@@ -73,42 +110,63 @@ public class PdfExportService : IPdfExportService
 
             using (var gfx = XGraphics.FromPdfPage(pdfPage))
             {
-                using var xImage = XImage.FromStream(() => new MemoryStream(processedBytes));
+                var xImage = XImage.FromStream(() => new MemoryStream(processedBytes));
+                liveImages.Add(xImage);
 
                 gfx.DrawImage(xImage, 0, 0, pointWidth, pointHeight);
 
-                // Embed invisible OCR text layer if enabled and available
-                if (embedOcrText && page.Ocr != null && page.Ocr.HasText && page.RotationDegrees == 0)
+                // Embed the invisible text layer. Coordinates come from the unrotated scan,
+                // so they are mapped into the rotated page before scaling to points.
+                if (embedOcrText && page.Ocr != null && page.Ocr.HasText)
                 {
-                    progress?.Report($"Embedding searchable OCR text on page {i + 1}...");
+                    progress?.Report($"Embedding searchable text on page {i + 1}...");
 
-                    double scaleX = pointWidth / pixelWidth;
-                    double scaleY = pointHeight / pixelHeight;
+                    var transform = new OcrTextTransform(page.RotationDegrees, pixelWidth, pixelHeight);
+                    double scaleX = pointWidth / transform.RotatedWidth;
+                    double scaleY = pointHeight / transform.RotatedHeight;
 
                     var transparentBrush = new XSolidBrush(XColor.FromArgb(0, 0, 0, 0));
+                    int writtenWords = 0;
+                    int skippedWords = 0;
 
                     foreach (var line in page.Ocr.Lines)
                     {
                         foreach (var word in line.Words)
                         {
-                            if (string.IsNullOrWhiteSpace(word.Text)) continue;
+                            if (string.IsNullOrWhiteSpace(word.Text))
+                            {
+                                continue;
+                            }
 
-                            double x = word.BoundingRect.X * scaleX;
-                            double y = word.BoundingRect.Y * scaleY;
-                            double w = word.BoundingRect.Width * scaleX;
-                            double h = word.BoundingRect.Height * scaleY;
-
+                            var rect = transform.Map(word.BoundingRect);
+                            double x = rect.X * scaleX;
+                            double y = rect.Y * scaleY;
+                            double w = rect.Width * scaleX;
+                            double h = rect.Height * scaleY;
                             double fontSize = Math.Max(4, h * 0.85);
+
+                            var font = FontFor(fontSize);
+                            if (font == null)
+                            {
+                                skippedWords++;
+                                continue;
+                            }
+
                             try
                             {
-                                var font = new XFont("Arial", fontSize);
                                 gfx.DrawString(word.Text, font, transparentBrush, new XPoint(x, y + h * 0.8));
+                                writtenWords++;
                             }
                             catch
                             {
-                                // If font fails, continue with next word
+                                skippedWords++;
                             }
                         }
+                    }
+
+                    if (skippedWords > 0)
+                    {
+                        progress?.Report($"Page {i + 1}: text layer written for {writtenWords} words, {skippedWords} could not be embedded.");
                     }
                 }
             }
@@ -131,6 +189,12 @@ public class PdfExportService : IPdfExportService
             {
                 try { File.Delete(tempPath); } catch { }
             }
+
+            foreach (var image in liveImages)
+            {
+                try { image.Dispose(); } catch { }
+            }
+            liveImages.Clear();
         }
 
         progress?.Report("PDF saved.");

@@ -22,6 +22,7 @@ public static class ImageProcessingHelper
             await writer.FlushAsync();
         }
 
+        inStream.Seek(0);
         var decoder = await BitmapDecoder.CreateAsync(inStream);
 
         var transform = new BitmapTransform();
@@ -33,9 +34,15 @@ public static class ImageProcessingHelper
             _ => BitmapRotation.None
         };
 
+        bool isJpeg = string.Equals(outputFormat, "jpg", StringComparison.OrdinalIgnoreCase) ||
+                      string.Equals(outputFormat, "jpeg", StringComparison.OrdinalIgnoreCase);
+
+        // The JPEG encoder rejects straight or premultiplied alpha, so alpha is dropped there.
+        var alphaMode = isJpeg ? BitmapAlphaMode.Ignore : decoder.BitmapAlphaMode;
+
         var pixelData = await decoder.GetPixelDataAsync(
             decoder.BitmapPixelFormat,
-            decoder.BitmapAlphaMode,
+            alphaMode,
             transform,
             ExifOrientationMode.IgnoreExifOrientation,
             ColorManagementMode.ColorManageToSRgb);
@@ -51,15 +58,12 @@ public static class ImageProcessingHelper
             : decoder.PixelHeight;
 
         using var outStream = new InMemoryRandomAccessStream();
-        Guid encoderId = string.Equals(outputFormat, "jpg", StringComparison.OrdinalIgnoreCase) ||
-                         string.Equals(outputFormat, "jpeg", StringComparison.OrdinalIgnoreCase)
-            ? BitmapEncoder.JpegEncoderId
-            : BitmapEncoder.PngEncoderId;
+        Guid encoderId = isJpeg ? BitmapEncoder.JpegEncoderId : BitmapEncoder.PngEncoderId;
 
         var encoder = await BitmapEncoder.CreateAsync(encoderId, outStream);
         encoder.SetPixelData(
             decoder.BitmapPixelFormat,
-            decoder.BitmapAlphaMode,
+            alphaMode,
             rotatedWidth,
             rotatedHeight,
             decoder.DpiX,
@@ -88,6 +92,7 @@ public static class ImageProcessingHelper
                 await writer.FlushAsync();
             }
 
+            stream.Seek(0);
             var decoder = await BitmapDecoder.CreateAsync(stream);
             return ((int)decoder.PixelWidth, (int)decoder.PixelHeight, decoder.DpiX, decoder.DpiY);
         }

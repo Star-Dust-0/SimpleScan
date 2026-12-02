@@ -13,6 +13,9 @@ public class SettingsService
 
     public string SettingsFilePath { get; }
 
+    /// <summary>Why the last load or save did not fully succeed, or null when it did.</summary>
+    public string? LastError { get; private set; }
+
     public SettingsService(string? customPath = null)
     {
         if (!string.IsNullOrEmpty(customPath))
@@ -29,6 +32,7 @@ public class SettingsService
 
     public ScanSettings LoadSettings()
     {
+        LastError = null;
         try
         {
             if (File.Exists(SettingsFilePath))
@@ -41,16 +45,17 @@ public class SettingsService
                 }
             }
         }
-        catch
+        catch (Exception ex)
         {
-            // Fallback to defaults if file corrupt
+            LastError = "The saved settings could not be read, so the defaults are in use: " + ex.Message;
         }
 
         return new ScanSettings();
     }
 
-    public void SaveSettings(ScanSettings settings)
+    public bool SaveSettings(ScanSettings settings)
     {
+        LastError = null;
         try
         {
             string? dir = Path.GetDirectoryName(SettingsFilePath);
@@ -63,10 +68,12 @@ public class SettingsService
             string tempFile = SettingsFilePath + ".tmp";
             File.WriteAllText(tempFile, json);
             File.Move(tempFile, SettingsFilePath, overwrite: true);
+            return true;
         }
-        catch
+        catch (Exception ex)
         {
-            // Silently fail if settings can't be saved
+            LastError = "The settings could not be saved: " + ex.Message;
+            return false;
         }
     }
 }
