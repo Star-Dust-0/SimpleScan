@@ -715,6 +715,33 @@ public sealed partial class MainWindow : Window
         ApplyBackdrop();
     }
 
+    // ---- scanner management ----
+    private void OnScannerEnabledClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is CheckBox { Tag: ScannerPreference preference } box)
+        {
+            VM.SetScannerEnabled(preference, box.IsChecked == true);
+        }
+    }
+
+    private void OnScannerDefaultClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is RadioButton { Tag: ScannerPreference preference })
+        {
+            VM.SetDefaultScanner(preference);
+        }
+    }
+
+    private void OnScannerMoveUpClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: ScannerPreference preference }) VM.MoveScanner(preference, -1);
+    }
+
+    private void OnScannerMoveDownClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: ScannerPreference preference }) VM.MoveScanner(preference, 1);
+    }
+
     private async void OnSettingsClick(object sender, RoutedEventArgs e)
     {
         if (_dialogOpen) return;

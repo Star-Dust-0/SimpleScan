@@ -46,11 +46,15 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private bool _ocrAvailable = true;
     private CancellationTokenSource? _scanCancellation;
     private readonly SemaphoreSlim _settingsGate = new(1, 1);
+    private IReadOnlyList<ScannerDevice> _lastDevices = Array.Empty<ScannerDevice>();
     private int _settingsSavePending;
 
     public ObservableCollection<ScannerDevice> Scanners { get; } = new();
 
     public ObservableCollection<PageViewModel> Pages { get; } = new();
+
+    /// <summary>Every scanner the app has seen, with how it is shown and ordered.</summary>
+    public ObservableCollection<ScannerPreference> ScannerSettings { get; } = new();
 
     /// <summary>OCR languages installed on this PC. Empty when Windows OCR has none.</summary>
     public ObservableCollection<string> OcrLanguages { get; } = new();
@@ -333,6 +337,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
         _backdrop = _settings.Backdrop;
         _selectedOcrLanguage = _settings.OcrLanguage;
 
+        LoadScannerSettings();
+
         Pages.CollectionChanged += (_, _) =>
         {
             OnPropertyChanged(nameof(HasPages));
@@ -467,6 +473,114 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
     }
 
+    private void LoadScannerSettings()
+    {
+        ScannerSettings.Clear();
+        foreach (var preference in _settings.ScannerPreferences.OrderBy(p => p.Order))
+        {
+            preference.IsDefault = string.Equals(preference.Id, _settings.DefaultScannerId, StringComparison.OrdinalIgnoreCase);
+            ScannerSettings.Add(preference);
+        }
+    }
+
+    /// <summary>Adds a preference for a scanner seen for the first time and keeps names current.</summary>
+    private void RememberScanners(IReadOnlyList<ScannerDevice> devices)
+    {
+        int nextOrder = _settings.ScannerPreferences.Count == 0
+            ? 0
+            : _settings.ScannerPreferences.Max(p => p.Order) + 1;
+
+        bool changed = false;
+        foreach (var device in devices)
+        {
+            var preference = _settings.ScannerPreferences.FirstOrDefault(p => p.Id == device.Id);
+            if (preference == null)
+            {
+                _settings.ScannerPreferences.Add(new ScannerPreference
+                {
+                    Id = device.Id,
+                    Name = device.Name,
+                    Enabled = true,
+                    Order = nextOrder++
+                });
+                changed = true;
+            }
+            else if (preference.Name != device.Name)
+            {
+                preference.Name = device.Name;
+                changed = true;
+            }
+        }
+
+        if (changed)
+        {
+            SaveSettings();
+            LoadScannerSettings();
+        }
+    }
+
+    /// <summary>Fills the scanner picker from the connected devices, honoring order and hiding.</summary>
+    private void FillScannerList()
+    {
+        ScannerPreference? PreferenceFor(string id) =>
+            _settings.ScannerPreferences.FirstOrDefault(p => p.Id == id);
+
+        var visible = _lastDevices
+            .Where(d => PreferenceFor(d.Id)?.Enabled != false)
+            .OrderBy(d => PreferenceFor(d.Id)?.Order ?? int.MaxValue)
+            .ThenBy(d => d.Name, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        var current = SelectedScanner;
+        Scanners.Clear();
+        foreach (var device in visible) Scanners.Add(device);
+
+        if (current != null && Scanners.Any(s => s.Id == current.Id))
+        {
+            ApplySelectedScanner(Scanners.First(s => s.Id == current.Id), persist: false);
+        }
+        else if (Scanners.Count > 0)
+        {
+            ApplySelectedScanner(Scanners[0], persist: false);
+        }
+        else
+        {
+            ApplySelectedScanner(null, persist: false);
+        }
+    }
+
+    public void SetScannerEnabled(ScannerPreference preference, bool enabled)
+    {
+        preference.Enabled = enabled;
+        SaveSettings();
+        FillScannerList();
+    }
+
+    public void SetDefaultScanner(ScannerPreference preference)
+    {
+        _settings.DefaultScannerId = preference.Id;
+        foreach (var item in _settings.ScannerPreferences)
+        {
+            item.IsDefault = ReferenceEquals(item, preference);
+        }
+        SaveSettings();
+    }
+
+    public void MoveScanner(ScannerPreference preference, int delta)
+    {
+        var ordered = _settings.ScannerPreferences.OrderBy(p => p.Order).ToList();
+        int index = ordered.IndexOf(preference);
+        int target = index + delta;
+        if (index < 0 || target < 0 || target >= ordered.Count) return;
+
+        (ordered[index], ordered[target]) = (ordered[target], ordered[index]);
+        for (int i = 0; i < ordered.Count; i++) ordered[i].Order = i;
+
+        SaveSettings();
+        LoadScannerSettings();
+        FillScannerList();
+    }
+
     public async Task RefreshScannersAsync()
     {
         IsBusy = true;
@@ -474,22 +588,27 @@ public sealed class MainViewModel : INotifyPropertyChanged
         try
         {
             var devices = await _scannerService.GetDevicesAsync();
-            Scanners.Clear();
-            foreach (var device in devices) Scanners.Add(device);
+            _lastDevices = devices;
+            RememberScanners(devices);
+            FillScannerList();
 
             if (Scanners.Count == 0)
             {
                 ApplySelectedScanner(null, persist: false);
-                StatusMessage = "No scanners detected. Make sure your printer is turned on and connected by USB or Wi-Fi.";
+                StatusMessage = devices.Count > 0
+                    ? "Every scanner you found is hidden in Settings. Turn one back on to scan."
+                    : "No scanners detected. Make sure your printer is turned on and connected by USB or Wi-Fi.";
                 return;
             }
 
-            // Prefer the scanner the user last chose. When it is not connected, show another
-            // scanner without overwriting the saved choice, so it comes back when it reconnects.
+            // Prefer the default scanner, then the one used last. When it is not connected, show
+            // another scanner without overwriting the saved choice, so it comes back when it
+            // reconnects.
+            var preferred = Scanners.FirstOrDefault(s => s.Id == _settings.DefaultScannerId);
             var saved = Scanners.FirstOrDefault(s => s.Id == _settings.SelectedDeviceId);
-            ApplySelectedScanner(saved ?? Scanners[0], persist: false);
+            ApplySelectedScanner(preferred ?? saved ?? Scanners[0], persist: false);
 
-            if (saved == null && !string.IsNullOrEmpty(_settings.SelectedDeviceId))
+            if (saved == null && preferred == null && !string.IsNullOrEmpty(_settings.SelectedDeviceId))
             {
                 StatusMessage = "The scanner you used last is not connected. Using " + Scanners[0].Name + ".";
             }
