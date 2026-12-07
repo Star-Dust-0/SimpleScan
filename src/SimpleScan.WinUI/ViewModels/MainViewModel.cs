@@ -311,6 +311,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
     }
 
     /// <summary>Only the four layouts the preview knows; anything else falls back to a single page.</summary>
+    /// <summary>Interface text from code, in the language the window is showing.</summary>
+    private string L(string text) => Localization.Translate(text, Language);
+
     private static string NormalizeViewMode(string? mode) => mode is "grid" or "booklet" or "fit" ? mode : "single";
 
     public bool AutoCheckUpdates
@@ -491,7 +494,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
         if (!OcrAvailable)
         {
-            StatusMessage = "Windows OCR is not available on this PC. Install a language pack to recognize text.";
+            StatusMessage = L("Windows OCR is not available on this PC. Install a language pack to recognize text.");
             return;
         }
 
@@ -503,7 +506,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         if (OcrLanguages.Count == 0)
         {
             OcrAvailable = false;
-            StatusMessage = "Windows OCR has no recognizer installed. Add one in Windows settings to recognize text.";
+            StatusMessage = L("Windows OCR has no recognizer installed. Add one in Windows settings to recognize text.");
             return;
         }
 
@@ -628,7 +631,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public async Task RefreshScannersAsync()
     {
         IsBusy = true;
-        StatusMessage = "Looking for available scanners...";
+        StatusMessage = L("Looking for available scanners...");
         try
         {
             var devices = await _scannerService.GetDevicesAsync();
@@ -654,12 +657,12 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
             if (saved == null && preferred == null && !string.IsNullOrEmpty(_settings.SelectedDeviceId))
             {
-                StatusMessage = "The scanner you used last is not connected. Using " + Scanners[0].Name + ".";
+                StatusMessage = L("The scanner you used last is not connected. Using ") + Scanners[0].Name + ".";
             }
         }
         catch (Exception ex)
         {
-            StatusMessage = "Could not look for scanners: " + ex.Message;
+            StatusMessage = L("Could not look for scanners: ") + ex.Message;
         }
         finally
         {
@@ -694,7 +697,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     {
         if (SelectedScanner == null)
         {
-            StatusMessage = "Select a scanner before scanning.";
+            StatusMessage = L("Select a scanner before scanning.");
             return;
         }
 
@@ -751,7 +754,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
                 if (cancellation.IsCancellationRequested)
                 {
                     _ = scanTask.ContinueWith(t => _ = t.Exception, TaskContinuationOptions.OnlyOnFaulted);
-                    StatusMessage = "Scan cancelled. The scanner may still be finishing the current sheet.";
+                    StatusMessage = L("Scan cancelled. The scanner may still be finishing the current sheet.");
                     return;
                 }
             }
@@ -759,7 +762,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
             IReadOnlyList<byte[]> images = await scanTask;
             if (images.Count == 0)
             {
-                StatusMessage = "The scanner did not return any pages.";
+                StatusMessage = L("The scanner did not return any pages.");
                 return;
             }
 
@@ -834,11 +837,11 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
         catch (OperationCanceledException)
         {
-            StatusMessage = "Scan cancelled.";
+            StatusMessage = L("Scan cancelled.");
         }
         catch (Exception ex)
         {
-            StatusMessage = "Scan failed: " + ex.Message;
+            StatusMessage = L("Scan failed: ") + ex.Message;
             throw;
         }
         finally
@@ -878,7 +881,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         if (Pages.Count > 0) SelectedPage = index < Pages.Count ? Pages[index] : Pages[^1];
         else SelectedPage = null;
 
-        StatusMessage = "Page deleted.";
+        StatusMessage = L("Page deleted.");
     }
 
     public void ClearAllPages()
@@ -886,7 +889,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         if (Pages.Count == 0) return;
         Pages.Clear();
         SelectedPage = null;
-        StatusMessage = "All pages cleared.";
+        StatusMessage = L("All pages cleared.");
     }
 
     public string SuggestedPdfName() => $"Scan_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
