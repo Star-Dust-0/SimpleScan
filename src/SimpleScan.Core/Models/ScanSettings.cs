@@ -65,6 +65,9 @@ public class ScanSettings
     public string DefaultSaveDirectory { get; set; } = string.Empty;
     public string Theme { get; set; } = "system";
 
+    /// <summary>Window material: "mica", "micaalt" or "acrylic".</summary>
+    public string Backdrop { get; set; } = "micaalt";
+
     public ScanSettings()
     {
         var docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);

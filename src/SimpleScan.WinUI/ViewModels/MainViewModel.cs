@@ -41,6 +41,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private bool _promptSaveLocation = true;
     private string _defaultSaveDirectory = string.Empty;
     private string _theme = "system";
+    private string _backdrop = "micaalt";
     private string _selectedOcrLanguage = "en-US";
     private bool _ocrAvailable = true;
     private CancellationTokenSource? _scanCancellation;
@@ -278,6 +279,17 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public string DefaultSaveDirectoryDisplay =>
         string.IsNullOrWhiteSpace(DefaultSaveDirectory) ? "Not set" : DefaultSaveDirectory;
 
+    public string Backdrop
+    {
+        get => _backdrop;
+        set
+        {
+            if (!SetField(ref _backdrop, value)) return;
+            _settings.Backdrop = value;
+            SaveSettings();
+        }
+    }
+
     public string Theme
     {
         get => _theme;
@@ -318,6 +330,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         _promptSaveLocation = _settings.PromptSaveLocation;
         _defaultSaveDirectory = _settings.DefaultSaveDirectory;
         _theme = _settings.Theme;
+        _backdrop = _settings.Backdrop;
         _selectedOcrLanguage = _settings.OcrLanguage;
 
         Pages.CollectionChanged += (_, _) =>
@@ -347,6 +360,12 @@ public sealed class MainViewModel : INotifyPropertyChanged
         {
             "light" or "dark" => settings.Theme,
             _ => "system"
+        };
+
+        settings.Backdrop = settings.Backdrop switch
+        {
+            "mica" or "acrylic" => settings.Backdrop,
+            _ => "micaalt"
         };
 
         if (string.IsNullOrWhiteSpace(settings.DefaultSaveDirectory))
