@@ -167,6 +167,135 @@
                                 </ComboBox>
                             </StackPanel>
 
+                            <Button x:Name="MoreSettingsButton" Content="More settings" HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Left" Margin="0,0,0,10"
+                                    ToolTipService.ToolTip="Item type, source, resolution, page sides, paper size, orientation">
+                                <Button.Flyout>
+                                    <Flyout Placement="Right" Opening="OnDetailsFlyoutOpening">
+                                        <Grid Width="580" ColumnSpacing="14">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="130"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <StackPanel Spacing="6">
+                                                <TextBlock Text="More settings" Style="{StaticResource SectionHeader}" Margin="0,0,0,4"/>
+                                                <Border Background="{ThemeResource AccentFillColorDefaultBrush}" CornerRadius="6" Padding="10,8">
+                                                    <TextBlock Text="Scan" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" FontWeight="SemiBold"/>
+                                                </Border>
+                                                <Border CornerRadius="6" Padding="10,8">
+                                                    <TextBlock Text="Image" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                                </Border>
+                                                <Border CornerRadius="6" Padding="10,8">
+                                                    <TextBlock Text="Document" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                                </Border>
+                                                <Border CornerRadius="6" Padding="10,8">
+                                                    <TextBlock Text="Destination" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                                </Border>
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Column="1" Spacing="10">
+                                                <Grid ColumnSpacing="10">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel>
+                                                        <TextBlock Text="Item Type" Style="{StaticResource FieldLabel}"/>
+                                                        <ComboBox x:Name="DetailItemTypeCombo" HorizontalAlignment="Stretch" MinHeight="32"
+                                                                  SelectionChanged="OnDetailItemTypeChanged">
+                                                            <ComboBoxItem Content="Document"/>
+                                                            <ComboBoxItem Content="Text"/>
+                                                            <ComboBoxItem Content="Photo"/>
+                                                        </ComboBox>
+                                                    </StackPanel>
+                                                    <StackPanel Grid.Column="1">
+                                                        <TextBlock Text="Page Sides" Style="{StaticResource FieldLabel}"/>
+                                                        <ComboBox x:Name="DetailPageSidesCombo" HorizontalAlignment="Stretch" MinHeight="32"
+                                                                  SelectionChanged="OnDetailPageSidesChanged">
+                                                            <ComboBoxItem Content="1-sided"/>
+                                                            <ComboBoxItem Content="2-sided"/>
+                                                        </ComboBox>
+                                                    </StackPanel>
+                                                </Grid>
+
+                                                <Grid ColumnSpacing="10">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel>
+                                                        <TextBlock Text="Source" Style="{StaticResource FieldLabel}"/>
+                                                        <ComboBox x:Name="DetailSourceCombo" HorizontalAlignment="Stretch" MinHeight="32"
+                                                                  SelectionChanged="OnDetailSourceChanged">
+                                                            <ComboBoxItem Content="Flatbed"/>
+                                                            <ComboBoxItem Content="Document Feeder"/>
+                                                        </ComboBox>
+                                                    </StackPanel>
+                                                    <StackPanel Grid.Column="1">
+                                                        <TextBlock Text="Resolution (ppi)" Style="{StaticResource FieldLabel}"/>
+                                                        <ComboBox x:Name="DetailDpiCombo" HorizontalAlignment="Stretch" MinHeight="32"
+                                                                  SelectionChanged="OnDetailDpiChanged">
+                                                            <ComboBoxItem Content="150"/>
+                                                            <ComboBoxItem Content="200"/>
+                                                            <ComboBoxItem Content="300"/>
+                                                            <ComboBoxItem Content="600"/>
+                                                        </ComboBox>
+                                                    </StackPanel>
+                                                </Grid>
+
+                                                <StackPanel>
+                                                    <TextBlock Text="Input Page Size" Style="{StaticResource FieldLabel}"/>
+                                                    <ComboBox x:Name="DetailInputSizeCombo" HorizontalAlignment="Stretch" MinHeight="32"
+                                                              SelectionChanged="OnDetailInputSizeChanged">
+                                                        <ComboBoxItem Content="A4 (210 x 297 mm)"/>
+                                                        <ComboBoxItem Content="Letter (216 x 279 mm)"/>
+                                                        <ComboBoxItem Content="Legal (216 x 356 mm)"/>
+                                                        <ComboBoxItem Content="Auto"/>
+                                                    </ComboBox>
+                                                </StackPanel>
+
+                                                <Grid ColumnSpacing="10">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel>
+                                                        <TextBlock Text="Output Page Size" Style="{StaticResource FieldLabel}"/>
+                                                        <ComboBox x:Name="DetailOutputSizeCombo" HorizontalAlignment="Stretch" MinHeight="32"
+                                                                  SelectionChanged="OnDetailOutputSizeChanged">
+                                                            <ComboBoxItem Content="Same as input"/>
+                                                            <ComboBoxItem Content="A4"/>
+                                                            <ComboBoxItem Content="Letter"/>
+                                                            <ComboBoxItem Content="Legal"/>
+                                                        </ComboBox>
+                                                    </StackPanel>
+                                                    <StackPanel Grid.Column="1">
+                                                        <TextBlock Text="Page Orientation" Style="{StaticResource FieldLabel}"/>
+                                                        <ComboBox x:Name="DetailOrientationCombo" HorizontalAlignment="Stretch" MinHeight="32"
+                                                                  SelectionChanged="OnDetailOrientationChanged">
+                                                            <ComboBoxItem Content="Portrait"/>
+                                                            <ComboBoxItem Content="Landscape"/>
+                                                        </ComboBox>
+                                                    </StackPanel>
+                                                </Grid>
+
+                                                <StackPanel>
+                                                    <TextBlock Text="Merge" Style="{StaticResource FieldLabel}"/>
+                                                    <ComboBox x:Name="DetailMergeCombo" HorizontalAlignment="Stretch" MinHeight="32"
+                                                              IsEnabled="False" SelectedIndex="0"
+                                                              ToolTipService.ToolTip="Merging pages is not in this version.">
+                                                        <ComboBoxItem Content="Disabled (not in this version)"/>
+                                                    </ComboBox>
+                                                </StackPanel>
+
+                                                <Button Content="Less" HorizontalAlignment="Right" Click="OnCloseDetailsClick"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Flyout>
+                                </Button.Flyout>
+                            </Button>
+
                             <ToggleSwitch x:Name="OcrToggle" Header="Recognize text (OCR)"
                                           IsOn="{Binding EnableOcr, Mode=TwoWay}" Margin="0,0,0,2"/>
                             <TextBlock x:Name="OcrUnavailableText" Text="Windows OCR is not available on this PC."
