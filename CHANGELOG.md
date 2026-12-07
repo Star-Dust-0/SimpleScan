@@ -2,6 +2,7 @@
 
 ## 1.2.1
 
+- Arabic and English interface, Arabic by default, switched from Settings and remembered. The whole window mirrors to right to left, and text that comes from the code follows the same choice.
 - The Pages strip and the add-page card stay visible with no pages, so the first page is one click away.
 - Scan settings are laid out in two columns with a label over each field: Item Type, Page Sides, Page Size, Auto Orient, Source and Resolution (ppi).
 - Item Type picks a starting resolution and colour mode. Page Sides asks the driver for both sides from the feeder. Page Size hands the paper size to the driver. Auto Orient turns a sideways page upright, and its text layer with it.
@@ -13,6 +14,7 @@
 - The save location sits in the Save and export card, with Browse and Open folder, and is the folder every export starts from.
 - Preview view modes: Single page, Grid, Booklet and Fit, chosen with icon buttons above the preview, and the choice is remembered.
 - The PDF can be written on A4, Letter or Legal, portrait or landscape, with the scan fitted inside the sheet instead of the page always taking the size of the image. Auto keeps the previous behaviour.
+- One spacing rhythm, one control height and one card padding across the window: 32px for every button and combo, 4/8/12/16 for spacing, equal columns, and no dead space under the title bar.
 - Every new setting is stored and checked on load, so an older or hand-edited settings file cannot leave a control showing a wrong value.
 
 ## 1.2.0
