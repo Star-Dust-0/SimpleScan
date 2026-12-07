@@ -308,6 +308,25 @@
                     <Border Style="{StaticResource CardPanel}">
                         <StackPanel Spacing="8">
                             <TextBlock Text="Save and export" Style="{StaticResource SectionHeader}" Margin="0,0,0,2"/>
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="Save location" Style="{StaticResource FieldLabel}"/>
+                                <Grid ColumnSpacing="6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="SaveLocationText" Text="{Binding DefaultSaveDirectoryDisplay}"
+                                               TextTrimming="CharacterEllipsis" VerticalAlignment="Center" FontSize="12"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                               ToolTipService.ToolTip="{Binding DefaultSaveDirectoryDisplay}"/>
+                                    <Button x:Name="BrowseSaveLocationButton" Grid.Column="1" Content="Browse"
+                                            Click="OnChangeFolderClick" ToolTipService.ToolTip="Choose where scans are saved"/>
+                                    <HyperlinkButton x:Name="OpenSaveFolderLink" Grid.Column="2" Content="Open folder"
+                                                     Click="OnOpenSaveFolderClick" Padding="4,0"
+                                                     ToolTipService.ToolTip="Open the save location in Explorer"/>
+                                </Grid>
+                            </StackPanel>
                             <Grid ColumnSpacing="8">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
