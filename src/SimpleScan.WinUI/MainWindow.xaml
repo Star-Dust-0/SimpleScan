@@ -126,7 +126,7 @@
                                 </StackPanel>
                                 <StackPanel Grid.Column="1">
                                     <TextBlock Text="Auto Orient" Style="{StaticResource FieldLabel}"/>
-                                    <CheckBox x:Name="AutoOrientCheck" Content="Turn sideways pages upright"
+                                    <CheckBox x:Name="AutoOrientCheck" Content="On"
                                               IsChecked="{Binding AutoOrient, Mode=TwoWay}" MinHeight="32" Margin="0,-6,0,0"
                                               ToolTipService.ToolTip="A page scanned in landscape is rotated to portrait, and its text layer with it."/>
                                 </StackPanel>
