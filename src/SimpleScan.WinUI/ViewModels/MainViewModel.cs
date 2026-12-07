@@ -43,6 +43,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private string _theme = "system";
     private string _backdrop = "micaalt";
     private bool _autoCheckUpdates = true;
+    private string _previewViewMode = "single";
     private string _selectedOcrLanguage = "en-US";
     private bool _ocrAvailable = true;
     private CancellationTokenSource? _scanCancellation;
@@ -284,6 +285,21 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public string DefaultSaveDirectoryDisplay =>
         string.IsNullOrWhiteSpace(DefaultSaveDirectory) ? "Not set" : DefaultSaveDirectory;
 
+    public string PreviewViewMode
+    {
+        get => _previewViewMode;
+        set
+        {
+            string normalized = NormalizeViewMode(value);
+            if (!SetField(ref _previewViewMode, normalized)) return;
+            _settings.PreviewViewMode = normalized;
+            SaveSettings();
+        }
+    }
+
+    /// <summary>Only the four layouts the preview knows; anything else falls back to a single page.</summary>
+    private static string NormalizeViewMode(string? mode) => mode is "grid" or "booklet" or "fit" ? mode : "single";
+
     public bool AutoCheckUpdates
     {
         get => _autoCheckUpdates;
@@ -348,6 +364,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         _theme = _settings.Theme;
         _backdrop = _settings.Backdrop;
         _autoCheckUpdates = _settings.AutoCheckUpdates;
+        _previewViewMode = NormalizeViewMode(_settings.PreviewViewMode);
         _selectedOcrLanguage = _settings.OcrLanguage;
 
         LoadScannerSettings();

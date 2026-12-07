@@ -175,6 +175,21 @@ public sealed partial class MainWindow : Window
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e) => UpdateVisualState();
 
+    private void OnViewModeClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement element && element.Tag is string mode) VM.PreviewViewMode = mode;
+        UpdateVisualState();
+    }
+
+    /// <summary>The page that faces the selected one in booklet view, when there is one.</summary>
+    private ImageSource? NextPageImage()
+    {
+        var selected = VM.SelectedPage;
+        if (selected == null) return null;
+        int index = VM.Pages.IndexOf(selected);
+        return index >= 0 && index + 1 < VM.Pages.Count ? VM.Pages[index + 1].PreviewImage : null;
+    }
+
     private void UpdateVisualState()
     {
         bool hasPages = VM.HasPages;
@@ -188,8 +203,23 @@ public sealed partial class MainWindow : Window
             ? $"Page {VM.SelectedPage!.DisplayPageNumber} of {VM.Pages.Count}"
             : "No pages";
 
-        PagesCard.Visibility = hasPages ? Visibility.Visible : Visibility.Collapsed;
-        PageCountText.Text = hasPages ? $"{VM.Pages.Count} page{(VM.Pages.Count == 1 ? "" : "s")}" : "Empty";
+        // The Pages card stays visible with no pages, so the add-page card is always reachable.
+        PagesCard.Visibility = Visibility.Visible;
+        PageCountText.Text = hasPages ? $"{VM.Pages.Count} page{(VM.Pages.Count == 1 ? "" : "s")}" : "No pages yet";
+
+        string viewMode = VM.PreviewViewMode;
+        bool gridMode = viewMode == "grid";
+        bool bookletMode = viewMode == "booklet";
+        PreviewCard.Visibility = gridMode ? Visibility.Collapsed : Visibility.Visible;
+        PagesGridCard.Visibility = gridMode ? Visibility.Visible : Visibility.Collapsed;
+        SingleViewButton.IsChecked = viewMode == "single";
+        GridViewButton.IsChecked = gridMode;
+        BookletViewButton.IsChecked = bookletMode;
+        FitViewButton.IsChecked = viewMode == "fit";
+        PreviewScroller.ZoomMode = viewMode == "single" ? ZoomMode.Enabled : ZoomMode.Disabled;
+        PreviewSecondColumn.Width = bookletMode ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+        PreviewSecondImage.Visibility = bookletMode && hasSelection ? Visibility.Visible : Visibility.Collapsed;
+        if (bookletMode) PreviewSecondImage.Source = NextPageImage();
 
         RotateLeftButton.IsEnabled = hasSelection && !VM.IsBusy;
         RotateRightButton.IsEnabled = hasSelection && !VM.IsBusy;

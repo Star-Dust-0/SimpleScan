@@ -65,6 +65,9 @@ public class ScanSettings
     public string DefaultSaveDirectory { get; set; } = string.Empty;
     public string Theme { get; set; } = "system";
 
+    /// <summary>How the pages are shown: "single", "grid", "booklet" or "fit".</summary>
+    public string PreviewViewMode { get; set; } = "single";
+
     /// <summary>Check for a newer release shortly after launch and every six hours.</summary>
     public bool AutoCheckUpdates { get; set; } = true;
 

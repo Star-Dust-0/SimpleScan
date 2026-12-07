@@ -364,7 +364,7 @@
 
                 <InfoBar x:Name="NoticeBar" Grid.Row="0" IsOpen="False" IsClosable="True"/>
 
-                <Border Grid.Row="1" Style="{StaticResource CardPanel}" Padding="0">
+                <Border x:Name="PreviewCard" Grid.Row="1" Style="{StaticResource CardPanel}" Padding="0">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -382,6 +382,22 @@
                                 <TextBlock x:Name="PageIndicator" Grid.Column="1" VerticalAlignment="Center"
                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
+                                    <ToggleButton x:Name="SingleViewButton" Tag="single" Click="OnViewModeClick"
+                                                  ToolTipService.ToolTip="Single page" AutomationProperties.Name="Single page view">
+                                        <FontIcon Glyph="&#xE7C3;" FontSize="14"/>
+                                    </ToggleButton>
+                                    <ToggleButton x:Name="GridViewButton" Tag="grid" Click="OnViewModeClick"
+                                                  ToolTipService.ToolTip="Grid of every page" AutomationProperties.Name="Grid view">
+                                        <FontIcon Glyph="&#xE80A;" FontSize="14"/>
+                                    </ToggleButton>
+                                    <ToggleButton x:Name="BookletViewButton" Tag="booklet" Click="OnViewModeClick"
+                                                  ToolTipService.ToolTip="Two pages side by side" AutomationProperties.Name="Booklet view">
+                                        <FontIcon Glyph="&#xE736;" FontSize="14"/>
+                                    </ToggleButton>
+                                    <ToggleButton x:Name="FitViewButton" Tag="fit" Click="OnViewModeClick"
+                                                  ToolTipService.ToolTip="Fit the whole page" AutomationProperties.Name="Fit view">
+                                        <FontIcon Glyph="&#xE9A6;" FontSize="14"/>
+                                    </ToggleButton>
                                     <Button x:Name="RotateLeftButton" Click="OnRotateLeftClick" ToolTipService.ToolTip="Rotate 90 degrees left">
                                         <FontIcon Glyph="&#xE7AD;" FontSize="14"/>
                                     </Button>
@@ -402,7 +418,15 @@
                         <Grid Grid.Row="1" Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}" CornerRadius="0,0,8,8">
                             <ScrollViewer x:Name="PreviewScroller" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
                                           Padding="16" ZoomMode="Enabled" MinZoomFactor="0.2" MaxZoomFactor="4">
-                                <Image x:Name="PreviewImage" Source="{Binding SelectedPage.PreviewImage}" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition x:Name="PreviewFirstColumn" Width="*"/>
+                                        <ColumnDefinition x:Name="PreviewSecondColumn" Width="0"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Image x:Name="PreviewImage" Source="{Binding SelectedPage.PreviewImage}" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Image x:Name="PreviewSecondImage" Grid.Column="1" Stretch="Uniform" Visibility="Collapsed"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                </Grid>
                             </ScrollViewer>
 
                             <StackPanel x:Name="EmptyState" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8" MaxWidth="420">
@@ -416,6 +440,31 @@
                             </StackPanel>
                         </Grid>
                     </Grid>
+                </Border>
+
+                <Border x:Name="PagesGridCard" Grid.Row="1" Style="{StaticResource CardPanel}" Padding="0" Visibility="Collapsed">
+                    <ScrollViewer Padding="16" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding Pages}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <ItemsWrapGrid Orientation="Horizontal" ItemWidth="164" ItemHeight="212"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Width="150" Height="196" Margin="0,0,12,12" CornerRadius="6"
+                                          Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                                          Tapped="OnThumbnailTapped" Tag="{Binding}">
+                                        <Image Source="{Binding ThumbnailImage}" Stretch="Uniform" Margin="6"/>
+                                        <Border VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,6"
+                                                Background="#CC000000" CornerRadius="4" Padding="6,1">
+                                            <TextBlock Text="{Binding PageLabel}" FontSize="11" Foreground="White"/>
+                                        </Border>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
                 </Border>
 
                 <Border x:Name="PagesCard" Grid.Row="2" Style="{StaticResource CardPanel}" Padding="12">
