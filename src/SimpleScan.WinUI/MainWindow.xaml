@@ -370,14 +370,14 @@
             </Grid>
 
             <!-- Right column: preview and thumbnails -->
-            <Grid Grid.Column="1" RowSpacing="12">
+            <Grid Grid.Column="1" RowSpacing="0">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <InfoBar x:Name="NoticeBar" Grid.Row="0" IsOpen="False" IsClosable="True"/>
+                <InfoBar x:Name="NoticeBar" Grid.Row="0" IsOpen="False" IsClosable="True" Margin="0,0,0,12"/>
 
                 <Border x:Name="PreviewCard" Grid.Row="1" Style="{StaticResource CardPanel}" Padding="0">
                     <Grid>
@@ -397,33 +397,33 @@
                                 <TextBlock x:Name="PageIndicator" Grid.Column="1" VerticalAlignment="Center"
                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
-                                    <ToggleButton x:Name="SingleViewButton" Tag="single" Click="OnViewModeClick"
+                                    <ToggleButton x:Name="SingleViewButton" Width="32" Height="32" Padding="0" Tag="single" Click="OnViewModeClick"
                                                   ToolTipService.ToolTip="Single page" AutomationProperties.Name="Single page view">
                                         <FontIcon Glyph="&#xE7C3;" FontSize="14"/>
                                     </ToggleButton>
-                                    <ToggleButton x:Name="GridViewButton" Tag="grid" Click="OnViewModeClick"
+                                    <ToggleButton x:Name="GridViewButton" Width="32" Height="32" Padding="0" Tag="grid" Click="OnViewModeClick"
                                                   ToolTipService.ToolTip="Grid of every page" AutomationProperties.Name="Grid view">
                                         <FontIcon Glyph="&#xE80A;" FontSize="14"/>
                                     </ToggleButton>
-                                    <ToggleButton x:Name="BookletViewButton" Tag="booklet" Click="OnViewModeClick"
+                                    <ToggleButton x:Name="BookletViewButton" Width="32" Height="32" Padding="0" Tag="booklet" Click="OnViewModeClick"
                                                   ToolTipService.ToolTip="Two pages side by side" AutomationProperties.Name="Booklet view">
                                         <FontIcon Glyph="&#xE736;" FontSize="14"/>
                                     </ToggleButton>
-                                    <ToggleButton x:Name="FitViewButton" Tag="fit" Click="OnViewModeClick"
+                                    <ToggleButton x:Name="FitViewButton" Width="32" Height="32" Padding="0" Tag="fit" Click="OnViewModeClick"
                                                   ToolTipService.ToolTip="Fit the whole page" AutomationProperties.Name="Fit view">
                                         <FontIcon Glyph="&#xE9A6;" FontSize="14"/>
                                     </ToggleButton>
-                                    <Button x:Name="RotateLeftButton" Click="OnRotateLeftClick" ToolTipService.ToolTip="Rotate 90 degrees left">
+                                    <Button x:Name="RotateLeftButton" Width="32" Height="32" Padding="0" Click="OnRotateLeftClick" ToolTipService.ToolTip="Rotate 90 degrees left">
                                         <FontIcon Glyph="&#xE7AD;" FontSize="14"/>
                                     </Button>
-                                    <Button x:Name="RotateRightButton" Click="OnRotateRightClick" ToolTipService.ToolTip="Rotate 90 degrees right">
+                                    <Button x:Name="RotateRightButton" Width="32" Height="32" Padding="0" Click="OnRotateRightClick" ToolTipService.ToolTip="Rotate 90 degrees right">
                                         <FontIcon Glyph="&#xE7AD;" FontSize="14" RenderTransformOrigin="0.5,0.5">
                                             <FontIcon.RenderTransform>
                                                 <ScaleTransform ScaleX="-1" ScaleY="1"/>
                                             </FontIcon.RenderTransform>
                                         </FontIcon>
                                     </Button>
-                                    <Button x:Name="DeletePageButton" Click="OnDeletePageClick" ToolTipService.ToolTip="Delete current page">
+                                    <Button x:Name="DeletePageButton" Width="32" Height="32" Padding="0" Click="OnDeletePageClick" ToolTipService.ToolTip="Delete current page">
                                         <FontIcon Glyph="&#xE74D;" FontSize="14"/>
                                     </Button>
                                 </StackPanel>
