@@ -150,6 +150,7 @@ public sealed partial class MainWindow : Window
         SaveImagesButton.IsEnabled = hasPages && !VM.IsBusy;
         CopyTextButton.IsEnabled = hasPages && !VM.IsBusy;
         ScanButton.IsEnabled = VM.CanScan && VM.SelectedScanner != null;
+        AddPageCard.IsEnabled = VM.CanScan && VM.SelectedScanner != null;
         CancelButton.Visibility = VM.IsScanning ? Visibility.Visible : Visibility.Collapsed;
         EmptyScanButton.IsEnabled = VM.CanScan && VM.SelectedScanner != null;
         RefreshScannersButton.IsEnabled = !VM.IsBusy;
