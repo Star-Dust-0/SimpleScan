@@ -70,6 +70,10 @@ public sealed partial class MainWindow : Window
             App.Log("Window closed.");
         };
 
+        // A dialog builds its content when it opens, so the language is applied again there.
+        SettingsDialog.Opened += (_, _) => ApplyLanguage();
+        AboutDialog.Opened += (_, _) => ApplyLanguage();
+
         StartUpdateChecks();
     }
 
