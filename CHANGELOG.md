@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0
+
+- Add page card at the end of the page strip: the same tile size as a thumbnail, the same scan action as the Scan page button, and it is disabled with it when no scanner is selected.
+- Scan settings laid out in two columns with a label over each field: Item Type, Page Sides, Page Size, Auto Orient, Source and Resolution (ppi).
+- Item Type picks a starting resolution and colour mode. Page Sides asks the driver for both sides from the feeder. Page Size hands the paper size to the driver. Auto Orient turns a sideways page upright, and its text layer with it.
+- The PDF can be written on A4, Letter or Legal, portrait or landscape, with the scan fitted inside the sheet instead of the page always taking the size of the image. Auto keeps the previous behaviour.
+- Every new setting is stored and checked on load, so an older or hand-edited settings file cannot leave a control showing a wrong value.
+
 ## 1.1.0
 
 First release of the WinUI 3 rebuild.
