@@ -68,6 +68,12 @@ public class ScanSettings
     /// <summary>Window material: "mica", "micaalt" or "acrylic".</summary>
     public string Backdrop { get; set; } = "micaalt";
 
+    /// <summary>The scanner that opens with the app, when it is connected.</summary>
+    public string? DefaultScannerId { get; set; }
+
+    /// <summary>Which scanners are offered, and in what order.</summary>
+    public List<ScannerPreference> ScannerPreferences { get; set; } = new();
+
     public ScanSettings()
     {
         var docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
