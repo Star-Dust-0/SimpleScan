@@ -65,6 +65,9 @@ public class ScanSettings
     public string DefaultSaveDirectory { get; set; } = string.Empty;
     public string Theme { get; set; } = "system";
 
+    /// <summary>Check for a newer release shortly after launch and every six hours.</summary>
+    public bool AutoCheckUpdates { get; set; } = true;
+
     /// <summary>Window material: "mica", "micaalt" or "acrylic".</summary>
     public string Backdrop { get; set; } = "micaalt";
 
