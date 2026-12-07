@@ -315,10 +315,16 @@ public sealed partial class MainWindow : Window
         {
             var dialog = new ContentDialog
             {
-                Title = title,
-                Content = new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap },
-                CloseButtonText = "OK",
+                Title = Localization.Translate(title, VM.Language),
+                Content = new TextBlock
+                {
+                    Text = Localization.Translate(message, VM.Language),
+                    TextWrapping = TextWrapping.Wrap,
+                    FlowDirection = Localization.Direction(VM.Language)
+                },
+                CloseButtonText = Localization.Translate("OK", VM.Language),
                 DefaultButton = ContentDialogButton.Close,
+                FlowDirection = Localization.Direction(VM.Language),
                 XamlRoot = RootGrid.XamlRoot
             };
             await dialog.ShowAsync();
@@ -337,11 +343,17 @@ public sealed partial class MainWindow : Window
         {
             var dialog = new ContentDialog
             {
-                Title = title,
-                Content = new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap },
-                PrimaryButtonText = primaryText,
-                CloseButtonText = "Cancel",
+                Title = Localization.Translate(title, VM.Language),
+                Content = new TextBlock
+                {
+                    Text = Localization.Translate(message, VM.Language),
+                    TextWrapping = TextWrapping.Wrap,
+                    FlowDirection = Localization.Direction(VM.Language)
+                },
+                PrimaryButtonText = Localization.Translate(primaryText, VM.Language),
+                CloseButtonText = Localization.Translate("Cancel", VM.Language),
                 DefaultButton = ContentDialogButton.Close,
+                FlowDirection = Localization.Direction(VM.Language),
                 XamlRoot = RootGrid.XamlRoot
             };
             var result = await dialog.ShowAsync();
@@ -671,7 +683,7 @@ public sealed partial class MainWindow : Window
             }
 
             await VM.SaveAsPdfAsync(targetPath);
-            await ShowMessageAsync("PDF saved", $"The document was saved to:\n{targetPath}");
+            await ShowMessageAsync("PDF saved", Localization.Translate("The document was saved to:", VM.Language) + "\n" + targetPath);
         }
         catch (Exception ex)
         {
@@ -702,7 +714,7 @@ public sealed partial class MainWindow : Window
             }
 
             var exported = await VM.SaveAsImagesAsync(targetFolder);
-            await ShowMessageAsync("Images saved", $"{exported.Count} image{(exported.Count == 1 ? "" : "s")} saved to:\n{targetFolder}");
+            await ShowMessageAsync("Images saved", $"{exported.Count}" + Localization.Translate(" saved to:", VM.Language) + "\n" + targetFolder);
         }
         catch (Exception ex)
         {
@@ -976,10 +988,13 @@ public sealed partial class MainWindow : Window
 
             var confirm = new ContentDialog
             {
-                Title = $"Install SimpleScan {update.LatestVersion}?",
-                Content = "The installer runs now and SimpleScan closes so its files can be replaced. Your settings and your saved scans stay where they are.",
-                PrimaryButtonText = "Install and restart",
-                CloseButtonText = "Later",
+                Title = Localization.IsArabic(VM.Language)
+                    ? $"تثبيت SimpleScan {update.LatestVersion}؟"
+                    : $"Install SimpleScan {update.LatestVersion}?",
+                Content = Localization.Translate("The installer runs now and SimpleScan closes so its files can be replaced. Your settings and your saved scans stay where they are.", VM.Language),
+                PrimaryButtonText = Localization.Translate("Install and restart", VM.Language),
+                CloseButtonText = Localization.Translate("Later", VM.Language),
+                FlowDirection = Localization.Direction(VM.Language),
                 DefaultButton = ContentDialogButton.Close,
                 XamlRoot = RootGrid.XamlRoot
             };
