@@ -40,6 +40,13 @@ public enum ScanPageSize
     Legal = 3
 }
 
+/// <summary>Which way the exported page is turned. Only used with a fixed output page size.</summary>
+public enum ScanOrientation
+{
+    Portrait,
+    Landscape
+}
+
 public class ScanSettings
 {
     public string? SelectedDeviceId { get; set; }
@@ -50,6 +57,8 @@ public class ScanSettings
     public ScanPageSides PageSides { get; set; } = ScanPageSides.OneSided;
     public ScanPageSize PageSize { get; set; } = ScanPageSize.A4;
     public bool AutoOrient { get; set; } = true;
+    public ScanPageSize OutputPageSize { get; set; } = ScanPageSize.Auto;
+    public ScanOrientation OutputOrientation { get; set; } = ScanOrientation.Portrait;
     public bool EnableOcr { get; set; } = true;
     public string OcrLanguage { get; set; } = "en-US";
     public bool PromptSaveLocation { get; set; } = true;
