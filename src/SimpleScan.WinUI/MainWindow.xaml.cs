@@ -43,7 +43,7 @@ public sealed partial class MainWindow : Window
         VM.UiDispatch = action => DispatcherQueue.TryEnqueue(() => action());
         SettingsDialog.DataContext = VM;
 
-        SystemBackdrop = new MicaBackdrop { Kind = MicaKind.BaseAlt };
+        ApplyBackdrop();
         ExtendsContentIntoTitleBar = true;
         AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Collapsed;
         SetTitleBar(AppTitleBar);
@@ -139,6 +139,13 @@ public sealed partial class MainWindow : Window
             "light" => 1,
             "dark" => 2,
             _ => 0
+        };
+
+        BackdropCombo.SelectedIndex = VM.Backdrop switch
+        {
+            "mica" => 0,
+            "acrylic" => 2,
+            _ => 1
         };
     }
 
@@ -676,6 +683,38 @@ public sealed partial class MainWindow : Window
     }
 
     // ---- dialogs ----
+    /// <summary>The window material. Mica Alt is the default, the one the rest of the apps use.</summary>
+    private void ApplyBackdrop()
+    {
+        try
+        {
+            SystemBackdrop = VM.Backdrop switch
+            {
+                "mica" => new MicaBackdrop { Kind = MicaKind.Base },
+                "acrylic" => new DesktopAcrylicBackdrop(),
+                _ => new MicaBackdrop { Kind = MicaKind.BaseAlt }
+            };
+        }
+        catch (Exception ex)
+        {
+            // An unsupported material must not take the window down with it.
+            App.Log(ex);
+            SystemBackdrop = new MicaBackdrop { Kind = MicaKind.BaseAlt };
+        }
+    }
+
+    private void OnBackdropChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (BackdropCombo.SelectedIndex < 0) return;
+        VM.Backdrop = BackdropCombo.SelectedIndex switch
+        {
+            0 => "mica",
+            2 => "acrylic",
+            _ => "micaalt"
+        };
+        ApplyBackdrop();
+    }
+
     private async void OnSettingsClick(object sender, RoutedEventArgs e)
     {
         if (_dialogOpen) return;
