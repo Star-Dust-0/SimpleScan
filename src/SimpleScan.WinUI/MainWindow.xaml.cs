@@ -23,6 +23,7 @@ public sealed partial class MainWindow : Window
     private readonly IntPtr _hwnd;
     private bool _dialogOpen;
     private UpdateCheckResult? _availableUpdate;
+    private readonly Microsoft.UI.Xaml.DispatcherTimer _updateTimer = new();
 
     public MainViewModel VM { get; }
 
@@ -68,6 +69,27 @@ public sealed partial class MainWindow : Window
             VM.CancelScan();
             App.Log("Window closed.");
         };
+
+        StartUpdateChecks();
+    }
+
+    /// <summary>
+    /// Checks once 45 seconds after launch and then every six hours, when automatic checks are on.
+    /// It only reports a newer version; downloading and installing still ask the person first.
+    /// </summary>
+    private void StartUpdateChecks()
+    {
+        _updateTimer.Interval = TimeSpan.FromSeconds(45);
+        _updateTimer.Tick += async (_, _) =>
+        {
+            _updateTimer.Stop();
+            _updateTimer.Interval = TimeSpan.FromHours(6);
+            _updateTimer.Start();
+            if (!VM.AutoCheckUpdates) return;
+            await RunUpdateCheckAsync(automatic: true);
+        };
+
+        if (VM.AutoCheckUpdates) _updateTimer.Start();
     }
 
     private void SizeAndCenterWindow()
@@ -823,37 +845,46 @@ public sealed partial class MainWindow : Window
     private async void OnCheckUpdatesClick(object sender, RoutedEventArgs e)
     {
         CheckUpdatesButton.IsEnabled = false;
-        InstallUpdateButton.Visibility = Visibility.Collapsed;
-        _availableUpdate = null;
-        UpdateStatusText.Text = "Checking...";
         try
         {
-            var result = await UpdateService.CheckAsync(AppInfo.RepositorySlug, AppInfo.Version);
-            if (result.Error != null)
-            {
-                UpdateStatusText.Text = result.Error;
-            }
-            else if (result.UpdateAvailable)
-            {
-                _availableUpdate = result;
-                bool canInstall = !string.IsNullOrWhiteSpace(result.InstallerUrl);
-                UpdateStatusText.Text = canInstall
-                    ? $"Version {result.LatestVersion} is available."
-                    : $"Version {result.LatestVersion} is available. This release has no installer, so download it from the releases page.";
-                if (canInstall)
-                {
-                    InstallUpdateButton.Content = $"Update to {result.LatestVersion}";
-                    InstallUpdateButton.Visibility = Visibility.Visible;
-                }
-            }
-            else
-            {
-                UpdateStatusText.Text = $"You are on the latest version ({AppInfo.Version}).";
-            }
+            await RunUpdateCheckAsync(automatic: false);
         }
         finally
         {
             CheckUpdatesButton.IsEnabled = true;
+        }
+    }
+
+    private async Task RunUpdateCheckAsync(bool automatic)
+    {
+        InstallUpdateButton.Visibility = Visibility.Collapsed;
+        _availableUpdate = null;
+        if (!automatic) UpdateStatusText.Text = "Checking...";
+
+        var result = await UpdateService.CheckAsync(AppInfo.RepositorySlug, AppInfo.Version);
+        if (result.Error != null)
+        {
+            UpdateStatusText.Text = automatic ? $"Could not check for updates: {result.Error}" : result.Error;
+            return;
+        }
+
+        if (!result.UpdateAvailable)
+        {
+            UpdateStatusText.Text = automatic
+                ? $"Checked {DateTimeOffset.Now:t}. You are on the latest version ({AppInfo.Version})."
+                : $"You are on the latest version ({AppInfo.Version}).";
+            return;
+        }
+
+        _availableUpdate = result;
+        bool canInstall = !string.IsNullOrWhiteSpace(result.InstallerUrl);
+        UpdateStatusText.Text = canInstall
+            ? $"Version {result.LatestVersion} is available."
+            : $"Version {result.LatestVersion} is available. This release has no installer, so download it from the releases page.";
+        if (canInstall)
+        {
+            InstallUpdateButton.Content = $"Update to {result.LatestVersion}";
+            InstallUpdateButton.Visibility = Visibility.Visible;
         }
     }
 

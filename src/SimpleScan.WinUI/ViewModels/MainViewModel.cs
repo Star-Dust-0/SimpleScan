@@ -42,6 +42,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private string _defaultSaveDirectory = string.Empty;
     private string _theme = "system";
     private string _backdrop = "micaalt";
+    private bool _autoCheckUpdates = true;
     private string _selectedOcrLanguage = "en-US";
     private bool _ocrAvailable = true;
     private CancellationTokenSource? _scanCancellation;
@@ -283,6 +284,17 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public string DefaultSaveDirectoryDisplay =>
         string.IsNullOrWhiteSpace(DefaultSaveDirectory) ? "Not set" : DefaultSaveDirectory;
 
+    public bool AutoCheckUpdates
+    {
+        get => _autoCheckUpdates;
+        set
+        {
+            if (!SetField(ref _autoCheckUpdates, value)) return;
+            _settings.AutoCheckUpdates = value;
+            SaveSettings();
+        }
+    }
+
     public string Backdrop
     {
         get => _backdrop;
@@ -335,6 +347,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         _defaultSaveDirectory = _settings.DefaultSaveDirectory;
         _theme = _settings.Theme;
         _backdrop = _settings.Backdrop;
+        _autoCheckUpdates = _settings.AutoCheckUpdates;
         _selectedOcrLanguage = _settings.OcrLanguage;
 
         LoadScannerSettings();
