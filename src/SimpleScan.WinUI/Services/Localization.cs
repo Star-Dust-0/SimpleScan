@@ -72,6 +72,18 @@ public static class Localization
     private static readonly Dictionary<string, string> ArabicText = new(StringComparer.Ordinal)
     {
         ["Language"] = "اللغة",
+        ["Looking for available scanners..."] = "جارٍ البحث عن الماسحات المتاحة...",
+        ["Select a scanner before scanning."] = "اختر ماسحًا قبل المسح.",
+        ["Scan cancelled."] = "تم إلغاء المسح.",
+        ["Scan cancelled. The scanner may still be finishing the current sheet."] = "تم إلغاء المسح. قد يكون الماسح لا يزال ينهي الورقة الحالية.",
+        ["Scan failed: "] = "فشل المسح: ",
+        ["Page deleted."] = "تم حذف الصفحة.",
+        ["All pages cleared."] = "تم مسح كل الصفحات.",
+        ["The scanner did not return any pages."] = "لم يُرجع الماسح أي صفحات.",
+        ["The scanner you used last is not connected. Using "] = "الماسح الذي استخدمته آخر مرة غير موصول. جارٍ استخدام ",
+        ["Could not look for scanners: "] = "تعذّر البحث عن الماسحات: ",
+        ["Windows OCR is not available on this PC. Install a language pack to recognize text."] = "التعرف على النص غير متاح على هذا الجهاز. ثبّت حزمة لغة للتعرف على النص.",
+        ["Windows OCR has no recognizer installed. Add one in Windows settings to recognize text."] = "لا يوجد محرّك تعرّف مثبّت. أضفه من إعدادات ويندوز.",
         ["Scanner"] = "الماسح الضوئي",
         ["No scanner detected"] = "لم يتم العثور على ماسح",
         ["Scan settings"] = "إعدادات المسح",
