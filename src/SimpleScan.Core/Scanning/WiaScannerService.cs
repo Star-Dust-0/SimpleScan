@@ -26,6 +26,7 @@ public class WiaScannerService : IScannerService
     private const int WiaPropIdDocumentHandlingCapabilities = 3086;
     private const int WiaPropIdDocumentHandlingStatus = 3087;
     private const int WiaPropIdDocumentHandlingSelect = 3088;
+    private const int WiaPropIdPageSize = 3097;
 
     public Task<IReadOnlyList<ScannerDevice>> GetDevicesAsync()
     {
@@ -203,6 +204,14 @@ public class WiaScannerService : IScannerService
                 }
 
                 bool fromFeeder = settings.Source == DocumentSource.Feeder;
+                bool twoSided = settings.PageSides == ScanPageSides.TwoSided;
+
+                if (twoSided && !fromFeeder)
+                {
+                    progress?.Report("Two-sided scanning needs the document feeder. Scanning one side from the flatbed.");
+                    twoSided = false;
+                }
+
                 if (fromFeeder)
                 {
                     progress?.Report("Preparing the document feeder...");
@@ -210,8 +219,15 @@ public class WiaScannerService : IScannerService
                     int feederCapabilities = ReadItemProperty(item.Properties, WiaPropIdDocumentHandlingCapabilities);
                     bool feederReported = (feederCapabilities & 1) != 0;
 
-                    int appliedSource = ApplyItemProperty(item.Properties, WiaPropIdDocumentHandlingSelect, 1);
-                    if (appliedSource != 1)
+                    int requestedHandling = 1 | (twoSided ? (int)ScanPageSides.TwoSided : 0);
+                    int appliedSource = ApplyItemProperty(item.Properties, WiaPropIdDocumentHandlingSelect, requestedHandling);
+                    if (appliedSource > 0 && twoSided && (appliedSource & (int)ScanPageSides.TwoSided) == 0)
+                    {
+                        progress?.Report("This scanner cannot scan both sides. Scanning one side.");
+                        twoSided = false;
+                    }
+
+                    if (appliedSource <= 0)
                     {
                         throw new InvalidOperationException(
                             feederReported
@@ -223,6 +239,20 @@ public class WiaScannerService : IScannerService
                     if ((feederStatus & 1) != 0)
                     {
                         throw new InvalidOperationException("The document feeder reports a paper jam. Clear the feeder and try again.");
+                    }
+                }
+
+                if (settings.PageSize != ScanPageSize.Auto)
+                {
+                    int requestedPageSize = (int)settings.PageSize;
+                    int appliedPageSize = ApplyItemProperty(item.Properties, WiaPropIdPageSize, requestedPageSize);
+                    if (appliedPageSize <= 0)
+                    {
+                        progress?.Report("This scanner does not report a paper size. It will use its own default.");
+                    }
+                    else if (appliedPageSize != requestedPageSize)
+                    {
+                        progress?.Report("This scanner does not offer the chosen paper size. It will use its own default.");
                     }
                 }
 

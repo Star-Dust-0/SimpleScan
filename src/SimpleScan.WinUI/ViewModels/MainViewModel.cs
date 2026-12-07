@@ -31,6 +31,10 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private bool _enableOcr = true;
     private int _selectedDpi = 300;
     private DocumentSource _selectedSource = DocumentSource.Flatbed;
+    private ScanItemType _selectedItemType = ScanItemType.Document;
+    private ScanPageSides _selectedPageSides = ScanPageSides.OneSided;
+    private ScanPageSize _selectedPageSize = ScanPageSize.A4;
+    private bool _autoOrient = true;
     private ScanColorMode _selectedColorMode = ScanColorMode.Color;
     private bool _promptSaveLocation = true;
     private string _defaultSaveDirectory = string.Empty;
@@ -131,6 +135,71 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     public IReadOnlyList<DocumentSource> DocumentSources { get; } = new[] { DocumentSource.Flatbed, DocumentSource.Feeder };
 
+    public ScanItemType SelectedItemType
+    {
+        get => _selectedItemType;
+        set
+        {
+            if (!SetField(ref _selectedItemType, value)) return;
+            _settings.ItemType = value;
+            ApplyItemTypeDefaults(value);
+            SaveSettings();
+        }
+    }
+
+    public ScanPageSides SelectedPageSides
+    {
+        get => _selectedPageSides;
+        set
+        {
+            if (!SetField(ref _selectedPageSides, value)) return;
+            _settings.PageSides = value;
+            SaveSettings();
+        }
+    }
+
+    public ScanPageSize SelectedPageSize
+    {
+        get => _selectedPageSize;
+        set
+        {
+            if (!SetField(ref _selectedPageSize, value)) return;
+            _settings.PageSize = value;
+            SaveSettings();
+        }
+    }
+
+    public bool AutoOrient
+    {
+        get => _autoOrient;
+        set
+        {
+            if (!SetField(ref _autoOrient, value)) return;
+            _settings.AutoOrient = value;
+            SaveSettings();
+        }
+    }
+
+    /// <summary>An item type is a starting point, not a lock: it picks a resolution and colour mode.</summary>
+    private void ApplyItemTypeDefaults(ScanItemType itemType)
+    {
+        switch (itemType)
+        {
+            case ScanItemType.Photo:
+                SelectedDpi = 600;
+                SelectedColorMode = ScanColorMode.Color;
+                break;
+            case ScanItemType.Text:
+                SelectedDpi = 300;
+                SelectedColorMode = ScanColorMode.Grayscale;
+                break;
+            default:
+                SelectedDpi = 300;
+                SelectedColorMode = ScanColorMode.Color;
+                break;
+        }
+    }
+
     public DocumentSource SelectedSource
     {
         get => _selectedSource;
@@ -215,6 +284,10 @@ public sealed class MainViewModel : INotifyPropertyChanged
         _selectedDpi = _settings.Dpi;
         _selectedColorMode = _settings.ColorMode;
         _selectedSource = _settings.Source;
+        _selectedItemType = _settings.ItemType;
+        _selectedPageSides = _settings.PageSides;
+        _selectedPageSize = _settings.PageSize;
+        _autoOrient = _settings.AutoOrient;
         _enableOcr = _settings.EnableOcr;
         _promptSaveLocation = _settings.PromptSaveLocation;
         _defaultSaveDirectory = _settings.DefaultSaveDirectory;
@@ -237,6 +310,10 @@ public sealed class MainViewModel : INotifyPropertyChanged
         if (!Enum.IsDefined(typeof(ScanColorMode), settings.ColorMode)) settings.ColorMode = ScanColorMode.Color;
 
         if (!Enum.IsDefined(typeof(DocumentSource), settings.Source)) settings.Source = DocumentSource.Flatbed;
+
+        if (!Enum.IsDefined(typeof(ScanItemType), settings.ItemType)) settings.ItemType = ScanItemType.Document;
+        if (!Enum.IsDefined(typeof(ScanPageSides), settings.PageSides)) settings.PageSides = ScanPageSides.OneSided;
+        if (!Enum.IsDefined(typeof(ScanPageSize), settings.PageSize)) settings.PageSize = ScanPageSize.A4;
 
         settings.Theme = settings.Theme switch
         {
@@ -435,6 +512,10 @@ public sealed class MainViewModel : INotifyPropertyChanged
                 Dpi = SelectedDpi,
                 ColorMode = SelectedColorMode,
                 Source = SelectedSource,
+                ItemType = SelectedItemType,
+                PageSides = SelectedPageSides,
+                PageSize = SelectedPageSize,
+                AutoOrient = AutoOrient,
                 EnableOcr = EnableOcr,
                 OcrLanguage = SelectedOcrLanguage
             };
@@ -490,6 +571,13 @@ public sealed class MainViewModel : INotifyPropertyChanged
                 catch
                 {
                     // Dimensions are informational; the scan itself is already safe.
+                }
+
+                // Auto orient: a page that came off the glass sideways is turned upright, which
+                // also turns the searchable text layer with it.
+                if (AutoOrient && scannedPage.PixelWidth > scannedPage.PixelHeight)
+                {
+                    scannedPage.RotateClockwise();
                 }
 
                 if (EnableOcr && OcrAvailable)
