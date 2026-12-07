@@ -383,6 +383,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         _autoCheckUpdates = _settings.AutoCheckUpdates;
         _previewViewMode = NormalizeViewMode(_settings.PreviewViewMode);
         _language = string.IsNullOrWhiteSpace(_settings.Language) ? "ar" : _settings.Language;
+        _statusMessage = Localization.Translate("Looking for available scanners...", _language);
         _selectedOcrLanguage = _settings.OcrLanguage;
 
         LoadScannerSettings();
