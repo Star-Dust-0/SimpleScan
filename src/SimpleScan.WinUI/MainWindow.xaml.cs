@@ -106,6 +106,7 @@ public sealed partial class MainWindow : Window
     {
         VersionText.Text = "v" + AppInfo.Version;
         AboutVersionText.Text = $"SimpleScan {AppInfo.Version}";
+        SettingsAboutVersionText.Text = $"Version {AppInfo.Version} - MIT License";
         SelectSettingsFromViewModel();
         ApplyTheme();
         UpdateVisualState();
