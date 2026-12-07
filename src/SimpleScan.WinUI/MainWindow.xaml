@@ -23,17 +23,17 @@
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <Image Source="ms-appx:///Assets/icon.png" Width="18" Height="18" Margin="14,0,8,0" VerticalAlignment="Center"/>
+                <Image Source="ms-appx:///Assets/icon.png" Width="16" Height="16" Margin="16,0,8,0" VerticalAlignment="Center"/>
                 <Grid Grid.Column="1">
                     <TextBlock Text="SimpleScan" VerticalAlignment="Center" Style="{StaticResource CaptionTextBlockStyle}"/>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
-                                Spacing="2" Margin="0,0,6,0">
-                        <Button x:Name="SettingsButton" Click="OnSettingsClick" Width="36" Height="28" Padding="0"
+                                Spacing="4" Margin="0,0,8,0">
+                        <Button x:Name="SettingsButton" Click="OnSettingsClick" Width="32" Height="32" Padding="0"
                                 Background="Transparent" BorderThickness="0"
                                 ToolTipService.ToolTip="Settings" AutomationProperties.Name="Settings">
                             <FontIcon Glyph="&#xE713;" FontSize="14"/>
                         </Button>
-                        <Button x:Name="AboutButton" Click="OnAboutClick" Width="36" Height="28" Padding="0"
+                        <Button x:Name="AboutButton" Click="OnAboutClick" Width="32" Height="32" Padding="0"
                                 Background="Transparent" BorderThickness="0"
                                 ToolTipService.ToolTip="About SimpleScan" AutomationProperties.Name="About">
                             <FontIcon Glyph="&#xE946;" FontSize="14"/>
@@ -59,7 +59,7 @@
         </Grid>
 
         <!-- Body -->
-        <Grid Grid.Row="1" Margin="16,8,16,12" ColumnSpacing="16">
+        <Grid Grid.Row="1" Margin="16,4,16,16" ColumnSpacing="16">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="340"/>
                 <ColumnDefinition Width="*"/>
@@ -72,7 +72,7 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
                 <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                <StackPanel Spacing="10">
+                <StackPanel Spacing="12">
 
                     <Border Style="{StaticResource CardPanel}">
                         <StackPanel>
@@ -82,10 +82,10 @@
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <ComboBox x:Name="ScannerCombo" HorizontalAlignment="Stretch" MinHeight="34"
+                                <ComboBox x:Name="ScannerCombo" HorizontalAlignment="Stretch" MinHeight="32"
                                           ItemsSource="{Binding Scanners}" SelectedItem="{Binding SelectedScanner, Mode=TwoWay}"
                                           DisplayMemberPath="Name" PlaceholderText="No scanner detected"/>
-                                <Button x:Name="RefreshScannersButton" Grid.Column="1" MinHeight="34" Padding="12,0"
+                                <Button x:Name="RefreshScannersButton" Grid.Column="1" MinHeight="32" Padding="8,0"
                                         Click="OnRefreshScannersClick" ToolTipService.ToolTip="Look for scanners again">
                                     <FontIcon Glyph="&#xE72C;" FontSize="14"/>
                                 </Button>
@@ -97,7 +97,7 @@
                         <StackPanel>
                             <TextBlock Text="Scan settings" Style="{StaticResource SectionHeader}"/>
 
-                            <Grid ColumnSpacing="10" Margin="0,0,0,10">
+                            <Grid ColumnSpacing="12" Margin="0,0,0,12">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="*"/>
@@ -123,7 +123,7 @@
                                 </StackPanel>
                             </Grid>
 
-                            <Grid ColumnSpacing="10" Margin="0,0,0,10">
+                            <Grid ColumnSpacing="12" Margin="0,0,0,12">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="*"/>
@@ -142,12 +142,12 @@
                                 <StackPanel Grid.Column="1">
                                     <TextBlock Text="Auto Orient" Style="{StaticResource FieldLabel}"/>
                                     <CheckBox x:Name="AutoOrientCheck" Content="On"
-                                              IsChecked="{Binding AutoOrient, Mode=TwoWay}" MinHeight="32" Margin="0,-6,0,0"
+                                              IsChecked="{Binding AutoOrient, Mode=TwoWay}" MinHeight="32" Margin="0"
                                               ToolTipService.ToolTip="A page scanned in landscape is rotated to portrait, and its text layer with it."/>
                                 </StackPanel>
                             </Grid>
 
-                            <Grid ColumnSpacing="10" Margin="0,0,0,10">
+                            <Grid ColumnSpacing="12" Margin="0,0,0,12">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="*"/>
@@ -172,7 +172,7 @@
                                 </StackPanel>
                             </Grid>
 
-                            <StackPanel Spacing="4" Margin="0,0,0,10">
+                            <StackPanel Spacing="4" Margin="0,0,0,12">
                                 <TextBlock Text="Color mode" Style="{StaticResource FieldLabel}" Margin="0"/>
                                 <ComboBox x:Name="ColorModeCombo" HorizontalAlignment="Stretch" MinHeight="32"
                                           SelectionChanged="OnColorModeChanged">
@@ -183,7 +183,7 @@
                             </StackPanel>
 
                             <Button x:Name="MoreSettingsButton" Content="More settings" HorizontalAlignment="Stretch"
-                                    HorizontalContentAlignment="Left" Margin="0,0,0,10"
+                                    HorizontalContentAlignment="Left" Margin="0,0,0,12"
                                     ToolTipService.ToolTip="Item type, source, resolution, page sides, paper size, orientation">
                                 <Button.Flyout>
                                     <Flyout Placement="Right" Opening="OnDetailsFlyoutOpening">
@@ -193,24 +193,24 @@
                                                 <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
 
-                                            <StackPanel Spacing="6">
+                                            <StackPanel Spacing="8">
                                                 <TextBlock Text="More settings" Style="{StaticResource SectionHeader}" Margin="0,0,0,4"/>
-                                                <Border Background="{ThemeResource AccentFillColorDefaultBrush}" CornerRadius="6" Padding="10,8">
+                                                <Border Background="{ThemeResource AccentFillColorDefaultBrush}" CornerRadius="6" Padding="8,8">
                                                     <TextBlock Text="Scan" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" FontWeight="SemiBold"/>
                                                 </Border>
-                                                <Border CornerRadius="6" Padding="10,8">
+                                                <Border CornerRadius="6" Padding="8,8">
                                                     <TextBlock Text="Image" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                                                 </Border>
-                                                <Border CornerRadius="6" Padding="10,8">
+                                                <Border CornerRadius="6" Padding="8,8">
                                                     <TextBlock Text="Document" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                                                 </Border>
-                                                <Border CornerRadius="6" Padding="10,8">
+                                                <Border CornerRadius="6" Padding="8,8">
                                                     <TextBlock Text="Destination" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                                                 </Border>
                                             </StackPanel>
 
-                                            <StackPanel Grid.Column="1" Spacing="10">
-                                                <Grid ColumnSpacing="10">
+                                            <StackPanel Grid.Column="1" Spacing="12">
+                                                <Grid ColumnSpacing="12">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="*"/>
                                                         <ColumnDefinition Width="*"/>
@@ -234,7 +234,7 @@
                                                     </StackPanel>
                                                 </Grid>
 
-                                                <Grid ColumnSpacing="10">
+                                                <Grid ColumnSpacing="12">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="*"/>
                                                         <ColumnDefinition Width="*"/>
@@ -270,7 +270,7 @@
                                                     </ComboBox>
                                                 </StackPanel>
 
-                                                <Grid ColumnSpacing="10">
+                                                <Grid ColumnSpacing="12">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="*"/>
                                                         <ColumnDefinition Width="*"/>
@@ -312,7 +312,7 @@
                             </Button>
 
                             <ToggleSwitch x:Name="OcrToggle" Header="Recognize text (OCR)"
-                                          IsOn="{Binding EnableOcr, Mode=TwoWay}" Margin="0,0,0,2"/>
+                                          IsOn="{Binding EnableOcr, Mode=TwoWay}" Margin="0"/>
                             <TextBlock x:Name="OcrUnavailableText" Text="Windows OCR is not available on this PC."
                                        FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                        TextWrapping="Wrap" Visibility="Collapsed" Margin="0,0,0,8"/>
@@ -322,10 +322,10 @@
 
                     <Border Style="{StaticResource CardPanel}">
                         <StackPanel Spacing="8">
-                            <TextBlock Text="Save and export" Style="{StaticResource SectionHeader}" Margin="0,0,0,2"/>
-                            <StackPanel Spacing="2">
+                            <TextBlock Text="Save and export" Style="{StaticResource SectionHeader}" Margin="0"/>
+                            <StackPanel Spacing="4">
                                 <TextBlock Text="Save location" Style="{StaticResource FieldLabel}"/>
-                                <Grid ColumnSpacing="6">
+                                <Grid ColumnSpacing="8">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
@@ -362,9 +362,9 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <Button x:Name="ScanButton" Content="Scan page" HorizontalAlignment="Stretch" Height="40"
+                    <Button x:Name="ScanButton" Content="Scan page" HorizontalAlignment="Stretch" Height="32"
                             Style="{StaticResource AccentButtonStyle}" Click="OnScanPageClick"/>
-                    <Button x:Name="CancelButton" Grid.Column="1" Content="Cancel" Height="40" Visibility="Collapsed"
+                    <Button x:Name="CancelButton" Grid.Column="1" Content="Cancel" Height="32" Visibility="Collapsed"
                             Click="OnCancelScanClick" ToolTipService.ToolTip="Stop waiting for this scan"/>
                 </Grid>
             </Grid>
@@ -386,7 +386,7 @@
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
 
-                        <Border Padding="16,10" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,0,0,1">
+                        <Border Padding="16,12" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,0,0,1">
                             <Grid ColumnSpacing="8">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
@@ -396,7 +396,7 @@
                                 <TextBlock Text="Preview" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                 <TextBlock x:Name="PageIndicator" Grid.Column="1" VerticalAlignment="Center"
                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-                                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
                                     <ToggleButton x:Name="SingleViewButton" Tag="single" Click="OnViewModeClick"
                                                   ToolTipService.ToolTip="Single page" AutomationProperties.Name="Single page view">
                                         <FontIcon Glyph="&#xE7C3;" FontSize="14"/>
@@ -450,7 +450,7 @@
                                 <TextBlock Text="Place a document on the scanner glass or in the feeder, then scan a page."
                                            TextWrapping="Wrap" TextAlignment="Center"
                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,0,0,8"/>
-                                <Button x:Name="EmptyScanButton" Content="Scan now" HorizontalAlignment="Center" Height="38"
+                                <Button x:Name="EmptyScanButton" Content="Scan now" HorizontalAlignment="Center" Height="32"
                                         Style="{StaticResource AccentButtonStyle}" Click="OnScanPageClick"/>
                             </StackPanel>
                         </Grid>
@@ -470,8 +470,8 @@
                                     <Grid Width="150" Height="196" Margin="0,0,12,12" CornerRadius="6"
                                           Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
                                           Tapped="OnThumbnailTapped" Tag="{Binding}">
-                                        <Image Source="{Binding ThumbnailImage}" Stretch="Uniform" Margin="6"/>
-                                        <Border VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,6"
+                                        <Image Source="{Binding ThumbnailImage}" Stretch="Uniform" Margin="8"/>
+                                        <Border VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,4"
                                                 Background="#CC000000" CornerRadius="4" Padding="6,1">
                                             <TextBlock Text="{Binding PageLabel}" FontSize="11" Foreground="White"/>
                                         </Border>
@@ -482,7 +482,7 @@
                     </ScrollViewer>
                 </Border>
 
-                <Border x:Name="PagesCard" Grid.Row="2" Style="{StaticResource CardPanel}" Padding="12">
+                <Border x:Name="PagesCard" Grid.Row="2" Style="{StaticResource CardPanel}" Padding="16">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -528,7 +528,7 @@
                                         ToolTipService.ToolTip="Scan another page"
                                         AutomationProperties.Name="Add a page"
                                         AutomationProperties.HelpText="Scans another page with the selected scanner">
-                                    <StackPanel Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <StackPanel Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
                                         <FontIcon Glyph="&#xE710;" FontSize="22" HorizontalAlignment="Center"
                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                                         <TextBlock Text="Add page" FontSize="11" HorizontalAlignment="Center"
@@ -545,7 +545,7 @@
         <!-- Status bar -->
         <Border Grid.Row="2" Background="{ThemeResource LayerFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,1,0,0" Padding="16,6">
-            <Grid ColumnSpacing="10">
+            <Grid ColumnSpacing="12">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
@@ -609,7 +609,7 @@
                     <ItemsControl ItemsSource="{Binding ScannerSettings}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Grid ColumnSpacing="8" Margin="0,6,0,0">
+                                <Grid ColumnSpacing="8" Margin="0,4,0,0">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
@@ -632,7 +632,7 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </StackPanel>
-                <StackPanel Spacing="2">
+                <StackPanel Spacing="4">
                     <TextBlock Text="About" Style="{StaticResource FieldLabel}" Margin="0"/>
                     <TextBlock Text="SimpleScan" FontWeight="SemiBold"/>
                     <TextBlock x:Name="SettingsAboutVersionText" FontSize="12"
@@ -659,7 +659,7 @@
 
         <!-- About dialog -->
         <ContentDialog x:Name="AboutDialog" Title="About SimpleScan" CloseButtonText="Close" DefaultButton="Close">
-            <StackPanel Spacing="10" MinWidth="360">
+            <StackPanel Spacing="12" MinWidth="360">
                 <TextBlock x:Name="AboutVersionText" FontWeight="SemiBold"/>
                 <TextBlock Text="A fast, native document scanner for Windows. No accounts, no telemetry, no background services."
                            TextWrapping="Wrap"/>
