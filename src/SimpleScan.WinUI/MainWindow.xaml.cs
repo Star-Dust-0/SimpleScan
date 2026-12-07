@@ -776,6 +776,32 @@ public sealed partial class MainWindow : Window
         _ = ChangeDefaultFolderAsync();
     }
 
+    /// <summary>
+    /// Opens the folder scans are saved to. It reports a missing folder instead of opening
+    /// Explorer on a path that is not there.
+    /// </summary>
+    private void OnOpenSaveFolderClick(object sender, RoutedEventArgs e)
+    {
+        string folder = VM.DefaultSaveDirectory;
+        if (string.IsNullOrWhiteSpace(folder) || !System.IO.Directory.Exists(folder))
+        {
+            ShowNotice("That save location is not there any more. Pick a folder with Browse.", InfoBarSeverity.Warning);
+            return;
+        }
+
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", $"\"{folder}\"")
+            {
+                UseShellExecute = true
+            });
+        }
+        catch (Exception ex)
+        {
+            ShowNotice("Could not open the folder: " + ex.Message, InfoBarSeverity.Error);
+        }
+    }
+
     private async Task ChangeDefaultFolderAsync()
     {
         var folder = await PickFolderAsync("Choose the default folder for scans");
