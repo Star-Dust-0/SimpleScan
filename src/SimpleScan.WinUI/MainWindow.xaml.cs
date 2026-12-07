@@ -22,6 +22,7 @@ public sealed partial class MainWindow : Window
 {
     private readonly IntPtr _hwnd;
     private bool _dialogOpen;
+    private UpdateCheckResult? _availableUpdate;
 
     public MainViewModel VM { get; }
 
@@ -796,6 +797,8 @@ public sealed partial class MainWindow : Window
     private async void OnCheckUpdatesClick(object sender, RoutedEventArgs e)
     {
         CheckUpdatesButton.IsEnabled = false;
+        InstallUpdateButton.Visibility = Visibility.Collapsed;
+        _availableUpdate = null;
         UpdateStatusText.Text = "Checking...";
         try
         {
@@ -806,7 +809,16 @@ public sealed partial class MainWindow : Window
             }
             else if (result.UpdateAvailable)
             {
-                UpdateStatusText.Text = $"Version {result.LatestVersion} is available. Open the releases page to download it.";
+                _availableUpdate = result;
+                bool canInstall = !string.IsNullOrWhiteSpace(result.InstallerUrl);
+                UpdateStatusText.Text = canInstall
+                    ? $"Version {result.LatestVersion} is available."
+                    : $"Version {result.LatestVersion} is available. This release has no installer, so download it from the releases page.";
+                if (canInstall)
+                {
+                    InstallUpdateButton.Content = $"Update to {result.LatestVersion}";
+                    InstallUpdateButton.Visibility = Visibility.Visible;
+                }
             }
             else
             {
@@ -815,6 +827,61 @@ public sealed partial class MainWindow : Window
         }
         finally
         {
+            CheckUpdatesButton.IsEnabled = true;
+        }
+    }
+
+    /// <summary>
+    /// Downloads the release installer, checks it against the release's SHA256SUMS.txt, and only
+    /// runs it after the person confirms. Nothing is installed silently.
+    /// </summary>
+    private async void OnInstallUpdateClick(object sender, RoutedEventArgs e)
+    {
+        var update = _availableUpdate;
+        if (update == null || _dialogOpen) return;
+
+        _dialogOpen = true;
+        InstallUpdateButton.IsEnabled = false;
+        CheckUpdatesButton.IsEnabled = false;
+        try
+        {
+            var progress = new Progress<string>(text => UpdateStatusText.Text = text);
+            var download = await UpdateService.DownloadVerifiedAsync(update, progress);
+            if (download.Path == null)
+            {
+                UpdateStatusText.Text = download.Error ?? "The update could not be downloaded.";
+                return;
+            }
+
+            UpdateStatusText.Text = $"Version {update.LatestVersion} is downloaded and matches its published checksum.";
+
+            var confirm = new ContentDialog
+            {
+                Title = $"Install SimpleScan {update.LatestVersion}?",
+                Content = "The installer runs now and SimpleScan closes so its files can be replaced. Your settings and your saved scans stay where they are.",
+                PrimaryButtonText = "Install and restart",
+                CloseButtonText = "Later",
+                DefaultButton = ContentDialogButton.Close,
+                XamlRoot = RootGrid.XamlRoot
+            };
+
+            if (await confirm.ShowAsync() != ContentDialogResult.Primary)
+            {
+                UpdateStatusText.Text = $"Version {update.LatestVersion} is downloaded and ready to install.";
+                return;
+            }
+
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(download.Path)
+            {
+                Arguments = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS",
+                UseShellExecute = true
+            });
+            Application.Current.Exit();
+        }
+        finally
+        {
+            _dialogOpen = false;
+            InstallUpdateButton.IsEnabled = true;
             CheckUpdatesButton.IsEnabled = true;
         }
     }
