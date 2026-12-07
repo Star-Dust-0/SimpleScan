@@ -172,7 +172,7 @@
                                     ToolTipService.ToolTip="Item type, source, resolution, page sides, paper size, orientation">
                                 <Button.Flyout>
                                     <Flyout Placement="Right" Opening="OnDetailsFlyoutOpening">
-                                        <Grid Width="580" ColumnSpacing="14">
+                                        <Grid Width="470" ColumnSpacing="12">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="130"/>
                                                 <ColumnDefinition Width="*"/>
