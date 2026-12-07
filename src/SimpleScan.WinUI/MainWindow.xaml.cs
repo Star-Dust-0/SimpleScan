@@ -223,13 +223,11 @@ public sealed partial class MainWindow : Window
         PreviewImage.Visibility = hasSelection ? Visibility.Visible : Visibility.Collapsed;
         PreviewScroller.Visibility = hasSelection ? Visibility.Visible : Visibility.Collapsed;
 
-        PageIndicator.Text = hasSelection
-            ? $"Page {VM.SelectedPage!.DisplayPageNumber} of {VM.Pages.Count}"
-            : "No pages";
+        PageIndicator.Text = hasSelection ? PageIndicatorText() : Localization.Translate("No pages", VM.Language);
 
         // The Pages card stays visible with no pages, so the add-page card is always reachable.
         PagesCard.Visibility = Visibility.Visible;
-        PageCountText.Text = hasPages ? $"{VM.Pages.Count} page{(VM.Pages.Count == 1 ? "" : "s")}" : "No pages yet";
+        PageCountText.Text = hasPages ? PagesCountText(VM.Pages.Count) : Localization.Translate("No pages yet", VM.Language);
 
         string viewMode = VM.PreviewViewMode;
         bool gridMode = viewMode == "grid";
@@ -282,9 +280,18 @@ public sealed partial class MainWindow : Window
         };
     }
 
+    /// <summary>Page counters follow the chosen language instead of staying English.</summary>
+    private string PagesCountText(int count) => Localization.IsArabic(VM.Language)
+        ? (count == 1 ? "صفحة واحدة" : $"{count} صفحات")
+        : (count == 1 ? "1 page" : $"{count} pages");
+
+    private string PageIndicatorText() => Localization.IsArabic(VM.Language)
+        ? $"صفحة {VM.SelectedPage!.DisplayPageNumber} من {VM.Pages.Count}"
+        : $"Page {VM.SelectedPage!.DisplayPageNumber} of {VM.Pages.Count}";
+
     private void ShowNotice(string message, InfoBarSeverity severity)
     {
-        NoticeBar.Message = message;
+        NoticeBar.Message = Localization.Translate(message, VM.Language);
         NoticeBar.Severity = severity;
         NoticeBar.Title = severity switch
         {
