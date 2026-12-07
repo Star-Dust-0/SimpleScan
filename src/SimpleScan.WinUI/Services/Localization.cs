@@ -73,6 +73,7 @@ public static class Localization
     {
         ["Language"] = "اللغة",
         ["Looking for available scanners..."] = "جارٍ البحث عن الماسحات المتاحة...",
+        ["Looking for scanners..."] = "جارٍ البحث عن الماسحات...",
         ["Select a scanner before scanning."] = "اختر ماسحًا قبل المسح.",
         ["Scan cancelled."] = "تم إلغاء المسح.",
         ["Scan cancelled. The scanner may still be finishing the current sheet."] = "تم إلغاء المسح. قد يكون الماسح لا يزال ينهي الورقة الحالية.",
