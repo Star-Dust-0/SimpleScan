@@ -9,5 +9,7 @@ public interface IPdfExportService
         string outputPath,
         bool embedOcrText = true,
         IProgress<string>? progress = null,
-        CancellationToken ct = default);
+        CancellationToken ct = default,
+        ScanPageSize outputPageSize = ScanPageSize.Auto,
+        ScanOrientation orientation = ScanOrientation.Portrait);
 }

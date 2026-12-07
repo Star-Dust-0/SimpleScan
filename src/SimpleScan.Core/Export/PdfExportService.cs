@@ -44,12 +44,22 @@ public class PdfExportService : IPdfExportService
         return font;
     }
 
+    /// <summary>Sheet sizes in points, portrait.</summary>
+    private static (double Width, double Height) PageSizeInPoints(ScanPageSize pageSize) => pageSize switch
+    {
+        ScanPageSize.Letter => (612, 792),
+        ScanPageSize.Legal => (612, 1008),
+        _ => (595, 842)
+    };
+
     public async Task ExportToPdfAsync(
         IReadOnlyList<ScannedPage> pages,
         string outputPath,
         bool embedOcrText = true,
         IProgress<string>? progress = null,
-        CancellationToken ct = default)
+        CancellationToken ct = default,
+        ScanPageSize outputPageSize = ScanPageSize.Auto,
+        ScanOrientation orientation = ScanOrientation.Portrait)
     {
         if (pages == null || pages.Count == 0)
         {
@@ -105,6 +115,17 @@ public class PdfExportService : IPdfExportService
             if (pointWidth <= 0) pointWidth = 595; // A4 standard fallback
             if (pointHeight <= 0) pointHeight = 842;
 
+            // A fixed output size fits the scan inside the chosen sheet, keeping its shape.
+            bool fixedPageSize = outputPageSize != ScanPageSize.Auto;
+            if (fixedPageSize)
+            {
+                (pointWidth, pointHeight) = PageSizeInPoints(outputPageSize);
+                if (orientation == ScanOrientation.Landscape)
+                {
+                    (pointWidth, pointHeight) = (pointHeight, pointWidth);
+                }
+            }
+
             var pdfPage = document.AddPage();
             pdfPage.Width = new XUnit(pointWidth, XGraphicsUnit.Point);
             pdfPage.Height = new XUnit(pointHeight, XGraphicsUnit.Point);
@@ -116,7 +137,21 @@ public class PdfExportService : IPdfExportService
                 liveStreams.Add(imageStream);
                 liveImages.Add(xImage);
 
-                gfx.DrawImage(xImage, 0, 0, pointWidth, pointHeight);
+                double drawWidth = pointWidth;
+                double drawHeight = pointHeight;
+                double offsetX = 0;
+                double offsetY = 0;
+
+                if (fixedPageSize && pixelWidth > 0 && pixelHeight > 0)
+                {
+                    double fit = Math.Min(pointWidth / pixelWidth, pointHeight / pixelHeight);
+                    drawWidth = pixelWidth * fit;
+                    drawHeight = pixelHeight * fit;
+                    offsetX = (pointWidth - drawWidth) / 2;
+                    offsetY = (pointHeight - drawHeight) / 2;
+                }
+
+                gfx.DrawImage(xImage, offsetX, offsetY, drawWidth, drawHeight);
 
                 // Embed the invisible text layer. Coordinates come from the unrotated scan,
                 // so they are mapped into the rotated page before scaling to points.
@@ -125,8 +160,8 @@ public class PdfExportService : IPdfExportService
                     progress?.Report($"Embedding searchable text on page {i + 1}...");
 
                     var transform = new OcrTextTransform(page.RotationDegrees, pixelWidth, pixelHeight);
-                    double scaleX = pointWidth / transform.RotatedWidth;
-                    double scaleY = pointHeight / transform.RotatedHeight;
+                    double scaleX = drawWidth / transform.RotatedWidth;
+                    double scaleY = drawHeight / transform.RotatedHeight;
 
                     var transparentBrush = new XSolidBrush(XColor.FromArgb(0, 0, 0, 0));
                     int writtenWords = 0;
@@ -142,8 +177,8 @@ public class PdfExportService : IPdfExportService
                             }
 
                             var rect = transform.Map(word.BoundingRect);
-                            double x = rect.X * scaleX;
-                            double y = rect.Y * scaleY;
+                            double x = offsetX + rect.X * scaleX;
+                            double y = offsetY + rect.Y * scaleY;
                             double w = rect.Width * scaleX;
                             double h = rect.Height * scaleY;
                             double fontSize = Math.Max(4, h * 0.85);
