@@ -235,25 +235,44 @@
                         </Grid>
                         <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Margin="0,8,0,0"
                                       HorizontalScrollMode="Auto" VerticalScrollMode="Disabled">
-                            <ItemsControl ItemsSource="{Binding Pages}">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <StackPanel Orientation="Horizontal"/>
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Grid Width="78" Height="98" Margin="0,0,8,0" CornerRadius="6" Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
-                                              Tapped="OnThumbnailTapped" Tag="{Binding}">
-                                            <Image Source="{Binding ThumbnailImage}" Stretch="UniformToFill" Margin="4"/>
-                                            <Border VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,4"
-                                                    Background="#CC000000" CornerRadius="4" Padding="6,1">
-                                                <TextBlock Text="{Binding PageLabel}" FontSize="11" Foreground="White"/>
-                                            </Border>
-                                        </Grid>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
+                            <StackPanel Orientation="Horizontal">
+                                <ItemsControl ItemsSource="{Binding Pages}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal"/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Width="78" Height="98" Margin="0,0,8,0" CornerRadius="6" Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                                                  Tapped="OnThumbnailTapped" Tag="{Binding}">
+                                                <Image Source="{Binding ThumbnailImage}" Stretch="UniformToFill" Margin="4"/>
+                                                <Border VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,4"
+                                                        Background="#CC000000" CornerRadius="4" Padding="6,1">
+                                                    <TextBlock Text="{Binding PageLabel}" FontSize="11" Foreground="White"/>
+                                                </Border>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <!-- Add a page: same size as a thumbnail, same action as Scan page. -->
+                                <Button x:Name="AddPageCard" Width="78" Height="98" Padding="0" MinWidth="0" MinHeight="0"
+                                        Margin="0,0,8,0" CornerRadius="6" BorderThickness="1"
+                                        Background="Transparent" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                        HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                        Click="OnScanPageClick"
+                                        ToolTipService.ToolTip="Scan another page"
+                                        AutomationProperties.Name="Add a page"
+                                        AutomationProperties.HelpText="Scans another page with the selected scanner">
+                                    <StackPanel Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <FontIcon Glyph="&#xE710;" FontSize="22" HorizontalAlignment="Center"
+                                                  Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                        <TextBlock Text="Add page" FontSize="11" HorizontalAlignment="Center"
+                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
                         </ScrollViewer>
                     </Grid>
                 </Border>
