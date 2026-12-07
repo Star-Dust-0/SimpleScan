@@ -300,6 +300,7 @@ public sealed partial class MainWindow : Window
             InfoBarSeverity.Success => "Done",
             _ => "Notice"
         };
+        NoticeBar.Visibility = Visibility.Visible;
         NoticeBar.IsOpen = true;
     }
 
@@ -408,6 +409,7 @@ public sealed partial class MainWindow : Window
     private async void OnScanPageClick(object sender, RoutedEventArgs e)
     {
         NoticeBar.IsOpen = false;
+        NoticeBar.Visibility = Visibility.Collapsed;
         CancelButton.IsEnabled = true;
         try
         {
@@ -667,6 +669,7 @@ public sealed partial class MainWindow : Window
     {
         if (!VM.HasPages) return;
         NoticeBar.IsOpen = false;
+        NoticeBar.Visibility = Visibility.Collapsed;
 
         try
         {
@@ -698,6 +701,7 @@ public sealed partial class MainWindow : Window
     {
         if (!VM.HasPages) return;
         NoticeBar.IsOpen = false;
+        NoticeBar.Visibility = Visibility.Collapsed;
 
         try
         {

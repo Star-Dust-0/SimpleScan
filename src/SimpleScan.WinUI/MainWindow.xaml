@@ -377,7 +377,7 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <InfoBar x:Name="NoticeBar" Grid.Row="0" IsOpen="False" IsClosable="True" Margin="0,0,0,12"/>
+                <InfoBar x:Name="NoticeBar" Grid.Row="0" IsOpen="False" IsClosable="True" Margin="0,0,0,12" Visibility="Collapsed"/>
 
                 <Border x:Name="PreviewCard" Grid.Row="1" Style="{StaticResource CardPanel}" Padding="0">
                     <Grid>
