@@ -35,6 +35,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private ScanPageSides _selectedPageSides = ScanPageSides.OneSided;
     private ScanPageSize _selectedPageSize = ScanPageSize.A4;
     private bool _autoOrient = true;
+    private ScanPageSize _outputPageSize = ScanPageSize.Auto;
+    private ScanOrientation _outputOrientation = ScanOrientation.Portrait;
     private ScanColorMode _selectedColorMode = ScanColorMode.Color;
     private bool _promptSaveLocation = true;
     private string _defaultSaveDirectory = string.Empty;
@@ -143,6 +145,28 @@ public sealed class MainViewModel : INotifyPropertyChanged
             if (!SetField(ref _selectedItemType, value)) return;
             _settings.ItemType = value;
             ApplyItemTypeDefaults(value);
+            SaveSettings();
+        }
+    }
+
+    public ScanPageSize SelectedOutputPageSize
+    {
+        get => _outputPageSize;
+        set
+        {
+            if (!SetField(ref _outputPageSize, value)) return;
+            _settings.OutputPageSize = value;
+            SaveSettings();
+        }
+    }
+
+    public ScanOrientation SelectedOutputOrientation
+    {
+        get => _outputOrientation;
+        set
+        {
+            if (!SetField(ref _outputOrientation, value)) return;
+            _settings.OutputOrientation = value;
             SaveSettings();
         }
     }
@@ -288,6 +312,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
         _selectedPageSides = _settings.PageSides;
         _selectedPageSize = _settings.PageSize;
         _autoOrient = _settings.AutoOrient;
+        _outputPageSize = _settings.OutputPageSize;
+        _outputOrientation = _settings.OutputOrientation;
         _enableOcr = _settings.EnableOcr;
         _promptSaveLocation = _settings.PromptSaveLocation;
         _defaultSaveDirectory = _settings.DefaultSaveDirectory;
@@ -314,6 +340,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
         if (!Enum.IsDefined(typeof(ScanItemType), settings.ItemType)) settings.ItemType = ScanItemType.Document;
         if (!Enum.IsDefined(typeof(ScanPageSides), settings.PageSides)) settings.PageSides = ScanPageSides.OneSided;
         if (!Enum.IsDefined(typeof(ScanPageSize), settings.PageSize)) settings.PageSize = ScanPageSize.A4;
+        if (!Enum.IsDefined(typeof(ScanPageSize), settings.OutputPageSize)) settings.OutputPageSize = ScanPageSize.Auto;
+        if (!Enum.IsDefined(typeof(ScanOrientation), settings.OutputOrientation)) settings.OutputOrientation = ScanOrientation.Portrait;
 
         settings.Theme = settings.Theme switch
         {
@@ -693,7 +721,11 @@ public sealed class MainViewModel : INotifyPropertyChanged
         try
         {
             // PDF composition is CPU work; keeping it off the UI thread keeps the window responsive.
-            await Task.Run(async () => await _pdfExportService.ExportToPdfAsync(models, targetPath, EnableOcr, progress));
+            var outputPageSize = SelectedOutputPageSize;
+            var outputOrientation = SelectedOutputOrientation;
+            await Task.Run(async () => await _pdfExportService.ExportToPdfAsync(
+                models, targetPath, EnableOcr, progress, CancellationToken.None,
+                outputPageSize, outputOrientation));
             StatusMessage = $"PDF saved: {Path.GetFileName(targetPath)}";
         }
         finally

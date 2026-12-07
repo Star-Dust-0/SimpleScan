@@ -181,6 +181,7 @@ public sealed partial class MainWindow : Window
         PageSidesCombo.IsEnabled = !VM.IsBusy;
         PageSizeCombo.IsEnabled = !VM.IsBusy;
         AutoOrientCheck.IsEnabled = !VM.IsBusy;
+        MoreSettingsButton.IsEnabled = !VM.IsBusy;
 
         BusyRing.IsActive = VM.IsBusy;
         BusyRing.Visibility = VM.IsBusy ? Visibility.Visible : Visibility.Collapsed;
@@ -321,6 +322,123 @@ public sealed partial class MainWindow : Window
     {
         VM.CancelScan();
         CancelButton.IsEnabled = false;
+    }
+
+    // ---- detailed settings flyout ----
+    private void OnDetailsFlyoutOpening(object? sender, object e) => SyncDetailsFromViewModel();
+
+    private void OnCloseDetailsClick(object sender, RoutedEventArgs e)
+    {
+        MoreSettingsButton.Flyout?.Hide();
+
+        // The flyout may have changed a value the compact panel shows.
+        SelectSettingsFromViewModel();
+    }
+
+    private void SyncDetailsFromViewModel()
+    {
+        DetailItemTypeCombo.SelectedIndex = VM.SelectedItemType switch
+        {
+            ScanItemType.Text => 1,
+            ScanItemType.Photo => 2,
+            _ => 0
+        };
+
+        DetailPageSidesCombo.SelectedIndex = VM.SelectedPageSides == ScanPageSides.TwoSided ? 1 : 0;
+        DetailSourceCombo.SelectedIndex = VM.SelectedSource == DocumentSource.Feeder ? 1 : 0;
+
+        DetailDpiCombo.SelectedIndex = VM.SelectedDpi switch
+        {
+            150 => 0,
+            200 => 1,
+            600 => 3,
+            _ => 2
+        };
+
+        DetailInputSizeCombo.SelectedIndex = VM.SelectedPageSize switch
+        {
+            ScanPageSize.Letter => 1,
+            ScanPageSize.Legal => 2,
+            ScanPageSize.Auto => 3,
+            _ => 0
+        };
+
+        DetailOutputSizeCombo.SelectedIndex = VM.SelectedOutputPageSize switch
+        {
+            ScanPageSize.A4 => 1,
+            ScanPageSize.Letter => 2,
+            ScanPageSize.Legal => 3,
+            _ => 0
+        };
+
+        DetailOrientationCombo.SelectedIndex = VM.SelectedOutputOrientation == ScanOrientation.Landscape ? 1 : 0;
+    }
+
+    private void OnDetailItemTypeChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (DetailItemTypeCombo.SelectedIndex < 0) return;
+        VM.SelectedItemType = DetailItemTypeCombo.SelectedIndex switch
+        {
+            1 => ScanItemType.Text,
+            2 => ScanItemType.Photo,
+            _ => ScanItemType.Document
+        };
+    }
+
+    private void OnDetailPageSidesChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (DetailPageSidesCombo.SelectedIndex < 0) return;
+        VM.SelectedPageSides = DetailPageSidesCombo.SelectedIndex == 1 ? ScanPageSides.TwoSided : ScanPageSides.OneSided;
+    }
+
+    private void OnDetailSourceChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (DetailSourceCombo.SelectedIndex < 0) return;
+        VM.SelectedSource = DetailSourceCombo.SelectedIndex == 1 ? DocumentSource.Feeder : DocumentSource.Flatbed;
+    }
+
+    private void OnDetailDpiChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (DetailDpiCombo.SelectedIndex < 0) return;
+        VM.SelectedDpi = DetailDpiCombo.SelectedIndex switch
+        {
+            0 => 150,
+            1 => 200,
+            3 => 600,
+            _ => 300
+        };
+    }
+
+    private void OnDetailInputSizeChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (DetailInputSizeCombo.SelectedIndex < 0) return;
+        VM.SelectedPageSize = DetailInputSizeCombo.SelectedIndex switch
+        {
+            1 => ScanPageSize.Letter,
+            2 => ScanPageSize.Legal,
+            3 => ScanPageSize.Auto,
+            _ => ScanPageSize.A4
+        };
+    }
+
+    private void OnDetailOutputSizeChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (DetailOutputSizeCombo.SelectedIndex < 0) return;
+        VM.SelectedOutputPageSize = DetailOutputSizeCombo.SelectedIndex switch
+        {
+            1 => ScanPageSize.A4,
+            2 => ScanPageSize.Letter,
+            3 => ScanPageSize.Legal,
+            _ => ScanPageSize.Auto
+        };
+    }
+
+    private void OnDetailOrientationChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (DetailOrientationCombo.SelectedIndex < 0) return;
+        VM.SelectedOutputOrientation = DetailOrientationCombo.SelectedIndex == 1
+            ? ScanOrientation.Landscape
+            : ScanOrientation.Portrait;
     }
 
     private void OnDpiChanged(object sender, SelectionChangedEventArgs e)
