@@ -189,11 +189,17 @@ public sealed partial class MainWindow : Window
     {
         var direction = Localization.Direction(VM.Language);
         RootGrid.FlowDirection = direction;
-        SettingsDialog.FlowDirection = direction;
-        AboutDialog.FlowDirection = direction;
         Localization.Apply(RootGrid, VM.Language);
-        Localization.Apply(SettingsDialog, VM.Language);
-        Localization.Apply(AboutDialog, VM.Language);
+
+        SettingsDialog.Title = Localization.Translate("Settings", VM.Language);
+        SettingsDialog.CloseButtonText = Localization.Translate("Done", VM.Language);
+        SettingsDialog.FlowDirection = direction;
+        if (SettingsDialog.Content is DependencyObject settingsContent) Localization.Apply(settingsContent, VM.Language);
+
+        AboutDialog.Title = Localization.Translate("About SimpleScan", VM.Language);
+        AboutDialog.CloseButtonText = Localization.Translate("Close", VM.Language);
+        AboutDialog.FlowDirection = direction;
+        if (AboutDialog.Content is DependencyObject aboutContent) Localization.Apply(aboutContent, VM.Language);
     }
 
     private void OnLanguageChanged(object sender, SelectionChangedEventArgs e)

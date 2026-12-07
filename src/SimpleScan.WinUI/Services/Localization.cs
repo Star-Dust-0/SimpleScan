@@ -61,11 +61,23 @@ public static class Localization
     private static IEnumerable<DependencyObject> Descendants(DependencyObject root)
     {
         int count = VisualTreeHelper.GetChildrenCount(root);
-        for (int i = 0; i < count; i++)
+        if (count > 0)
         {
-            var child = VisualTreeHelper.GetChild(root, i);
-            yield return child;
-            foreach (var nested in Descendants(child)) yield return nested;
+            for (int i = 0; i < count; i++)
+            {
+                var child = VisualTreeHelper.GetChild(root, i);
+                yield return child;
+                foreach (var nested in Descendants(child)) yield return nested;
+            }
+            yield break;
+        }
+
+        // A dialog that has not been shown yet has no visual tree; its logical children are enough.
+        foreach (var child in LogicalTreeHelper.GetChildren(root))
+        {
+            if (child is not DependencyObject element) continue;
+            yield return element;
+            foreach (var nested in Descendants(element)) yield return nested;
         }
     }
 
@@ -125,6 +137,7 @@ public static class Localization
         ["Copy recognized text"] = "نسخ النص المتعرف عليه",
         ["Settings"] = "الإعدادات",
         ["About"] = "حول التطبيق",
+        ["About SimpleScan"] = "حول SimpleScan",
         ["Updates"] = "التحديثات",
         ["Check for updates"] = "البحث عن تحديثات",
         ["Automatically check for updates"] = "البحث عن التحديثات تلقائيًا",
