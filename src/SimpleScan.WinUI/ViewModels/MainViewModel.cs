@@ -8,6 +8,7 @@ using SimpleScan.Core.Models;
 using SimpleScan.Core.Processing;
 using SimpleScan.Core.Ocr;
 using SimpleScan.Core.Scanning;
+using SimpleScan.WinUI.Services;
 
 namespace SimpleScan.WinUI.ViewModels;
 
