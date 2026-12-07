@@ -88,32 +88,83 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel>
-                                    <TextBlock Text="Resolution" Style="{StaticResource FieldLabel}"/>
-                                    <ComboBox x:Name="DpiCombo" HorizontalAlignment="Stretch" MinHeight="32"
-                                              SelectionChanged="OnDpiChanged"
-                                              ToolTipService.ToolTip="300 DPI is the recommended setting for documents; 600 DPI suits photos.">
-                                        <ComboBoxItem Content="150 DPI"/>
-                                        <ComboBoxItem Content="300 DPI"/>
-                                        <ComboBoxItem Content="600 DPI"/>
+                                    <TextBlock Text="Item Type" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox x:Name="ItemTypeCombo" HorizontalAlignment="Stretch" MinHeight="32"
+                                              SelectionChanged="OnItemTypeChanged"
+                                              ToolTipService.ToolTip="Picks a starting resolution and color mode; both stay editable below.">
+                                        <ComboBoxItem Content="Document"/>
+                                        <ComboBoxItem Content="Text"/>
+                                        <ComboBoxItem Content="Photo"/>
                                     </ComboBox>
                                 </StackPanel>
                                 <StackPanel Grid.Column="1">
-                                    <TextBlock Text="Color mode" Style="{StaticResource FieldLabel}"/>
-                                    <ComboBox x:Name="ColorModeCombo" HorizontalAlignment="Stretch" MinHeight="32"
-                                              SelectionChanged="OnColorModeChanged">
-                                        <ComboBoxItem Content="Color"/>
-                                        <ComboBoxItem Content="Grayscale"/>
-                                        <ComboBoxItem Content="Black &amp; white"/>
+                                    <TextBlock Text="Page Sides" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox x:Name="PageSidesCombo" HorizontalAlignment="Stretch" MinHeight="32"
+                                              SelectionChanged="OnPageSidesChanged"
+                                              ToolTipService.ToolTip="Two-sided scanning needs the document feeder.">
+                                        <ComboBoxItem Content="1-sided"/>
+                                        <ComboBoxItem Content="2-sided"/>
+                                    </ComboBox>
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid ColumnSpacing="10" Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="Page Size" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox x:Name="PageSizeCombo" HorizontalAlignment="Stretch" MinHeight="32"
+                                              SelectionChanged="OnPageSizeChanged"
+                                              ToolTipService.ToolTip="The paper size handed to the scanner. Auto leaves it to the driver.">
+                                        <ComboBoxItem Content="A4 (210 x 297 mm)"/>
+                                        <ComboBoxItem Content="Letter (216 x 279 mm)"/>
+                                        <ComboBoxItem Content="Legal (216 x 356 mm)"/>
+                                        <ComboBoxItem Content="Auto"/>
+                                    </ComboBox>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="Auto Orient" Style="{StaticResource FieldLabel}"/>
+                                    <CheckBox x:Name="AutoOrientCheck" Content="Turn sideways pages upright"
+                                              IsChecked="{Binding AutoOrient, Mode=TwoWay}" MinHeight="32" Margin="0,-6,0,0"
+                                              ToolTipService.ToolTip="A page scanned in landscape is rotated to portrait, and its text layer with it."/>
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid ColumnSpacing="10" Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="Source" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox x:Name="SourceCombo" HorizontalAlignment="Stretch" MinHeight="32"
+                                              ItemsSource="{Binding DocumentSources}"
+                                              SelectedItem="{Binding SelectedSource, Mode=TwoWay}"
+                                              ToolTipService.ToolTip="The feeder pulls every sheet in the tray; the flatbed scans one page at a time."/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="Resolution (ppi)" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox x:Name="DpiCombo" HorizontalAlignment="Stretch" MinHeight="32"
+                                              SelectionChanged="OnDpiChanged"
+                                              ToolTipService.ToolTip="300 ppi is the recommended setting for documents; 600 ppi suits photos.">
+                                        <ComboBoxItem Content="150"/>
+                                        <ComboBoxItem Content="200"/>
+                                        <ComboBoxItem Content="300"/>
+                                        <ComboBoxItem Content="600"/>
                                     </ComboBox>
                                 </StackPanel>
                             </Grid>
 
                             <StackPanel Spacing="4" Margin="0,0,0,10">
-                                <TextBlock Text="Document source" Style="{StaticResource FieldLabel}" Margin="0"/>
-                                <ComboBox x:Name="SourceCombo" HorizontalAlignment="Stretch" MinHeight="32"
-                                          ItemsSource="{Binding DocumentSources}"
-                                          SelectedItem="{Binding SelectedSource, Mode=TwoWay}"
-                                          ToolTipService.ToolTip="The feeder pulls every sheet in the tray; the flatbed scans one page at a time."/>
+                                <TextBlock Text="Color mode" Style="{StaticResource FieldLabel}" Margin="0"/>
+                                <ComboBox x:Name="ColorModeCombo" HorizontalAlignment="Stretch" MinHeight="32"
+                                          SelectionChanged="OnColorModeChanged">
+                                    <ComboBoxItem Content="Color"/>
+                                    <ComboBoxItem Content="Grayscale"/>
+                                    <ComboBoxItem Content="Black &amp; white"/>
+                                </ComboBox>
                             </StackPanel>
 
                             <ToggleSwitch x:Name="OcrToggle" Header="Recognize text (OCR)"

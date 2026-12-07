@@ -16,12 +16,40 @@ public enum DocumentSource
     Flatbed = 2
 }
 
+/// <summary>What is being scanned. It only picks sensible defaults; every field stays editable.</summary>
+public enum ScanItemType
+{
+    Document,
+    Text,
+    Photo
+}
+
+/// <summary>One side or both. Two-sided needs the document feeder. The number is the WIA duplex bit.</summary>
+public enum ScanPageSides
+{
+    OneSided = 0,
+    TwoSided = 4
+}
+
+/// <summary>Paper size handed to the driver. The numbers are the WIA page size values.</summary>
+public enum ScanPageSize
+{
+    Auto = 0,
+    A4 = 1,
+    Letter = 2,
+    Legal = 3
+}
+
 public class ScanSettings
 {
     public string? SelectedDeviceId { get; set; }
     public int Dpi { get; set; } = 300;
     public ScanColorMode ColorMode { get; set; } = ScanColorMode.Color;
     public DocumentSource Source { get; set; } = DocumentSource.Flatbed;
+    public ScanItemType ItemType { get; set; } = ScanItemType.Document;
+    public ScanPageSides PageSides { get; set; } = ScanPageSides.OneSided;
+    public ScanPageSize PageSize { get; set; } = ScanPageSize.A4;
+    public bool AutoOrient { get; set; } = true;
     public bool EnableOcr { get; set; } = true;
     public string OcrLanguage { get; set; } = "en-US";
     public bool PromptSaveLocation { get; set; } = true;

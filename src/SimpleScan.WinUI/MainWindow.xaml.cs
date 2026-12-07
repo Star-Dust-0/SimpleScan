@@ -105,8 +105,26 @@ public sealed partial class MainWindow : Window
         DpiCombo.SelectedIndex = VM.SelectedDpi switch
         {
             150 => 0,
-            600 => 2,
-            _ => 1
+            200 => 1,
+            600 => 3,
+            _ => 2
+        };
+
+        ItemTypeCombo.SelectedIndex = VM.SelectedItemType switch
+        {
+            ScanItemType.Text => 1,
+            ScanItemType.Photo => 2,
+            _ => 0
+        };
+
+        PageSidesCombo.SelectedIndex = VM.SelectedPageSides == ScanPageSides.TwoSided ? 1 : 0;
+
+        PageSizeCombo.SelectedIndex = VM.SelectedPageSize switch
+        {
+            ScanPageSize.Letter => 1,
+            ScanPageSize.Legal => 2,
+            ScanPageSize.Auto => 3,
+            _ => 0
         };
 
         ColorModeCombo.SelectedIndex = VM.SelectedColorMode switch
@@ -159,6 +177,10 @@ public sealed partial class MainWindow : Window
         OcrToggle.IsEnabled = !VM.IsBusy && VM.OcrAvailable;
         OcrUnavailableText.Visibility = VM.OcrAvailable ? Visibility.Collapsed : Visibility.Visible;
         SourceCombo.IsEnabled = !VM.IsBusy;
+        ItemTypeCombo.IsEnabled = !VM.IsBusy;
+        PageSidesCombo.IsEnabled = !VM.IsBusy;
+        PageSizeCombo.IsEnabled = !VM.IsBusy;
+        AutoOrientCheck.IsEnabled = !VM.IsBusy;
 
         BusyRing.IsActive = VM.IsBusy;
         BusyRing.Visibility = VM.IsBusy ? Visibility.Visible : Visibility.Collapsed;
@@ -307,8 +329,59 @@ public sealed partial class MainWindow : Window
         VM.SelectedDpi = DpiCombo.SelectedIndex switch
         {
             0 => 150,
-            2 => 600,
+            1 => 200,
+            3 => 600,
             _ => 300
+        };
+    }
+
+    private void OnItemTypeChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (ItemTypeCombo.SelectedIndex < 0) return;
+        VM.SelectedItemType = ItemTypeCombo.SelectedIndex switch
+        {
+            1 => ScanItemType.Text,
+            2 => ScanItemType.Photo,
+            _ => ScanItemType.Document
+        };
+
+        // The item type may have moved the resolution and color mode; show what it chose.
+        SelectResolutionAndColor();
+    }
+
+    private void OnPageSidesChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (PageSidesCombo.SelectedIndex < 0) return;
+        VM.SelectedPageSides = PageSidesCombo.SelectedIndex == 1 ? ScanPageSides.TwoSided : ScanPageSides.OneSided;
+    }
+
+    private void OnPageSizeChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (PageSizeCombo.SelectedIndex < 0) return;
+        VM.SelectedPageSize = PageSizeCombo.SelectedIndex switch
+        {
+            1 => ScanPageSize.Letter,
+            2 => ScanPageSize.Legal,
+            3 => ScanPageSize.Auto,
+            _ => ScanPageSize.A4
+        };
+    }
+
+    private void SelectResolutionAndColor()
+    {
+        DpiCombo.SelectedIndex = VM.SelectedDpi switch
+        {
+            150 => 0,
+            200 => 1,
+            600 => 3,
+            _ => 2
+        };
+
+        ColorModeCombo.SelectedIndex = VM.SelectedColorMode switch
+        {
+            ScanColorMode.Grayscale => 1,
+            ScanColorMode.BlackAndWhite => 2,
+            _ => 0
         };
     }
 
