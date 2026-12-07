@@ -65,6 +65,9 @@ public class ScanSettings
     public string DefaultSaveDirectory { get; set; } = string.Empty;
     public string Theme { get; set; } = "system";
 
+    /// <summary>Interface language: "ar" or "en".</summary>
+    public string Language { get; set; } = "ar";
+
     /// <summary>How the pages are shown: "single", "grid", "booklet" or "fit".</summary>
     public string PreviewViewMode { get; set; } = "single";
 

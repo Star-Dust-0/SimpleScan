@@ -562,6 +562,13 @@
         <!-- Settings dialog -->
         <ContentDialog x:Name="SettingsDialog" Title="Settings" CloseButtonText="Done" DefaultButton="Close">
             <StackPanel Spacing="12" MinWidth="360">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Language" Style="{StaticResource FieldLabel}" Margin="0"/>
+                    <ComboBox x:Name="LanguageCombo" HorizontalAlignment="Stretch" SelectionChanged="OnLanguageChanged">
+                        <ComboBoxItem Content="العربية"/>
+                        <ComboBoxItem Content="English"/>
+                    </ComboBox>
+                </StackPanel>
                 <ToggleSwitch x:Name="PromptSaveToggle" Header="Ask where to save each time"
                               IsOn="{Binding PromptSaveLocation, Mode=TwoWay}"/>
                 <StackPanel Spacing="4">

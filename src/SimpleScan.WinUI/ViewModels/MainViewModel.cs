@@ -44,6 +44,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private string _backdrop = "micaalt";
     private bool _autoCheckUpdates = true;
     private string _previewViewMode = "single";
+    private string _language = "ar";
     private string _selectedOcrLanguage = "en-US";
     private bool _ocrAvailable = true;
     private CancellationTokenSource? _scanCancellation;
@@ -285,6 +286,18 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public string DefaultSaveDirectoryDisplay =>
         string.IsNullOrWhiteSpace(DefaultSaveDirectory) ? "Not set" : DefaultSaveDirectory;
 
+    public string Language
+    {
+        get => _language;
+        set
+        {
+            string normalized = string.Equals(value, "en", StringComparison.OrdinalIgnoreCase) ? "en" : "ar";
+            if (!SetField(ref _language, normalized)) return;
+            _settings.Language = normalized;
+            SaveSettings();
+        }
+    }
+
     public string PreviewViewMode
     {
         get => _previewViewMode;
@@ -365,6 +378,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         _backdrop = _settings.Backdrop;
         _autoCheckUpdates = _settings.AutoCheckUpdates;
         _previewViewMode = NormalizeViewMode(_settings.PreviewViewMode);
+        _language = string.IsNullOrWhiteSpace(_settings.Language) ? "ar" : _settings.Language;
         _selectedOcrLanguage = _settings.OcrLanguage;
 
         LoadScannerSettings();

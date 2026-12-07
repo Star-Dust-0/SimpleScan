@@ -108,6 +108,7 @@ public sealed partial class MainWindow : Window
         AboutVersionText.Text = $"SimpleScan {AppInfo.Version}";
         SettingsAboutVersionText.Text = $"Version {AppInfo.Version} - MIT License";
         SelectSettingsFromViewModel();
+        ApplyLanguage();
         ApplyTheme();
         UpdateVisualState();
 
@@ -126,6 +127,7 @@ public sealed partial class MainWindow : Window
 
     private void SelectSettingsFromViewModel()
     {
+        LanguageCombo.SelectedIndex = Localization.IsArabic(VM.Language) ? 0 : 1;
         DpiCombo.SelectedIndex = VM.SelectedDpi switch
         {
             150 => 0,
@@ -174,6 +176,28 @@ public sealed partial class MainWindow : Window
     }
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e) => UpdateVisualState();
+
+    /// <summary>
+    /// Applies the chosen language to the window that is already on screen, including the reading
+    /// direction, so switching does not need a restart.
+    /// </summary>
+    private void ApplyLanguage()
+    {
+        var direction = Localization.Direction(VM.Language);
+        RootGrid.FlowDirection = direction;
+        SettingsDialog.FlowDirection = direction;
+        AboutDialog.FlowDirection = direction;
+        Localization.Apply(RootGrid, VM.Language);
+        Localization.Apply(SettingsDialog, VM.Language);
+        Localization.Apply(AboutDialog, VM.Language);
+    }
+
+    private void OnLanguageChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (LanguageCombo.SelectedIndex < 0) return;
+        VM.Language = LanguageCombo.SelectedIndex == 1 ? Localization.English : Localization.Arabic;
+        ApplyLanguage();
+    }
 
     private void OnViewModeClick(object sender, RoutedEventArgs e)
     {
