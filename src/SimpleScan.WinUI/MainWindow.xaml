@@ -564,6 +564,16 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </StackPanel>
+                <StackPanel Spacing="2">
+                    <TextBlock Text="About" Style="{StaticResource FieldLabel}" Margin="0"/>
+                    <TextBlock Text="SimpleScan" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="SettingsAboutVersionText" FontSize="12"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    <HyperlinkButton Content="Project repository" NavigateUri="https://github.com/Star-Dust-0/SimpleScan" Padding="0"/>
+                    <HyperlinkButton Content="Releases" NavigateUri="https://github.com/Star-Dust-0/SimpleScan/releases" Padding="0"/>
+                    <HyperlinkButton Content="Based on SimpleScan by Jorge (jorjanion)" NavigateUri="https://github.com/jorjanion/SimpleScan" Padding="0"/>
+                    <HyperlinkButton Content="brought to you by Instinct" NavigateUri="https://instinct.com" Padding="0"/>
+                </StackPanel>
                 <ToggleSwitch x:Name="AutoUpdateToggle" Header="Automatically check for updates"
                               IsOn="{Binding AutoCheckUpdates, Mode=TwoWay}" Margin="0,0,0,4"/>
                 <StackPanel Spacing="4">
