@@ -72,12 +72,33 @@ public static class Localization
             yield break;
         }
 
-        // A dialog that has not been shown yet has no visual tree; its logical children are enough.
-        foreach (var child in LogicalTreeHelper.GetChildren(root))
+        // A dialog that has not been shown yet has no visual tree, so read its declared content instead.
+        foreach (var element in DeclaredChildren(root))
         {
-            if (child is not DependencyObject element) continue;
             yield return element;
             foreach (var nested in Descendants(element)) yield return nested;
+        }
+    }
+
+    private static IEnumerable<DependencyObject> DeclaredChildren(DependencyObject root)
+    {
+        switch (root)
+        {
+            case Panel panel:
+                foreach (var child in panel.Children) yield return child;
+                break;
+            case Border border when border.Child != null:
+                yield return border.Child;
+                break;
+            case ContentControl content when content.Content is DependencyObject contentRoot:
+                yield return contentRoot;
+                break;
+            case ItemsControl items:
+                foreach (var item in items.Items)
+                {
+                    if (item is DependencyObject element) yield return element;
+                }
+                break;
         }
     }
 
