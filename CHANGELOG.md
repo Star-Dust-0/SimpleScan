@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.2.1
+
+- The Pages strip and the add-page card stay visible with no pages, so the first page is one click away.
+- Scan settings are laid out in two columns with a label over each field: Item Type, Page Sides, Page Size, Auto Orient, Source and Resolution (ppi).
+- Item Type picks a starting resolution and colour mode. Page Sides asks the driver for both sides from the feeder. Page Size hands the paper size to the driver. Auto Orient turns a sideways page upright, and its text layer with it.
+- More settings is a flyout from the button of that name: the Scan, Image, Document and Destination groups on the left, the full fields on the right, and Less closes it. The panel stays inside the window, so no field is cut off.
+- Settings and About are icon buttons in the title bar, in front of the window buttons, instead of text buttons in the status bar.
+- The Settings dialog holds the window effect (Mica, Mica Alt, Acrylic), the theme, the save folder, the OCR language, scanner management, About and updates. Everything is stored and applied straight away.
+- Scanners can be reordered, one of them set as the default, and an unchecked scanner leaves the scanner list on the main window.
+- About shows the version and the project links. Updates download the release installer, check it against the release's SHA256SUMS.txt, and install only after you confirm. Automatic checks run 45 seconds after launch and then every six hours, and can be switched off.
+- The save location sits in the Save and export card, with Browse and Open folder, and is the folder every export starts from.
+- Preview view modes: Single page, Grid, Booklet and Fit, chosen with icon buttons above the preview, and the choice is remembered.
+- The PDF can be written on A4, Letter or Legal, portrait or landscape, with the scan fitted inside the sheet instead of the page always taking the size of the image. Auto keeps the previous behaviour.
+- Every new setting is stored and checked on load, so an older or hand-edited settings file cannot leave a control showing a wrong value.
+
 ## 1.2.0
 
 - Add page card at the end of the page strip: the same tile size as a thumbnail, the same scan action as the Scan page button, and it is disabled with it when no scanner is selected.

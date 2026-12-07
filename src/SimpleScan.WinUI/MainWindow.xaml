@@ -24,7 +24,22 @@
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
                 <Image Source="ms-appx:///Assets/icon.png" Width="18" Height="18" Margin="14,0,8,0" VerticalAlignment="Center"/>
-                <TextBlock Grid.Column="1" Text="SimpleScan" VerticalAlignment="Center" Style="{StaticResource CaptionTextBlockStyle}"/>
+                <Grid Grid.Column="1">
+                    <TextBlock Text="SimpleScan" VerticalAlignment="Center" Style="{StaticResource CaptionTextBlockStyle}"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                Spacing="2" Margin="0,0,6,0">
+                        <Button x:Name="SettingsButton" Click="OnSettingsClick" Width="36" Height="28" Padding="0"
+                                Background="Transparent" BorderThickness="0"
+                                ToolTipService.ToolTip="Settings" AutomationProperties.Name="Settings">
+                            <FontIcon Glyph="&#xE713;" FontSize="14"/>
+                        </Button>
+                        <Button x:Name="AboutButton" Click="OnAboutClick" Width="36" Height="28" Padding="0"
+                                Background="Transparent" BorderThickness="0"
+                                ToolTipService.ToolTip="About SimpleScan" AutomationProperties.Name="About">
+                            <FontIcon Glyph="&#xE946;" FontSize="14"/>
+                        </Button>
+                    </StackPanel>
+                </Grid>
             </Grid>
 
             <StackPanel Grid.Column="1" Orientation="Horizontal">
@@ -539,11 +554,8 @@
                 <ProgressRing x:Name="BusyRing" Width="16" Height="16" IsActive="False" Visibility="Collapsed" VerticalAlignment="Center"/>
                 <TextBlock Grid.Column="1" Text="{Binding StatusMessage}" Style="{StaticResource CaptionTextBlockStyle}"
                            VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                    <TextBlock x:Name="VersionText" Style="{StaticResource CaptionTextBlockStyle}" VerticalAlignment="Center"/>
-                    <Button x:Name="SettingsButton" Content="Settings" Click="OnSettingsClick" Padding="8,2" Background="Transparent" BorderThickness="0"/>
-                    <Button x:Name="AboutButton" Content="About" Click="OnAboutClick" Padding="8,2" Background="Transparent" BorderThickness="0"/>
-                </StackPanel>
+                <TextBlock x:Name="VersionText" Grid.Column="2" Style="{StaticResource CaptionTextBlockStyle}"
+                           VerticalAlignment="Center"/>
             </Grid>
         </Border>
 
