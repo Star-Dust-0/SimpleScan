@@ -32,7 +32,7 @@ public static class Localization
         {
             switch (element)
             {
-                case TextBlock text when !string.IsNullOrWhiteSpace(text.Text):
+                case TextBlock text when !string.IsNullOrWhiteSpace(text.Text) && text.GetBindingExpression(TextBlock.TextProperty) == null:
                     text.Text = Translate(text.Text, language);
                     break;
                 case Button button when button.Content is string buttonText:
