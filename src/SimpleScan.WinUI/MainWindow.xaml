@@ -451,6 +451,16 @@
 
 
 
+                            <StackPanel x:Name="EmptyState" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8" MaxWidth="420">
+                                <FontIcon Glyph="&#xE7F4;" FontSize="44" HorizontalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                <TextBlock Text="No pages scanned yet" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                <TextBlock Text="Place a document on the scanner glass or in the feeder, then scan a page."
+                                           TextWrapping="Wrap" TextAlignment="Center"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,0,0,8"/>
+                                <Button x:Name="EmptyScanButton" Content="Scan now" HorizontalAlignment="Center" Height="32"
+                                        Style="{StaticResource AccentButtonStyle}" Click="OnScanPageClick"/>
+                            </StackPanel>
+
                 <Border x:Name="PagesGridCard" Visibility="Collapsed" Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}" CornerRadius="0,0,8,8">
                     <ScrollViewer Padding="16" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <ItemsControl ItemsSource="{Binding Pages}">
@@ -469,23 +479,14 @@
                                                 Background="#CC000000" CornerRadius="4" Padding="6,1">
                                             <TextBlock Text="{Binding PageLabel}" FontSize="11" Foreground="White"/>
                                         </Border>
-                            <StackPanel x:Name="EmptyState" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8" MaxWidth="420">
-                                <FontIcon Glyph="&#xE7F4;" FontSize="44" HorizontalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-                                <TextBlock Text="No pages scanned yet" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-                                <TextBlock Text="Place a document on the scanner glass or in the feeder, then scan a page."
-                                           TextWrapping="Wrap" TextAlignment="Center"
-                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,0,0,8"/>
-                                <Button x:Name="EmptyScanButton" Content="Scan now" HorizontalAlignment="Center" Height="32"
-                                        Style="{StaticResource AccentButtonStyle}" Click="OnScanPageClick"/>
-                            </StackPanel>
-                        </Grid>
-                    </Grid>
-                </Border>
                                     </Grid>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </ScrollViewer>
+                </Border>
+                        </Grid>
+                    </Grid>
                 </Border>
 
                 <Border x:Name="PagesCard" Grid.Row="2" Style="{StaticResource CardPanel}" Padding="16">
