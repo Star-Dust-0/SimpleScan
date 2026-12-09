@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.2
+
+- Changing the preview view no longer hides the view and page buttons. The toolbar sits in the preview card, and Grid view used to hide the whole card. Now only its body changes.
+- The More settings flyout is no longer cut off on the right or at the bottom. The flyout was wider than the 456 px limit of its presenter. The limit is raised and the content scrolls when the window is short.
+- The Settings dialog scrolls, so About and updates can be reached. Its content now sits in a scroll area sized to the window.
+- The status bar follows the app again. The language code rewrote the status text and removed its link to the app, so it stayed on "Looking for available scanners...". Linked text is left alone now.
+- English is the default language for new installs. A language already saved in Settings still wins, so a saved choice is never overridden.
+
 ## 1.2.1
 
 - Arabic and English interface, Arabic by default, switched from Settings and remembered. The whole window mirrors to right to left, and text that comes from the code follows the same choice.
