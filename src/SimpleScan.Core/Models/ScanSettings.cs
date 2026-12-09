@@ -66,7 +66,7 @@ public class ScanSettings
     public string Theme { get; set; } = "system";
 
     /// <summary>Interface language: "ar" or "en".</summary>
-    public string Language { get; set; } = "ar";
+    public string Language { get; set; } = "en";
 
     /// <summary>How the pages are shown: "single", "grid", "booklet" or "fit".</summary>
     public string PreviewViewMode { get; set; } = "single";

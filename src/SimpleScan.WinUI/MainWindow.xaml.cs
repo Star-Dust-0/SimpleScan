@@ -71,7 +71,8 @@ public sealed partial class MainWindow : Window
         };
 
         // A dialog builds its content when it opens, so the language is applied again there.
-        SettingsDialog.Opened += (_, _) => ApplyLanguage();
+        SettingsDialog.Opened += (_, _) => { ApplyLanguage(); FitDialogScroll(); };
+        SizeChanged += (_, _) => FitDialogScroll();
         AboutDialog.Opened += (_, _) => ApplyLanguage();
 
         StartUpdateChecks();
@@ -229,9 +230,9 @@ public sealed partial class MainWindow : Window
         bool hasPages = VM.HasPages;
         bool hasSelection = VM.HasSelectedPage && VM.SelectedPage != null;
 
-        EmptyState.Visibility = hasPages ? Visibility.Collapsed : Visibility.Visible;
+        EmptyState.Visibility = hasPages || VM.PreviewViewMode == "grid" ? Visibility.Collapsed : Visibility.Visible;
         PreviewImage.Visibility = hasSelection ? Visibility.Visible : Visibility.Collapsed;
-        PreviewScroller.Visibility = hasSelection ? Visibility.Visible : Visibility.Collapsed;
+        PreviewScroller.Visibility = hasSelection && VM.PreviewViewMode != "grid" ? Visibility.Visible : Visibility.Collapsed;
 
         PageIndicator.Text = hasSelection ? PageIndicatorText() : Localization.Translate("No pages", VM.Language);
 
@@ -242,7 +243,8 @@ public sealed partial class MainWindow : Window
         string viewMode = VM.PreviewViewMode;
         bool gridMode = viewMode == "grid";
         bool bookletMode = viewMode == "booklet";
-        PreviewCard.Visibility = gridMode ? Visibility.Collapsed : Visibility.Visible;
+        // The toolbar lives in the preview card, so the card stays and only its body swaps.
+        PreviewCard.Visibility = Visibility.Visible;
         PagesGridCard.Visibility = gridMode ? Visibility.Visible : Visibility.Collapsed;
         SingleViewButton.IsChecked = viewMode == "single";
         GridViewButton.IsChecked = gridMode;
@@ -441,7 +443,20 @@ public sealed partial class MainWindow : Window
     }
 
     // ---- detailed settings flyout ----
-    private void OnDetailsFlyoutOpening(object? sender, object e) => SyncDetailsFromViewModel();
+    private void OnDetailsFlyoutOpening(object? sender, object e)
+    {
+        SyncDetailsFromViewModel();
+        FitDialogScroll();
+    }
+
+    /// <summary>Keeps the Settings dialog and the More settings flyout inside the window, scrolling when it is short.</summary>
+    private void FitDialogScroll()
+    {
+        double height = RootGrid.ActualHeight;
+        if (height <= 0) return;
+        SettingsScroll.MaxHeight = Math.Max(160, height - 190);
+        DetailsScroll.MaxHeight = Math.Max(160, height - 120);
+    }
 
     private void OnCloseDetailsClick(object sender, RoutedEventArgs e)
     {

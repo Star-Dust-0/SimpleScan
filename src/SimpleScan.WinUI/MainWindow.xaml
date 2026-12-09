@@ -187,7 +187,16 @@
                                     ToolTipService.ToolTip="Item type, source, resolution, page sides, paper size, orientation">
                                 <Button.Flyout>
                                     <Flyout Placement="Right" Opening="OnDetailsFlyoutOpening">
-                                        <Grid Width="470" ColumnSpacing="12">
+                                        <Flyout.FlyoutPresenterStyle>
+                                            <Style TargetType="FlyoutPresenter">
+                                                <Setter Property="MaxWidth" Value="620"/>
+                                                <Setter Property="MaxHeight" Value="900"/>
+                                                <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled"/>
+                                                <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+                                            </Style>
+                                        </Flyout.FlyoutPresenterStyle>
+                                        <ScrollViewer x:Name="DetailsScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                        <Grid Width="480" ColumnSpacing="12" Margin="0,0,12,0">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="130"/>
                                                 <ColumnDefinition Width="*"/>
@@ -307,6 +316,7 @@
                                                 <Button Content="Less" HorizontalAlignment="Right" Click="OnCloseDetailsClick"/>
                                             </StackPanel>
                                         </Grid>
+                                        </ScrollViewer>
                                     </Flyout>
                                 </Button.Flyout>
                             </Button>
@@ -439,20 +449,9 @@
                                 </Grid>
                             </ScrollViewer>
 
-                            <StackPanel x:Name="EmptyState" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8" MaxWidth="420">
-                                <FontIcon Glyph="&#xE7F4;" FontSize="44" HorizontalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-                                <TextBlock Text="No pages scanned yet" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-                                <TextBlock Text="Place a document on the scanner glass or in the feeder, then scan a page."
-                                           TextWrapping="Wrap" TextAlignment="Center"
-                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,0,0,8"/>
-                                <Button x:Name="EmptyScanButton" Content="Scan now" HorizontalAlignment="Center" Height="32"
-                                        Style="{StaticResource AccentButtonStyle}" Click="OnScanPageClick"/>
-                            </StackPanel>
-                        </Grid>
-                    </Grid>
-                </Border>
 
-                <Border x:Name="PagesGridCard" Grid.Row="1" Style="{StaticResource CardPanel}" Padding="0" Visibility="Collapsed">
+
+                <Border x:Name="PagesGridCard" Visibility="Collapsed" Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}" CornerRadius="0,0,8,8">
                     <ScrollViewer Padding="16" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <ItemsControl ItemsSource="{Binding Pages}">
                             <ItemsControl.ItemsPanel>
@@ -470,6 +469,18 @@
                                                 Background="#CC000000" CornerRadius="4" Padding="6,1">
                                             <TextBlock Text="{Binding PageLabel}" FontSize="11" Foreground="White"/>
                                         </Border>
+                            <StackPanel x:Name="EmptyState" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8" MaxWidth="420">
+                                <FontIcon Glyph="&#xE7F4;" FontSize="44" HorizontalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                <TextBlock Text="No pages scanned yet" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                <TextBlock Text="Place a document on the scanner glass or in the feeder, then scan a page."
+                                           TextWrapping="Wrap" TextAlignment="Center"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,0,0,8"/>
+                                <Button x:Name="EmptyScanButton" Content="Scan now" HorizontalAlignment="Center" Height="32"
+                                        Style="{StaticResource AccentButtonStyle}" Click="OnScanPageClick"/>
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </Border>
                                     </Grid>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -556,7 +567,8 @@
 
         <!-- Settings dialog -->
         <ContentDialog x:Name="SettingsDialog" Title="Settings" CloseButtonText="Done" DefaultButton="Close">
-            <StackPanel Spacing="12" MinWidth="360">
+            <ScrollViewer x:Name="SettingsScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Spacing="12" MinWidth="360" Margin="0,0,16,0">
                 <StackPanel Spacing="4">
                     <TextBlock Text="Language" Style="{StaticResource FieldLabel}" Margin="0"/>
                     <ComboBox x:Name="LanguageCombo" HorizontalAlignment="Stretch" SelectionChanged="OnLanguageChanged">
@@ -650,6 +662,7 @@
                     </StackPanel>
                 </StackPanel>
             </StackPanel>
+            </ScrollViewer>
         </ContentDialog>
 
         <!-- About dialog -->

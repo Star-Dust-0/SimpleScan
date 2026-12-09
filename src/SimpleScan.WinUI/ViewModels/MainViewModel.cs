@@ -45,7 +45,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private string _backdrop = "micaalt";
     private bool _autoCheckUpdates = true;
     private string _previewViewMode = "single";
-    private string _language = "ar";
+    private string _language = "en";
     private string _selectedOcrLanguage = "en-US";
     private bool _ocrAvailable = true;
     private CancellationTokenSource? _scanCancellation;
@@ -382,7 +382,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         _backdrop = _settings.Backdrop;
         _autoCheckUpdates = _settings.AutoCheckUpdates;
         _previewViewMode = NormalizeViewMode(_settings.PreviewViewMode);
-        _language = string.IsNullOrWhiteSpace(_settings.Language) ? "ar" : _settings.Language;
+        _language = string.IsNullOrWhiteSpace(_settings.Language) ? "en" : _settings.Language;
         _statusMessage = Localization.Translate("Looking for available scanners...", _language);
         _selectedOcrLanguage = _settings.OcrLanguage;
 
