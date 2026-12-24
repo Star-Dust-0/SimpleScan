@@ -417,4 +417,61 @@
   <data name="Status_PrintError" xml:space="preserve">
     <value>تعذّر فتح المستند للطباعة: </value>
   </data>
+  <data name="SavePdfButton.Label" xml:space="preserve">
+    <value>حفظ كـPDF</value>
+  </data>
+  <data name="SaveImagesButton.Label" xml:space="preserve">
+    <value>حفظ كصور</value>
+  </data>
+  <data name="CopyTextButton.Label" xml:space="preserve">
+    <value>نسخ النص</value>
+  </data>
+  <data name="ShareButton.Label" xml:space="preserve">
+    <value>مشاركة</value>
+  </data>
+  <data name="PrintButton.Label" xml:space="preserve">
+    <value>طباعة</value>
+  </data>
+  <data name="RotateLeftButton.Label" xml:space="preserve">
+    <value>تدوير يسار</value>
+  </data>
+  <data name="RotateRightButton.Label" xml:space="preserve">
+    <value>تدوير يمين</value>
+  </data>
+  <data name="DeletePageButton.Label" xml:space="preserve">
+    <value>حذف الصفحة</value>
+  </data>
+  <data name="SingleViewButton.Label" xml:space="preserve">
+    <value>صفحة</value>
+  </data>
+  <data name="BookletViewButton.Label" xml:space="preserve">
+    <value>مزدوج</value>
+  </data>
+  <data name="GridViewButton.Label" xml:space="preserve">
+    <value>شبكة</value>
+  </data>
+  <data name="ZoomOutButton.Label" xml:space="preserve">
+    <value>تصغير</value>
+  </data>
+  <data name="ZoomInButton.Label" xml:space="preserve">
+    <value>تكبير</value>
+  </data>
+  <data name="FitButton.Label" xml:space="preserve">
+    <value>ملاءمة</value>
+  </data>
+  <data name="EmptyScanButton.Content" xml:space="preserve">
+    <value>امسح الآن</value>
+  </data>
+  <data name="ClearAllButton.Content" xml:space="preserve">
+    <value>مسح الكل</value>
+  </data>
+  <data name="ScannerCombo.PlaceholderText" xml:space="preserve">
+    <value>لم يتم العثور على ماسح</value>
+  </data>
+  <data name="PreviewScanItem.Text" xml:space="preserve">
+    <value>معاينة</value>
+  </data>
+  <data name="FeederScanItem.Text" xml:space="preserve">
+    <value>مسح من وحدة التغذية</value>
+  </data>
 </root>

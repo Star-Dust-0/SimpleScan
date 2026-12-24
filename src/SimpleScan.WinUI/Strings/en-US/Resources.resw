@@ -417,4 +417,61 @@
   <data name="Status_PrintError" xml:space="preserve">
     <value>Could not open the document for printing: </value>
   </data>
+  <data name="SavePdfButton.Label" xml:space="preserve">
+    <value>Save as PDF</value>
+  </data>
+  <data name="SaveImagesButton.Label" xml:space="preserve">
+    <value>Save as images</value>
+  </data>
+  <data name="CopyTextButton.Label" xml:space="preserve">
+    <value>Copy text</value>
+  </data>
+  <data name="ShareButton.Label" xml:space="preserve">
+    <value>Share</value>
+  </data>
+  <data name="PrintButton.Label" xml:space="preserve">
+    <value>Print</value>
+  </data>
+  <data name="RotateLeftButton.Label" xml:space="preserve">
+    <value>Rotate left</value>
+  </data>
+  <data name="RotateRightButton.Label" xml:space="preserve">
+    <value>Rotate right</value>
+  </data>
+  <data name="DeletePageButton.Label" xml:space="preserve">
+    <value>Delete page</value>
+  </data>
+  <data name="SingleViewButton.Label" xml:space="preserve">
+    <value>Single</value>
+  </data>
+  <data name="BookletViewButton.Label" xml:space="preserve">
+    <value>Booklet</value>
+  </data>
+  <data name="GridViewButton.Label" xml:space="preserve">
+    <value>Grid</value>
+  </data>
+  <data name="ZoomOutButton.Label" xml:space="preserve">
+    <value>Zoom out</value>
+  </data>
+  <data name="ZoomInButton.Label" xml:space="preserve">
+    <value>Zoom in</value>
+  </data>
+  <data name="FitButton.Label" xml:space="preserve">
+    <value>Fit</value>
+  </data>
+  <data name="EmptyScanButton.Content" xml:space="preserve">
+    <value>Scan now</value>
+  </data>
+  <data name="ClearAllButton.Content" xml:space="preserve">
+    <value>Clear all</value>
+  </data>
+  <data name="ScannerCombo.PlaceholderText" xml:space="preserve">
+    <value>No scanner detected</value>
+  </data>
+  <data name="PreviewScanItem.Text" xml:space="preserve">
+    <value>Preview scan</value>
+  </data>
+  <data name="FeederScanItem.Text" xml:space="preserve">
+    <value>Scan from feeder</value>
+  </data>
 </root>

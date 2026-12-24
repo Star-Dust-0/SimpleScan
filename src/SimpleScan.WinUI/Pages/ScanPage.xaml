@@ -50,7 +50,7 @@
                                           ItemsSource="{Binding Scanners}"
                                           SelectedItem="{Binding SelectedScanner, Mode=TwoWay}"
                                           DisplayMemberPath="Name"
-                                          PlaceholderText="No scanner detected"/>
+                                          x:Uid="ScannerCombo" PlaceholderText="No scanner detected"/>
                                 <Button x:Name="RefreshScannersButton" Grid.Column="1" MinHeight="32" Padding="8,0"
                                         Click="OnRefreshScannersClick" ToolTipService.ToolTip="Look for scanners again"
                                         AutomationProperties.Name="Look for scanners again">
@@ -161,12 +161,12 @@
                     </StackPanel>
                     <SplitButton.Flyout>
                         <MenuFlyout Placement="Top">
-                            <MenuFlyoutItem x:Name="PreviewScanItem" Text="Preview scan" Click="OnPreviewScanClick">
+                            <MenuFlyoutItem x:Name="PreviewScanItem" x:Uid="PreviewScanItem" Text="Preview scan" Click="OnPreviewScanClick">
                                 <MenuFlyoutItem.Icon>
                                     <FontIcon Glyph="&#xE7B3;"/>
                                 </MenuFlyoutItem.Icon>
                             </MenuFlyoutItem>
-                            <MenuFlyoutItem x:Name="FeederScanItem" Text="Scan from feeder" Click="OnScanFeederClick">
+                            <MenuFlyoutItem x:Name="FeederScanItem" x:Uid="FeederScanItem" Text="Scan from feeder" Click="OnScanFeederClick">
                                 <MenuFlyoutItem.Icon>
                                     <FontIcon Glyph="&#xE8A5;"/>
                                 </MenuFlyoutItem.Icon>
@@ -191,12 +191,12 @@
             <CommandBar x:Name="DocumentCommandBar" Grid.Row="0" DefaultLabelPosition="Right"
                         Background="{ThemeResource LayerFillColorDefaultBrush}" CornerRadius="8"
                         HorizontalAlignment="Stretch" IsDynamicOverflowEnabled="False">
-                <AppBarButton x:Name="SavePdfButton" Label="Save as PDF" Click="OnSavePdfClick">
+                <AppBarButton x:Name="SavePdfButton" x:Uid="SavePdfButton" Label="Save as PDF" Click="OnSavePdfClick">
                     <AppBarButton.Icon>
                         <FontIcon Glyph="&#xE8A5;"/>
                     </AppBarButton.Icon>
                 </AppBarButton>
-                <AppBarButton x:Name="SaveImagesButton" Label="Save as images" Click="OnSaveImagesClick">
+                <AppBarButton x:Name="SaveImagesButton" x:Uid="SaveImagesButton" Label="Save as images" Click="OnSaveImagesClick">
                     <AppBarButton.Icon>
                         <FontIcon Glyph="&#xEB9F;"/>
                     </AppBarButton.Icon>
@@ -207,28 +207,28 @@
                         </MenuFlyout>
                     </AppBarButton.Flyout>
                 </AppBarButton>
-                <AppBarButton x:Name="CopyTextButton" Label="Copy text" Click="OnCopyTextClick">
+                <AppBarButton x:Name="CopyTextButton" x:Uid="CopyTextButton" Label="Copy text" Click="OnCopyTextClick">
                     <AppBarButton.Icon>
                         <FontIcon Glyph="&#xE8C8;"/>
                     </AppBarButton.Icon>
                 </AppBarButton>
-                <AppBarButton x:Name="ShareButton" Label="Share" Click="OnShareClick">
+                <AppBarButton x:Name="ShareButton" x:Uid="ShareButton" Label="Share" Click="OnShareClick">
                     <AppBarButton.Icon>
                         <FontIcon Glyph="&#xE72D;"/>
                     </AppBarButton.Icon>
                 </AppBarButton>
-                <AppBarButton x:Name="PrintButton" Label="Print" Click="OnPrintClick">
+                <AppBarButton x:Name="PrintButton" x:Uid="PrintButton" Label="Print" Click="OnPrintClick">
                     <AppBarButton.Icon>
                         <FontIcon Glyph="&#xE749;"/>
                     </AppBarButton.Icon>
                 </AppBarButton>
                 <AppBarSeparator/>
-                <AppBarButton x:Name="RotateLeftButton" Label="Rotate left" Click="OnRotateLeftClick">
+                <AppBarButton x:Name="RotateLeftButton" x:Uid="RotateLeftButton" Label="Rotate left" Click="OnRotateLeftClick">
                     <AppBarButton.Icon>
                         <FontIcon Glyph="&#xE7AD;"/>
                     </AppBarButton.Icon>
                 </AppBarButton>
-                <AppBarButton x:Name="RotateRightButton" Label="Rotate right" Click="OnRotateRightClick">
+                <AppBarButton x:Name="RotateRightButton" x:Uid="RotateRightButton" Label="Rotate right" Click="OnRotateRightClick">
                     <AppBarButton.Icon>
                         <FontIcon Glyph="&#xE7AD;">
                             <FontIcon.RenderTransform>
@@ -237,39 +237,39 @@
                         </FontIcon>
                     </AppBarButton.Icon>
                 </AppBarButton>
-                <AppBarButton x:Name="DeletePageButton" Label="Delete page" Click="OnDeletePageClick">
+                <AppBarButton x:Name="DeletePageButton" x:Uid="DeletePageButton" Label="Delete page" Click="OnDeletePageClick">
                     <AppBarButton.Icon>
                         <FontIcon Glyph="&#xE74D;"/>
                     </AppBarButton.Icon>
                 </AppBarButton>
                 <AppBarSeparator/>
-                <AppBarToggleButton x:Name="SingleViewButton" Label="Single" Tag="single" Click="OnViewModeClick">
+                <AppBarToggleButton x:Name="SingleViewButton" x:Uid="SingleViewButton" Label="Single" Tag="single" Click="OnViewModeClick">
                     <AppBarToggleButton.Icon>
                         <FontIcon Glyph="&#xE7C3;"/>
                     </AppBarToggleButton.Icon>
                 </AppBarToggleButton>
-                <AppBarToggleButton x:Name="BookletViewButton" Label="Booklet" Tag="booklet" Click="OnViewModeClick">
+                <AppBarToggleButton x:Name="BookletViewButton" x:Uid="BookletViewButton" Label="Booklet" Tag="booklet" Click="OnViewModeClick">
                     <AppBarToggleButton.Icon>
                         <FontIcon Glyph="&#xE736;"/>
                     </AppBarToggleButton.Icon>
                 </AppBarToggleButton>
-                <AppBarToggleButton x:Name="GridViewButton" Label="Grid" Tag="grid" Click="OnViewModeClick">
+                <AppBarToggleButton x:Name="GridViewButton" x:Uid="GridViewButton" Label="Grid" Tag="grid" Click="OnViewModeClick">
                     <AppBarToggleButton.Icon>
                         <FontIcon Glyph="&#xE80A;"/>
                     </AppBarToggleButton.Icon>
                 </AppBarToggleButton>
                 <AppBarSeparator/>
-                <AppBarButton x:Name="ZoomOutButton" Label="Zoom out" Click="OnZoomOutClick">
+                <AppBarButton x:Name="ZoomOutButton" x:Uid="ZoomOutButton" Label="Zoom out" Click="OnZoomOutClick">
                     <AppBarButton.Icon>
                         <FontIcon Glyph="&#xE71F;"/>
                     </AppBarButton.Icon>
                 </AppBarButton>
-                <AppBarButton x:Name="ZoomInButton" Label="Zoom in" Click="OnZoomInClick">
+                <AppBarButton x:Name="ZoomInButton" x:Uid="ZoomInButton" Label="Zoom in" Click="OnZoomInClick">
                     <AppBarButton.Icon>
                         <FontIcon Glyph="&#xE8A3;"/>
                     </AppBarButton.Icon>
                 </AppBarButton>
-                <AppBarButton x:Name="FitButton" Label="Fit" Click="OnFitClick">
+                <AppBarButton x:Name="FitButton" x:Uid="FitButton" Label="Fit" Click="OnFitClick">
                     <AppBarButton.Icon>
                         <FontIcon Glyph="&#xE9A6;"/>
                     </AppBarButton.Icon>
@@ -349,7 +349,7 @@
                             <TextBlock x:Uid="EmptyBody" Text="Place a document on the scanner glass or in the feeder, then scan a page."
                                        TextWrapping="Wrap" TextAlignment="Center"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,0,0,8"/>
-                            <Button x:Name="EmptyScanButton" Content="Scan now" HorizontalAlignment="Center" Height="32"
+                            <Button x:Name="EmptyScanButton" x:Uid="EmptyScanButton" Content="Scan now" HorizontalAlignment="Center" Height="32"
                                     Style="{StaticResource AccentButtonStyle}" Click="OnScanClick"/>
                         </StackPanel>
                     </Grid>
@@ -368,7 +368,7 @@
                         <TextBlock x:Uid="PagesHeader" Text="Pages" Style="{StaticResource SectionHeader}" Margin="0"/>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
                             <TextBlock x:Name="PageCountText" VerticalAlignment="Center" Style="{StaticResource CaptionTextBlockStyle}"/>
-                            <Button x:Name="ClearAllButton" Content="Clear all" Padding="10,2" Click="OnClearAllPagesClick"
+                            <Button x:Name="ClearAllButton" x:Uid="ClearAllButton" Content="Clear all" Padding="10,2" Click="OnClearAllPagesClick"
                                     ToolTipService.ToolTip="Remove every page from this document"/>
                         </StackPanel>
                     </Grid>
