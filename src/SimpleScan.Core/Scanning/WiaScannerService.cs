@@ -38,6 +38,16 @@ public class WiaScannerService : IScannerService
     private const int StatusFeederEmpty = 2;
     private const int StatusPaperJam = 4;
 
+    /// <summary>
+    /// WIA has no device watcher, so this engine never raises the event; the list is refreshed by
+    /// hand and the native engine reports the live changes.
+    /// </summary>
+    public event EventHandler? DevicesChanged
+    {
+        add { }
+        remove { }
+    }
+
     public Task<IReadOnlyList<ScannerDevice>> GetDevicesAsync()
     {
         return RunInStaThread(() =>
