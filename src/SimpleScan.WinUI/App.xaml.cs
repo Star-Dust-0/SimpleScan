@@ -1,3 +1,4 @@
+using System.Reflection;
 using Microsoft.UI.Xaml;
 using SimpleScan.Core.Configuration;
 using SimpleScan.WinUI.Services;
@@ -81,9 +82,21 @@ public static class AppInfo
     {
         get
         {
+            // The informational version is what the build stamps (2.0.0); the assembly version is
+            // four parts and would read as 2.0 when the build number is zero.
+            string? informational = typeof(AppInfo).Assembly
+                .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+
+            if (!string.IsNullOrWhiteSpace(informational))
+            {
+                int cut = informational.IndexOfAny(new[] { '+', '-' });
+                string core = cut >= 0 ? informational[..cut] : informational;
+                if (!string.IsNullOrWhiteSpace(core)) return core;
+            }
+
             var version = typeof(AppInfo).Assembly.GetName().Version;
-            if (version == null) return "1.1.0";
-            return version.Build > 0 ? $"{version.Major}.{version.Minor}.{version.Build}" : $"{version.Major}.{version.Minor}";
+            if (version == null) return "0.0.0";
+            return $"{version.Major}.{version.Minor}.{Math.Max(version.Build, 0)}";
         }
     }
 

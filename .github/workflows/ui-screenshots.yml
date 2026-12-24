@@ -44,7 +44,7 @@ jobs:
         shell: pwsh
         run: |
           $build = (Resolve-Path "src/SimpleScan.WinUI/bin/x64/Release/net8.0-windows10.0.19041.0/win-x64").Path
-          $settingsFolder = Join-Path $env:LOCALAPPDATA 'SimpleScan'
+          $settingsFolder = Join-Path $env:APPDATA 'SimpleScan'
           New-Item -ItemType Directory -Force $settingsFolder | Out-Null
           New-Item -ItemType Directory -Force shots | Out-Null
 
