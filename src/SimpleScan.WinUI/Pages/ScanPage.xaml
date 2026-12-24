@@ -217,6 +217,11 @@
                         <FontIcon Glyph="&#xE72D;"/>
                     </AppBarButton.Icon>
                 </AppBarButton>
+                <AppBarButton x:Name="PrintButton" x:Uid="PrintButton" Label="Print" Click="OnPrintClick">
+                    <AppBarButton.Icon>
+                        <FontIcon Glyph="&#xE749;"/>
+                    </AppBarButton.Icon>
+                </AppBarButton>
                 <AppBarSeparator/>
                 <AppBarButton x:Name="RotateLeftButton" x:Uid="RotateLeftButton" Label="Rotate left" Click="OnRotateLeftClick">
                     <AppBarButton.Icon>

@@ -477,4 +477,16 @@
   <data name="Status_ReadyScanner" xml:space="preserve">
     <value>Ready. Active scanner: </value>
   </data>
+  <data name="PrintButton.Label" xml:space="preserve">
+    <value>Print</value>
+  </data>
+  <data name="Status_PrintLoading" xml:space="preserve">
+    <value>Preparing the pages for printing...</value>
+  </data>
+  <data name="Status_PrintSent" xml:space="preserve">
+    <value>The document was sent to the printer.</value>
+  </data>
+  <data name="Status_PrintFailed" xml:space="preserve">
+    <value>The document could not be printed: </value>
+  </data>
 </root>

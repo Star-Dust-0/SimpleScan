@@ -460,6 +460,44 @@ public sealed partial class ScanPage : Page
         UpdateVisualState();
     }
 
+    /// <summary>
+    /// Prints the pages through the Windows print dialog. The pages are decoded first, then drawn on
+    /// the printer's device context in order; the dialog picks the printer, the copies and the
+    /// orientation.
+    /// </summary>
+    private async void OnPrintClick(object sender, RoutedEventArgs e)
+    {
+        if (VM == null || !VM.HasPages) return;
+
+        try
+        {
+            var window = MainWindow.Instance;
+            if (window == null) return;
+
+            Notices.Show(Loc.Get("Status_PrintLoading", "Preparing the pages for printing..."));
+            var pages = await PrinterService.LoadPagesAsync(VM.Pages.Select(p => p.Model).ToList());
+
+            var outcome = PrinterService.Print(
+                WindowNative.GetWindowHandle(window), pages, "SimpleScan document");
+
+            if (outcome.Cancelled) return;
+
+            if (outcome.Printed)
+            {
+                Notices.Success(Loc.Get("Status_PrintSent", "The document was sent to the printer."));
+            }
+            else
+            {
+                Notices.Error(Loc.Get("Status_PrintFailed", "The document could not be printed: ") + outcome.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            App.Log(ex);
+            Notices.Error(Loc.Get("Status_PrintFailed", "The document could not be printed: ") + ex.Message);
+        }
+    }
+
     // -------------------------------------------------------------------- pages
 
     private async void OnRotateLeftClick(object sender, RoutedEventArgs e) => await RotateAsync(clockwise: false);
@@ -623,6 +661,7 @@ public sealed partial class ScanPage : Page
         SaveImagesButton.IsEnabled = hasPages && !VM.IsBusy;
         CopyTextButton.IsEnabled = hasPages && !VM.IsBusy;
         ShareButton.IsEnabled = hasPages && !VM.IsBusy;
+        PrintButton.IsEnabled = hasPages && !VM.IsBusy;
         ScanSplitButton.IsEnabled = VM.CanScan && VM.SelectedScanner != null;
         EmptyScanButton.IsEnabled = VM.CanScan && VM.SelectedScanner != null;
         AddPageButton.IsEnabled = VM.CanScan && VM.SelectedScanner != null;

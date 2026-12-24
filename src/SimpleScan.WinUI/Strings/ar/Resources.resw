@@ -477,4 +477,16 @@
   <data name="Status_ReadyScanner" xml:space="preserve">
     <value>جاهز. الماسح النشط: </value>
   </data>
+  <data name="PrintButton.Label" xml:space="preserve">
+    <value>طباعة</value>
+  </data>
+  <data name="Status_PrintLoading" xml:space="preserve">
+    <value>جارٍ تجهيز الصفحات للطباعة...</value>
+  </data>
+  <data name="Status_PrintSent" xml:space="preserve">
+    <value>تم إرسال المستند إلى الطابعة.</value>
+  </data>
+  <data name="Status_PrintFailed" xml:space="preserve">
+    <value>تعذّرت طباعة المستند: </value>
+  </data>
 </root>
