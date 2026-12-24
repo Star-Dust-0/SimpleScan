@@ -165,7 +165,7 @@
 
                         <Button x:Name="ScanButton" Height="34" MinWidth="0" HorizontalAlignment="Stretch"
                                 HorizontalContentAlignment="Center"
-                                Style="{StaticResource AccentButtonStyle}" Click="OnSplitScanClick"
+                                Style="{StaticResource AccentButtonStyle}" Click="OnScanClick"
                                 AutomationProperties.Name="Scan">
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <FontIcon Glyph="&#xE7F4;" FontSize="14"/>

@@ -268,9 +268,6 @@ public sealed partial class ScanPage : Page
 
     private async void OnScanClick(object sender, RoutedEventArgs e) => await RunScanAsync();
 
-    /// <summary>The SplitButton's main click has its own event args; it scans like the button does.</summary>
-    private void OnSplitScanClick(SplitButton sender, SplitButtonClickEventArgs args) => _ = RunScanAsync();
-
     private async void OnPreviewScanClick(object sender, RoutedEventArgs e)
     {
         if (VM == null) return;
