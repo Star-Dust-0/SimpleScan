@@ -150,7 +150,7 @@
                 </Grid.ColumnDefinitions>
 
                 <SplitButton x:Name="ScanSplitButton" HorizontalAlignment="Stretch" Height="34"
-                             Style="{StaticResource AccentButtonStyle}" Click="OnScanClick">
+                             Style="{StaticResource AccentButtonStyle}" Click="OnSplitScanClick">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <FontIcon Glyph="&#xE7F4;" FontSize="14"/>
                         <TextBlock x:Uid="ScanButton" Text="Scan"/>
