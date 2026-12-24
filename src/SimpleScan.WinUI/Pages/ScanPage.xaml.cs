@@ -662,9 +662,10 @@ public sealed partial class ScanPage : Page
         CopyTextButton.IsEnabled = hasPages && !VM.IsBusy;
         ShareButton.IsEnabled = hasPages && !VM.IsBusy;
         PrintButton.IsEnabled = hasPages && !VM.IsBusy;
-        ScanSplitButton.IsEnabled = VM.CanScan && VM.SelectedScanner != null;
-        EmptyScanButton.IsEnabled = VM.CanScan && VM.SelectedScanner != null;
-        AddPageButton.IsEnabled = VM.CanScan && VM.SelectedScanner != null;
+        ScanButton.IsEnabled = VM.CanStartScan;
+        ScanOptionsButton.IsEnabled = VM.CanStartScan;
+        EmptyScanButton.IsEnabled = VM.CanStartScan;
+        AddPageButton.IsEnabled = VM.CanStartScan;
         CancelButton.Visibility = VM.IsScanning ? Visibility.Visible : Visibility.Collapsed;
         RefreshScannersButton.IsEnabled = !VM.IsBusy;
 

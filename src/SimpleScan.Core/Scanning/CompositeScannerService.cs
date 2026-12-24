@@ -15,6 +15,9 @@ public sealed class CompositeScannerService : IScannerService, IDisposable
     private readonly SemaphoreSlim _discoveryGate = new(1, 1);
     private bool _discovered;
 
+    /// <summary>The stand-in device the screenshot job asks for, so the ready state can be photographed.</summary>
+    private const string DemoScannerId = "demo-scanner";
+
     public event EventHandler? DevicesChanged;
 
     public CompositeScannerService()
@@ -57,6 +60,15 @@ public sealed class CompositeScannerService : IScannerService, IDisposable
         catch
         {
             // A machine without WIA automation keeps the native list.
+        }
+
+        // The UI screenshot job runs where there is no scanner. SIMPLESCAN_DEMO_SCANNER=<name> adds a
+        // stand-in device so the window can be photographed with a scanner picked. It is not a scan
+        // target: pressing Scan with it picked reaches no hardware and reports the failure.
+        string demo = Environment.GetEnvironmentVariable("SIMPLESCAN_DEMO_SCANNER") ?? string.Empty;
+        if (demo.Length > 0 && !devices.Any(d => string.Equals(d.Id, DemoScannerId, StringComparison.OrdinalIgnoreCase)))
+        {
+            devices.Add(new ScannerDevice(DemoScannerId, demo, "SimpleScan", "Stand-in device for screenshots"));
         }
 
         _discovered = true;

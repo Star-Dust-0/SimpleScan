@@ -1,7 +1,8 @@
 name: UI screenshots
 
-# Verification only: builds the app and captures the window in light, dark and Arabic (RTL) so the
-# redesign can be checked as pixels instead of a promise. It never publishes anything.
+# Verification only: builds the app and captures the window in light, dark and Arabic (RTL), plus
+# the pinned scan bar at three window heights, so the workspace can be checked as pixels instead of
+# a promise. It never publishes anything.
 on:
   workflow_dispatch:
     inputs:
@@ -14,7 +15,7 @@ permissions:
 
 jobs:
   screenshots:
-    name: Capture light, dark and Arabic
+    name: Capture light, dark, Arabic and three window heights
     runs-on: windows-latest
 
     steps:
@@ -40,13 +41,23 @@ jobs:
           /p:Configuration=Release /p:Platform=x64 /p:RuntimeIdentifier=win-x64
           /p:SelfContained=true /p:WindowsAppSDKSelfContained=true
 
-      - name: Capture the window in each theme and language
+      - name: Capture the window in each theme, language and height
         shell: pwsh
         run: |
           $build = (Resolve-Path "src/SimpleScan.WinUI/bin/x64/Release/net8.0-windows10.0.19041.0/win-x64").Path
           $settingsFolder = Join-Path $env:APPDATA 'SimpleScan'
           New-Item -ItemType Directory -Force $settingsFolder | Out-Null
           New-Item -ItemType Directory -Force shots | Out-Null
+
+          Add-Type -AssemblyName System.Drawing, System.Windows.Forms
+          Add-Type @"
+          using System;
+          using System.Runtime.InteropServices;
+          public class SimpleScanWin32 {
+            [DllImport("user32.dll", SetLastError = true)]
+            public static extern bool MoveWindow(IntPtr hWnd, int X, int Y, int nWidth, int nHeight, bool bRepaint);
+          }
+          "@
 
           function Set-Settings([string]$theme, [string]$language) {
             $settings = @{
@@ -59,7 +70,16 @@ jobs:
             Set-Content -Path (Join-Path $settingsFolder 'settings.json') -Value $settings -Encoding utf8
           }
 
-          function Capture([string]$name) {
+          # A stand-in scanner, so the ready state (accent Scan button enabled) can be photographed on a
+          # machine that has no scanner. Off unless this job turns it on.
+          function Use-DemoScanner([bool]$on) {
+            if ($on) { $env:SIMPLESCAN_DEMO_SCANNER = 'SimpleScan demo scanner' }
+            else { Remove-Item Env:SIMPLESCAN_DEMO_SCANNER -ErrorAction SilentlyContinue }
+          }
+
+          # Captures the whole screen after resizing the window to $width x $height, then reports the size
+          # the window actually got so a clamped request is visible in the log.
+          function Capture([string]$name, [int]$width, [int]$height) {
             $process = Start-Process "$build/SimpleScan.exe" -PassThru
             Start-Sleep -Seconds 14
             $process.Refresh()
@@ -68,7 +88,12 @@ jobs:
               throw "SimpleScan exited at launch ($($process.ExitCode))"
             }
 
-            Add-Type -AssemblyName System.Drawing, System.Windows.Forms
+            if ($width -gt 0) {
+              [SimpleScanWin32]::MoveWindow($process.MainWindowHandle, 24, 24, $width, $height, $true) | Out-Null
+              Start-Sleep -Seconds 3
+              $process.Refresh()
+            }
+
             $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
             $bitmap = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
             $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
@@ -76,21 +101,34 @@ jobs:
             $bitmap.Save((Join-Path $PWD "shots/$name.png"))
             $graphics.Dispose(); $bitmap.Dispose()
 
+            Write-Host "$name requested $width x $height"
             Stop-Process -Id $process.Id -Force
             Start-Sleep -Seconds 3
           }
 
+          Use-DemoScanner $false
           Set-Settings 'light' 'en'
-          Capture '01-light-english'
+          Capture '01-light-english' 0 0
 
           Set-Settings 'dark' 'en'
-          Capture '02-dark-english'
+          Capture '02-dark-english' 0 0
 
           Set-Settings 'dark' 'ar'
-          Capture '03-dark-arabic'
+          Capture '03-dark-arabic' 0 0
 
           Set-Settings 'light' 'ar'
-          Capture '04-light-arabic'
+          Capture '04-light-arabic' 0 0
+
+          # The ready state with a scanner picked, at a large, a medium and a small window. The small one
+          # asks for less than the window minimum on purpose: the bar has to stay whole either way.
+          Use-DemoScanner $true
+          Set-Settings 'light' 'en'
+          Capture '05-light-english-ready-large' 960 700
+          Capture '06-light-english-ready-medium' 900 620
+          Capture '07-light-english-ready-small' 900 470
+
+          Set-Settings 'dark' 'ar'
+          Capture '08-dark-arabic-ready-small' 900 470
 
           Get-ChildItem shots | Select-Object Name, Length | Format-Table | Out-String | Write-Host
 

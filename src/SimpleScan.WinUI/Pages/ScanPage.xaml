@@ -35,7 +35,9 @@
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <!-- MinHeight 0 lets the rail give up its height first, so the bar below stays put
+                 however short the window gets. -->
+            <ScrollViewer Grid.Row="0" MinHeight="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel Spacing="12">
 
                     <Border Style="{StaticResource CardPanel}">
@@ -143,41 +145,60 @@
                 </StackPanel>
             </ScrollViewer>
 
-            <Grid Grid.Row="1" ColumnSpacing="8">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
+            <!-- The action bar is pinned under the rail: the cards above it are what scrolls. -->
+            <Border Grid.Row="1" Padding="0,10,0,0" Margin="0,-2,0,0"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,1,0,0">
+                <Grid ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
 
-                <!-- A SplitButton is not a Button, so the accent is set from the theme brushes instead
-                     of the Button style. -->
-                <SplitButton x:Name="ScanSplitButton" HorizontalAlignment="Stretch" Height="34"
-                             Background="{ThemeResource AccentFillColorDefaultBrush}"
-                             Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
-                             Click="OnSplitScanClick">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE7F4;" FontSize="14"/>
-                        <TextBlock x:Uid="ScanButton" Text="Scan"/>
-                    </StackPanel>
-                    <SplitButton.Flyout>
-                        <MenuFlyout Placement="Top">
-                            <MenuFlyoutItem x:Name="PreviewScanItem" x:Uid="PreviewScanItem" Text="Preview scan" Click="OnPreviewScanClick">
-                                <MenuFlyoutItem.Icon>
-                                    <FontIcon Glyph="&#xE7B3;"/>
-                                </MenuFlyoutItem.Icon>
-                            </MenuFlyoutItem>
-                            <MenuFlyoutItem x:Name="FeederScanItem" x:Uid="FeederScanItem" Text="Scan from feeder" Click="OnScanFeederClick">
-                                <MenuFlyoutItem.Icon>
-                                    <FontIcon Glyph="&#xE8A5;"/>
-                                </MenuFlyoutItem.Icon>
-                            </MenuFlyoutItem>
-                        </MenuFlyout>
-                    </SplitButton.Flyout>
-                </SplitButton>
+                    <!-- Two accent buttons instead of a SplitButton: the accent style is the one that
+                         keeps its contrast in light and dark and shows a disabled state that reads as
+                         disabled rather than as a missing button. -->
+                    <Grid ColumnSpacing="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
 
-                <Button x:Name="CancelButton" Grid.Column="1" Content="Cancel" Height="34" Visibility="Collapsed"
-                        Click="OnCancelScanClick" ToolTipService.ToolTip="Stop waiting for this scan"/>
-            </Grid>
+                        <Button x:Name="ScanButton" Height="34" MinWidth="0" HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Center"
+                                Style="{StaticResource AccentButtonStyle}" Click="OnSplitScanClick"
+                                AutomationProperties.Name="Scan">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE7F4;" FontSize="14"/>
+                                <TextBlock x:Uid="ScanButton" Text="Scan"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Button x:Name="ScanOptionsButton" Grid.Column="1" Height="34" Width="34" Padding="0"
+                                Style="{StaticResource AccentButtonStyle}"
+                                ToolTipService.ToolTip="More scan options"
+                                AutomationProperties.Name="More scan options">
+                            <FontIcon Glyph="&#xE70D;" FontSize="10"/>
+                            <Button.Flyout>
+                                <MenuFlyout Placement="Top">
+                                    <MenuFlyoutItem x:Name="PreviewScanItem" x:Uid="PreviewScanItem" Text="Preview scan" Click="OnPreviewScanClick">
+                                        <MenuFlyoutItem.Icon>
+                                            <FontIcon Glyph="&#xE7B3;"/>
+                                        </MenuFlyoutItem.Icon>
+                                    </MenuFlyoutItem>
+                                    <MenuFlyoutItem x:Name="FeederScanItem" x:Uid="FeederScanItem" Text="Scan from feeder" Click="OnScanFeederClick">
+                                        <MenuFlyoutItem.Icon>
+                                            <FontIcon Glyph="&#xE8A5;"/>
+                                        </MenuFlyoutItem.Icon>
+                                    </MenuFlyoutItem>
+                                </MenuFlyout>
+                            </Button.Flyout>
+                        </Button>
+                    </Grid>
+
+                    <Button x:Name="CancelButton" Grid.Column="1" Content="Cancel" Height="34" Visibility="Collapsed"
+                            Click="OnCancelScanClick" ToolTipService.ToolTip="Stop waiting for this scan"/>
+                </Grid>
+            </Border>
         </Grid>
 
         <!-- Right workspace: document actions on top, the page in the middle, the strip below. -->

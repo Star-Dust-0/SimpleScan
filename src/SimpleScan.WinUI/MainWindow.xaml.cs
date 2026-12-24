@@ -78,6 +78,14 @@ public sealed partial class MainWindow : Window
 
         SizeAndCenterWindow();
 
+        // The rail's action bar is pinned under the settings, so the window is not allowed to shrink
+        // past the point where the bar and the window controls around it still fit.
+        if (AppWindow.Presenter is OverlappedPresenter presenter)
+        {
+            presenter.PreferredMinimumWidth = 900;
+            presenter.PreferredMinimumHeight = 560;
+        }
+
         VM.PropertyChanged += OnViewModelPropertyChanged;
         ContentFrame.Navigated += OnFrameNavigated;
         RootGrid.Loaded += OnRootLoaded;

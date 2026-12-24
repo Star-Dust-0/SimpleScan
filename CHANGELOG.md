@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.1
+
+- **Fixed: the Scan button.** It was a split button painted with the accent brushes by hand, and the accent fill did not survive the control's own states: in dark mode it drew as a near-black bar with dim text, which read as a disabled or half-drawn button even with a scanner picked. Scan is now a normal accent button next to a small options button, so it keeps its contrast in light and dark and looks disabled only when it is.
+- **Fixed: the Scan button's enabled state.** Whether a scan can start is now one rule in one place, a scanner is picked and nothing else is running, and the button, the empty-state Scan now button and the add-page button all read it.
+- **The scan bar stays put.** The cards above it scroll, the bar does not, so a short window loses settings to scrolling instead of cutting the Scan button. The window also has a minimum size now, so the bar and the status line always have room.
+
 ## 2.0.0
 
 - **A new window.** Windows draws the caption buttons itself again, so Snap Layouts, the close hover and right-to-left mirroring are the real ones instead of a redrawn copy. The workspace and Settings are two pages: Back returns to the document.

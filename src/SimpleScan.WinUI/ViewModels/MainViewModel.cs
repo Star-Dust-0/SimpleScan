@@ -142,7 +142,11 @@ public sealed class MainViewModel : INotifyPropertyChanged
         get => _isBusy;
         set
         {
-            if (SetField(ref _isBusy, value)) OnPropertyChanged(nameof(CanScan));
+            if (SetField(ref _isBusy, value))
+            {
+                OnPropertyChanged(nameof(CanScan));
+                OnPropertyChanged(nameof(CanStartScan));
+            }
         }
     }
 
@@ -153,6 +157,13 @@ public sealed class MainViewModel : INotifyPropertyChanged
     }
 
     public bool CanScan => !IsBusy;
+
+    /// <summary>
+    /// Whether a scan can start now: a scanner is picked and nothing else is running. This is the
+    /// one rule the Scan button and the shortcuts both read, so the button cannot disagree with what
+    /// pressing it would do.
+    /// </summary>
+    public bool CanStartScan => !IsBusy && SelectedScanner != null;
 
     public string StatusMessage
     {
@@ -735,6 +746,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
             _selectedScanner = value;
             OnPropertyChanged(nameof(SelectedScanner));
             OnPropertyChanged(nameof(CanScan));
+            OnPropertyChanged(nameof(CanStartScan));
         }
 
         if (value == null) return;
