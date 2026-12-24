@@ -6,7 +6,7 @@ using Microsoft.UI.Xaml.Navigation;
 using SimpleScan.Core.Models;
 using SimpleScan.WinUI.Services;
 using SimpleScan.WinUI.ViewModels;
-using Windows.Globalization;
+
 using Windows.Storage.Pickers;
 using WinRT.Interop;
 
@@ -113,14 +113,7 @@ public sealed partial class SettingsPage : Page
         bool arabic = LanguageCombo.SelectedIndex == 1;
         VM.Language = arabic ? "ar" : "en";
 
-        try
-        {
-            ApplicationLanguages.PrimaryLanguageOverride = arabic ? "ar" : "en";
-        }
-        catch (Exception ex)
-        {
-            App.Log("The language could not be set: " + ex.Message);
-        }
+        Loc.SetLanguage(arabic ? "ar" : "en");
 
         if (MainWindow.Instance?.Content is FrameworkElement root)
         {

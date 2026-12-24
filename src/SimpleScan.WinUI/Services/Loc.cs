@@ -1,5 +1,5 @@
 using Microsoft.Windows.ApplicationModel.Resources;
-using Windows.Globalization;
+using Microsoft.Windows.Globalization;
 
 namespace SimpleScan.WinUI.Services;
 
@@ -64,7 +64,31 @@ public static class Loc
         }
     }
 
-    public static bool IsRightToLeft => ApplicationLanguages.PrimaryLanguageOverride.StartsWith("ar", StringComparison.OrdinalIgnoreCase);
+    private static string _language = "en";
+
+    /// <summary>The interface language the app is using: "en" or "ar".</summary>
+    public static string Language => _language;
+
+    /// <summary>
+    /// Sets the interface language. The Windows application language is what the resource files are
+    /// chosen by; it is remembered here as well so the layout direction never depends on a call that
+    /// can fail.
+    /// </summary>
+    public static void SetLanguage(string? language)
+    {
+        _language = string.Equals(language, "ar", StringComparison.OrdinalIgnoreCase) ? "ar" : "en";
+
+        try
+        {
+            ApplicationLanguages.PrimaryLanguageOverride = _language;
+        }
+        catch (Exception ex)
+        {
+            App.Log("The application language could not be set: " + ex.Message);
+        }
+    }
+
+    public static bool IsRightToLeft => string.Equals(_language, "ar", StringComparison.OrdinalIgnoreCase);
 
     public static Microsoft.UI.Xaml.FlowDirection Direction =>
         IsRightToLeft ? Microsoft.UI.Xaml.FlowDirection.RightToLeft : Microsoft.UI.Xaml.FlowDirection.LeftToRight;

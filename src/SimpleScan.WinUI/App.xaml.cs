@@ -1,6 +1,6 @@
 using Microsoft.UI.Xaml;
 using SimpleScan.Core.Configuration;
-using Windows.Globalization;
+using SimpleScan.WinUI.Services;
 
 namespace SimpleScan.WinUI;
 
@@ -48,9 +48,8 @@ public partial class App : Application
         try
         {
             var settings = new SettingsService().LoadSettings();
-            string language = string.Equals(settings.Language, "ar", StringComparison.OrdinalIgnoreCase) ? "ar" : "en";
-            ApplicationLanguages.PrimaryLanguageOverride = language;
-            Log("Interface language: " + language);
+            Loc.SetLanguage(settings.Language);
+            Log("Interface language: " + Loc.Language);
         }
         catch (Exception ex)
         {
