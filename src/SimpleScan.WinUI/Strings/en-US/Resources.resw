@@ -1,0 +1,414 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppTitle.Text" xml:space="preserve">
+    <value>SimpleScan</value>
+  </data>
+  <data name="ScannerHeader.Text" xml:space="preserve">
+    <value>Scanner</value>
+  </data>
+  <data name="ScanSettingsHeader.Text" xml:space="preserve">
+    <value>Scan settings</value>
+  </data>
+  <data name="SourceLabel.Text" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="ColorModeLabel.Text" xml:space="preserve">
+    <value>Color mode</value>
+  </data>
+  <data name="DpiLabel.Text" xml:space="preserve">
+    <value>Resolution (DPI)</value>
+  </data>
+  <data name="PageSizeLabel.Text" xml:space="preserve">
+    <value>Page size</value>
+  </data>
+  <data name="AdvancedHeader.Text" xml:space="preserve">
+    <value>Advanced settings</value>
+  </data>
+  <data name="ItemTypeLabel.Text" xml:space="preserve">
+    <value>Item type</value>
+  </data>
+  <data name="PageSidesLabel.Text" xml:space="preserve">
+    <value>Page sides</value>
+  </data>
+  <data name="OutputSizeLabel.Text" xml:space="preserve">
+    <value>Output PDF size</value>
+  </data>
+  <data name="OutputOrientationLabel.Text" xml:space="preserve">
+    <value>Output orientation</value>
+  </data>
+  <data name="ScanButton.Text" xml:space="preserve">
+    <value>Scan</value>
+  </data>
+  <data name="PreviewHeader.Text" xml:space="preserve">
+    <value>Preview</value>
+  </data>
+  <data name="EmptyTitle.Text" xml:space="preserve">
+    <value>No pages scanned yet</value>
+  </data>
+  <data name="EmptyBody.Text" xml:space="preserve">
+    <value>Place a document on the scanner glass or in the feeder, then scan a page.</value>
+  </data>
+  <data name="PagesHeader.Text" xml:space="preserve">
+    <value>Pages</value>
+  </data>
+  <data name="AddPageLabel.Text" xml:space="preserve">
+    <value>Add page</value>
+  </data>
+  <data name="SettingsTitle.Text" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="AppearanceHeader.Text" xml:space="preserve">
+    <value>Appearance and language</value>
+  </data>
+  <data name="ThemeCard.Header" xml:space="preserve">
+    <value>App theme</value>
+  </data>
+  <data name="ThemeCard.Description" xml:space="preserve">
+    <value>Match Windows, or keep the app light or dark.</value>
+  </data>
+  <data name="Theme_System.Content" xml:space="preserve">
+    <value>Match Windows</value>
+  </data>
+  <data name="Theme_Light.Content" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="Theme_Dark.Content" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="BackdropCard.Header" xml:space="preserve">
+    <value>Window effect</value>
+  </data>
+  <data name="BackdropCard.Description" xml:space="preserve">
+    <value>Mica and Mica Alt tint the desktop behind the window; Acrylic blurs it.</value>
+  </data>
+  <data name="Backdrop_Mica.Content" xml:space="preserve">
+    <value>Mica</value>
+  </data>
+  <data name="Backdrop_MicaAlt.Content" xml:space="preserve">
+    <value>Mica Alt</value>
+  </data>
+  <data name="Backdrop_Acrylic.Content" xml:space="preserve">
+    <value>Acrylic</value>
+  </data>
+  <data name="LanguageCard.Header" xml:space="preserve">
+    <value>Interface language</value>
+  </data>
+  <data name="LanguageCard.Description" xml:space="preserve">
+    <value>English or Arabic. The window mirrors right to left in Arabic, and a change applies after a restart.</value>
+  </data>
+  <data name="Language_English.Content" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="Language_Arabic.Content" xml:space="preserve">
+    <value>العربية</value>
+  </data>
+  <data name="SaveHeader.Text" xml:space="preserve">
+    <value>Save and export</value>
+  </data>
+  <data name="SaveFolderCard.Header" xml:space="preserve">
+    <value>Default save folder</value>
+  </data>
+  <data name="SaveFolderCard.Description" xml:space="preserve">
+    <value>Every export starts here.</value>
+  </data>
+  <data name="BrowseButton.Content" xml:space="preserve">
+    <value>Browse</value>
+  </data>
+  <data name="OpenFolderLink.Content" xml:space="preserve">
+    <value>Open folder</value>
+  </data>
+  <data name="AskSaveCard.Header" xml:space="preserve">
+    <value>Ask where to save each time</value>
+  </data>
+  <data name="AskSaveCard.Description" xml:space="preserve">
+    <value>Off means every export goes straight to the default folder.</value>
+  </data>
+  <data name="ImageFormatCard.Header" xml:space="preserve">
+    <value>Default image format</value>
+  </data>
+  <data name="ImageFormatCard.Description" xml:space="preserve">
+    <value>Used by Save as images and Save this page.</value>
+  </data>
+  <data name="JpegQualityCard.Header" xml:space="preserve">
+    <value>JPEG quality</value>
+  </data>
+  <data name="JpegQualityCard.Description" xml:space="preserve">
+    <value>Higher keeps more detail and makes bigger files.</value>
+  </data>
+  <data name="OcrHeader.Text" xml:space="preserve">
+    <value>Text recognition</value>
+  </data>
+  <data name="OcrLanguageCard.Header" xml:space="preserve">
+    <value>Text recognition language</value>
+  </data>
+  <data name="OcrLanguageCard.Description" xml:space="preserve">
+    <value>Only languages installed in Windows are listed.</value>
+  </data>
+  <data name="OcrInstallCard.Header" xml:space="preserve">
+    <value>Add Windows OCR languages</value>
+  </data>
+  <data name="OcrInstallCard.Description" xml:space="preserve">
+    <value>Opens the Windows page where a language pack with OCR can be added.</value>
+  </data>
+  <data name="OpenWindowsSettingsButton.Content" xml:space="preserve">
+    <value>Open Windows settings</value>
+  </data>
+  <data name="ScannersHeader.Text" xml:space="preserve">
+    <value>Scanners</value>
+  </data>
+  <data name="ScannersExpander.Header" xml:space="preserve">
+    <value>Scanners</value>
+  </data>
+  <data name="ScannersExpander.Description" xml:space="preserve">
+    <value>Show or hide a scanner, choose the default, and set the order of the list.</value>
+  </data>
+  <data name="UpdatesHeader.Text" xml:space="preserve">
+    <value>Updates and about</value>
+  </data>
+  <data name="VersionCard.Header" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="VersionCard.Description" xml:space="preserve">
+    <value>SimpleScan for Windows, MIT License.</value>
+  </data>
+  <data name="AutoUpdateCard.Header" xml:space="preserve">
+    <value>Automatically check for updates</value>
+  </data>
+  <data name="AutoUpdateCard.Description" xml:space="preserve">
+    <value>Checks shortly after launch and then every six hours.</value>
+  </data>
+  <data name="CheckUpdateCard.Header" xml:space="preserve">
+    <value>Updates</value>
+  </data>
+  <data name="CheckUpdateCard.Description" xml:space="preserve">
+    <value>Downloads the release installer and checks it against the published SHA-256 before it runs.</value>
+  </data>
+  <data name="CheckUpdatesButton.Content" xml:space="preserve">
+    <value>Check for updates</value>
+  </data>
+  <data name="LicenseCard.Header" xml:space="preserve">
+    <value>SimpleScan</value>
+  </data>
+  <data name="LicenseCard.Description" xml:space="preserve">
+    <value>Based on SimpleScan by Jorge (jorjanion). Licensed under the MIT License.</value>
+  </data>
+  <data name="RepositoryLink.Content" xml:space="preserve">
+    <value>Repository</value>
+  </data>
+  <data name="ReleasesLink.Content" xml:space="preserve">
+    <value>Releases</value>
+  </data>
+  <data name="UpstreamLink.Content" xml:space="preserve">
+    <value>Upstream</value>
+  </data>
+  <data name="InstinctLink.Content" xml:space="preserve">
+    <value>Instinct</value>
+  </data>
+  <data name="Source_Flatbed" xml:space="preserve">
+    <value>Flatbed</value>
+  </data>
+  <data name="Source_Feeder" xml:space="preserve">
+    <value>Document feeder</value>
+  </data>
+  <data name="PageSize_A4" xml:space="preserve">
+    <value>A4</value>
+  </data>
+  <data name="PageSize_Letter" xml:space="preserve">
+    <value>Letter</value>
+  </data>
+  <data name="PageSize_Legal" xml:space="preserve">
+    <value>Legal</value>
+  </data>
+  <data name="PageSize_Auto" xml:space="preserve">
+    <value>Auto</value>
+  </data>
+  <data name="ItemType_Document" xml:space="preserve">
+    <value>Document</value>
+  </data>
+  <data name="ItemType_Text" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="ItemType_Photo" xml:space="preserve">
+    <value>Photo</value>
+  </data>
+  <data name="Sides_One" xml:space="preserve">
+    <value>1-sided</value>
+  </data>
+  <data name="Sides_Two" xml:space="preserve">
+    <value>2-sided</value>
+  </data>
+  <data name="OutputSize_Same" xml:space="preserve">
+    <value>Same as input</value>
+  </data>
+  <data name="Orientation_Portrait" xml:space="preserve">
+    <value>Portrait</value>
+  </data>
+  <data name="Orientation_Landscape" xml:space="preserve">
+    <value>Landscape</value>
+  </data>
+  <data name="ColorMode_Color" xml:space="preserve">
+    <value>Color</value>
+  </data>
+  <data name="ColorMode_Grayscale" xml:space="preserve">
+    <value>Grayscale</value>
+  </data>
+  <data name="ColorMode_BlackAndWhite" xml:space="preserve">
+    <value>Black &amp; white</value>
+  </data>
+  <data name="Common_OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Common_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Common_Later" xml:space="preserve">
+    <value>Later</value>
+  </data>
+  <data name="Notice_Error" xml:space="preserve">
+    <value>Something went wrong</value>
+  </data>
+  <data name="Notice_Warning" xml:space="preserve">
+    <value>Warning</value>
+  </data>
+  <data name="Notice_Done" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="Notice_Notice" xml:space="preserve">
+    <value>Notice</value>
+  </data>
+  <data name="Status_ScanStartFailed" xml:space="preserve">
+    <value>Could not start scanning: </value>
+  </data>
+  <data name="Status_NoFeeder" xml:space="preserve">
+    <value>This scanner does not offer a document feeder.</value>
+  </data>
+  <data name="Status_NoPages" xml:space="preserve">
+    <value>No pages</value>
+  </data>
+  <data name="Status_PageOf" xml:space="preserve">
+    <value>Page {0} of {1}</value>
+  </data>
+  <data name="Status_PageCount" xml:space="preserve">
+    <value>{0} pages</value>
+  </data>
+  <data name="Status_NoPagesYet" xml:space="preserve">
+    <value>No pages yet</value>
+  </data>
+  <data name="Status_NoText" xml:space="preserve">
+    <value>No recognized text yet. Turn on text recognition and scan a page first.</value>
+  </data>
+  <data name="Status_TextCopied" xml:space="preserve">
+    <value>Recognized text copied to the clipboard.</value>
+  </data>
+  <data name="Status_CopyFailed" xml:space="preserve">
+    <value>Could not copy the text: </value>
+  </data>
+  <data name="Status_PdfFailed" xml:space="preserve">
+    <value>Could not save the PDF: </value>
+  </data>
+  <data name="Status_ImagesFailed" xml:space="preserve">
+    <value>Could not save the images: </value>
+  </data>
+  <data name="Status_RotateFailed" xml:space="preserve">
+    <value>Could not rotate the page: </value>
+  </data>
+  <data name="Status_ShareFailed" xml:space="preserve">
+    <value>Windows did not open the share sheet. The PDF is saved at: </value>
+  </data>
+  <data name="Status_ShareError" xml:space="preserve">
+    <value>Could not share the document: </value>
+  </data>
+  <data name="Status_PrintFailed" xml:space="preserve">
+    <value>Windows did not open the print dialog.</value>
+  </data>
+  <data name="Status_FolderFailed" xml:space="preserve">
+    <value>Could not choose the folder: </value>
+  </data>
+  <data name="Status_FolderOpenFailed" xml:space="preserve">
+    <value>Windows did not open the folder. It is: </value>
+  </data>
+  <data name="Status_SettingsOpenFailed" xml:space="preserve">
+    <value>Could not open Windows settings: </value>
+  </data>
+  <data name="Status_LanguageChanged" xml:space="preserve">
+    <value>The language is saved. Restart SimpleScan to see every label in it.</value>
+  </data>
+  <data name="Dialog_PdfSaved" xml:space="preserve">
+    <value>PDF saved</value>
+  </data>
+  <data name="Dialog_SavedTo" xml:space="preserve">
+    <value>The document was saved to:</value>
+  </data>
+  <data name="Dialog_ImagesSaved" xml:space="preserve">
+    <value>Images saved</value>
+  </data>
+  <data name="Dialog_ImagesSavedTo" xml:space="preserve">
+    <value> saved to:</value>
+  </data>
+  <data name="Dialog_ChooseImageFolder" xml:space="preserve">
+    <value>Choose a folder for the scanned images</value>
+  </data>
+  <data name="Dialog_ClearTitle" xml:space="preserve">
+    <value>Clear document</value>
+  </data>
+  <data name="Dialog_ClearBody" xml:space="preserve">
+    <value>Remove all scanned pages from this document? This cannot be undone.</value>
+  </data>
+  <data name="Dialog_ClearConfirm" xml:space="preserve">
+    <value>Clear document</value>
+  </data>
+  <data name="Update_NotChecked" xml:space="preserve">
+    <value>Not checked yet.</value>
+  </data>
+  <data name="Update_Checking" xml:space="preserve">
+    <value>Checking...</value>
+  </data>
+  <data name="Update_UpToDate" xml:space="preserve">
+    <value>You are on the latest version ({0}).</value>
+  </data>
+  <data name="Update_UpToDateChecked" xml:space="preserve">
+    <value>Checked {0}. You are on the latest version ({1}).</value>
+  </data>
+  <data name="Update_Available" xml:space="preserve">
+    <value>Version {0} is available.</value>
+  </data>
+  <data name="Update_AvailableNoInstaller" xml:space="preserve">
+    <value>Version {0} is available. This release has no installer, so download it from the releases page.</value>
+  </data>
+  <data name="Update_Button" xml:space="preserve">
+    <value>Update to {0}</value>
+  </data>
+  <data name="Update_DownloadFailed" xml:space="preserve">
+    <value>The update could not be downloaded.</value>
+  </data>
+  <data name="Update_Verified" xml:space="preserve">
+    <value>Version {0} is downloaded and matches its published checksum.</value>
+  </data>
+  <data name="Update_ReadyToInstall" xml:space="preserve">
+    <value>Version {0} is downloaded and ready to install.</value>
+  </data>
+  <data name="Update_InstallTitle" xml:space="preserve">
+    <value>Install SimpleScan {0}?</value>
+  </data>
+  <data name="Update_InstallBody" xml:space="preserve">
+    <value>The installer runs now and SimpleScan closes so its files can be replaced. Your settings and your saved scans stay where they are.</value>
+  </data>
+  <data name="Update_InstallNow" xml:space="preserve">
+    <value>Install and restart</value>
+  </data>
+  <data name="Update_InstallFailed" xml:space="preserve">
+    <value>The installer could not be started: </value>
+  </data>
+</root>

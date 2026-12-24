@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="SimpleScan.WinUI.Pages.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:CommunityToolkit.WinUI.Controls"
+    Background="Transparent">
+
+    <ScrollViewer Padding="24,8,24,24" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="6" MaxWidth="980" HorizontalAlignment="Left">
+
+            <TextBlock x:Uid="SettingsTitle" Text="Settings" Style="{StaticResource TitleTextBlockStyle}" Margin="0,4,0,12"/>
+
+            <!-- Appearance and language -->
+            <TextBlock x:Uid="AppearanceHeader" Text="Appearance and language"
+                       Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,8,0,4"/>
+
+            <controls:SettingsCard x:Uid="ThemeCard" Header="App theme"
+                                   Description="Match Windows, or keep the app light or dark.">
+                <ComboBox x:Name="ThemeCombo" MinWidth="180" SelectionChanged="OnThemeChanged">
+                    <ComboBoxItem x:Uid="Theme_System" Content="Match Windows"/>
+                    <ComboBoxItem x:Uid="Theme_Light" Content="Light"/>
+                    <ComboBoxItem x:Uid="Theme_Dark" Content="Dark"/>
+                </ComboBox>
+            </controls:SettingsCard>
+
+            <controls:SettingsCard x:Uid="BackdropCard" Header="Window effect"
+                                   Description="Mica and Mica Alt tint the desktop behind the window; Acrylic blurs it.">
+                <ComboBox x:Name="BackdropCombo" MinWidth="180" SelectionChanged="OnBackdropChanged">
+                    <ComboBoxItem x:Uid="Backdrop_Mica" Content="Mica"/>
+                    <ComboBoxItem x:Uid="Backdrop_MicaAlt" Content="Mica Alt"/>
+                    <ComboBoxItem x:Uid="Backdrop_Acrylic" Content="Acrylic"/>
+                </ComboBox>
+            </controls:SettingsCard>
+
+            <controls:SettingsCard x:Uid="LanguageCard" Header="Interface language"
+                                   Description="English or Arabic. The window mirrors right to left in Arabic, and a change applies after a restart.">
+                <ComboBox x:Name="LanguageCombo" MinWidth="180" SelectionChanged="OnLanguageChanged">
+                    <ComboBoxItem x:Uid="Language_English" Content="English"/>
+                    <ComboBoxItem x:Uid="Language_Arabic" Content="العربية"/>
+                </ComboBox>
+            </controls:SettingsCard>
+
+            <!-- Save and export -->
+            <TextBlock x:Uid="SaveHeader" Text="Save and export"
+                       Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,16,0,4"/>
+
+            <controls:SettingsCard x:Uid="SaveFolderCard" Header="Default save folder"
+                                   Description="Every export starts here.">
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <TextBlock x:Name="SaveFolderText" Text="{Binding DefaultSaveDirectoryDisplay}"
+                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="320"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    <Button x:Uid="BrowseButton" Content="Browse" Click="OnBrowseFolderClick"/>
+                    <HyperlinkButton x:Uid="OpenFolderLink" Content="Open folder" Click="OnOpenFolderClick" Padding="4,0"/>
+                </StackPanel>
+            </controls:SettingsCard>
+
+            <controls:SettingsCard x:Uid="AskSaveCard" Header="Ask where to save each time"
+                                   Description="Off means every export goes straight to the default folder.">
+                <ToggleSwitch IsOn="{Binding PromptSaveLocation, Mode=TwoWay}"/>
+            </controls:SettingsCard>
+
+            <controls:SettingsCard x:Uid="ImageFormatCard" Header="Default image format"
+                                   Description="Used by Save as images and Save this page.">
+                <ComboBox x:Name="ImageFormatCombo" MinWidth="140" SelectionChanged="OnImageFormatChanged">
+                    <ComboBoxItem Content="JPG"/>
+                    <ComboBoxItem Content="PNG"/>
+                </ComboBox>
+            </controls:SettingsCard>
+
+            <controls:SettingsCard x:Uid="JpegQualityCard" Header="JPEG quality"
+                                   Description="Higher keeps more detail and makes bigger files.">
+                <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                    <Slider x:Name="JpegQualitySlider" MinWidth="200" Minimum="40" Maximum="100"
+                            StepFrequency="1" TickFrequency="10" ValueChanged="OnJpegQualityChanged"/>
+                    <TextBlock x:Name="JpegQualityText" VerticalAlignment="Center" MinWidth="42"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                </StackPanel>
+            </controls:SettingsCard>
+
+            <!-- Text recognition -->
+            <TextBlock x:Uid="OcrHeader" Text="Text recognition"
+                       Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,16,0,4"/>
+
+            <controls:SettingsCard x:Uid="OcrLanguageCard" Header="Text recognition language"
+                                   Description="Only languages installed in Windows are listed.">
+                <ComboBox MinWidth="200" ItemsSource="{Binding OcrLanguages}"
+                          SelectedItem="{Binding SelectedOcrLanguage, Mode=TwoWay}"
+                          PlaceholderText="No OCR language installed"/>
+            </controls:SettingsCard>
+
+            <controls:SettingsCard x:Uid="OcrInstallCard" Header="Add Windows OCR languages"
+                                   Description="Opens the Windows page where a language pack with OCR can be added.">
+                <Button x:Uid="OpenWindowsSettingsButton" Content="Open Windows settings" Click="OnOpenOcrSettingsClick"/>
+            </controls:SettingsCard>
+
+            <!-- Scanners -->
+            <TextBlock x:Uid="ScannersHeader" Text="Scanners"
+                       Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,16,0,4"/>
+
+            <controls:SettingsExpander x:Uid="ScannersExpander" Header="Scanners"
+                                       Description="Show or hide a scanner, choose the default, and set the order of the list.">
+                <ItemsControl ItemsSource="{Binding ScannerSettings}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid ColumnSpacing="8" Margin="0,4,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                <ToggleSwitch Grid.Column="1" MinWidth="0" Margin="0"
+                                              IsOn="{Binding Enabled, Mode=TwoWay}"
+                                              Toggled="OnScannerEnabledToggled" Tag="{Binding}"/>
+                                <RadioButton Grid.Column="2" MinWidth="0" GroupName="DefaultScannerGroup"
+                                             IsChecked="{Binding IsDefault, Mode=OneWay}"
+                                             Click="OnScannerDefaultClick" Tag="{Binding}"
+                                             ToolTipService.ToolTip="Default scanner"
+                                             AutomationProperties.Name="Default scanner"/>
+                                <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4">
+                                    <Button Padding="8,2" Click="OnScannerMoveUpClick" Tag="{Binding}"
+                                            ToolTipService.ToolTip="Move up" AutomationProperties.Name="Move up">
+                                        <FontIcon Glyph="&#xE70E;" FontSize="12"/>
+                                    </Button>
+                                    <Button Padding="8,2" Click="OnScannerMoveDownClick" Tag="{Binding}"
+                                            ToolTipService.ToolTip="Move down" AutomationProperties.Name="Move down">
+                                        <FontIcon Glyph="&#xE70D;" FontSize="12"/>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </controls:SettingsExpander>
+
+            <!-- Updates and about -->
+            <TextBlock x:Uid="UpdatesHeader" Text="Updates and about"
+                       Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,16,0,4"/>
+
+            <controls:SettingsCard x:Uid="VersionCard" Header="Version" Description="SimpleScan for Windows, MIT License.">
+                <TextBlock x:Name="VersionText" VerticalAlignment="Center"/>
+            </controls:SettingsCard>
+
+            <controls:SettingsCard x:Uid="AutoUpdateCard" Header="Automatically check for updates"
+                                   Description="Checks shortly after launch and then every six hours.">
+                <ToggleSwitch IsOn="{Binding AutoCheckUpdates, Mode=TwoWay}"/>
+            </controls:SettingsCard>
+
+            <controls:SettingsCard x:Uid="CheckUpdateCard" Header="Updates" Description="Downloads the release installer and checks it against the published SHA-256 before it runs.">
+                <StackPanel Spacing="8" VerticalAlignment="Center">
+                    <TextBlock x:Name="UpdateStatusText" TextWrapping="Wrap" MaxWidth="420"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button x:Name="CheckUpdatesButton" x:Uid="CheckUpdatesButton" Content="Check for updates" Click="OnCheckUpdatesClick"/>
+                        <Button x:Name="InstallUpdateButton" Visibility="Collapsed"
+                                Style="{StaticResource AccentButtonStyle}" Click="OnInstallUpdateClick"/>
+                    </StackPanel>
+                </StackPanel>
+            </controls:SettingsCard>
+
+            <controls:SettingsCard x:Uid="LicenseCard" Header="SimpleScan"
+                                   Description="Based on SimpleScan by Jorge (jorjanion). Licensed under the MIT License.">
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <HyperlinkButton x:Uid="RepositoryLink" Content="Repository" NavigateUri="https://github.com/Star-Dust-0/SimpleScan" Padding="4,0"/>
+                    <HyperlinkButton x:Uid="ReleasesLink" Content="Releases" NavigateUri="https://github.com/Star-Dust-0/SimpleScan/releases" Padding="4,0"/>
+                    <HyperlinkButton x:Uid="UpstreamLink" Content="Upstream" NavigateUri="https://github.com/jorjanion/SimpleScan" Padding="4,0"/>
+                    <HyperlinkButton x:Uid="InstinctLink" Content="Instinct" NavigateUri="https://instinct.com" Padding="4,0"/>
+                </StackPanel>
+            </controls:SettingsCard>
+
+            <TextBlock Text=" " Height="16"/>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

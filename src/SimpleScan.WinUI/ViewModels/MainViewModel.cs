@@ -50,6 +50,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private string _backdrop = "micaalt";
     private bool _autoCheckUpdates = true;
     private string _previewViewMode = "single";
+    private string _imageFormat = "jpg";
+    private int _jpegQuality = 90;
     private string _language = "en";
     private string _selectedOcrLanguage = "en-US";
     private bool _ocrAvailable = true;
@@ -347,6 +349,32 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
     }
 
+    /// <summary>Default format for Save as images: "jpg" or "png".</summary>
+    public string ImageFormat
+    {
+        get => _imageFormat;
+        set
+        {
+            string normalized = string.Equals(value, "png", StringComparison.OrdinalIgnoreCase) ? "png" : "jpg";
+            if (!SetField(ref _imageFormat, normalized)) return;
+            _settings.ImageFormat = normalized;
+            SaveSettings();
+        }
+    }
+
+    /// <summary>JPEG quality, 1-100.</summary>
+    public int JpegQuality
+    {
+        get => _jpegQuality;
+        set
+        {
+            int clamped = Math.Clamp(value, 1, 100);
+            if (!SetField(ref _jpegQuality, clamped)) return;
+            _settings.JpegQuality = clamped;
+            SaveSettings();
+        }
+    }
+
     public string PreviewViewMode
     {
         get => _previewViewMode;
@@ -435,6 +463,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
         _backdrop = _settings.Backdrop;
         _autoCheckUpdates = _settings.AutoCheckUpdates;
         _previewViewMode = NormalizeViewMode(_settings.PreviewViewMode);
+        _imageFormat = string.Equals(_settings.ImageFormat, "png", StringComparison.OrdinalIgnoreCase) ? "png" : "jpg";
+        _jpegQuality = Math.Clamp(_settings.JpegQuality, 1, 100);
         _language = string.IsNullOrWhiteSpace(_settings.Language) ? "en" : _settings.Language;
         _statusMessage = Localization.Translate("Looking for available scanners...", _language);
         _selectedOcrLanguage = _settings.OcrLanguage;
@@ -493,6 +523,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
 
         if (string.IsNullOrWhiteSpace(settings.OcrLanguage)) settings.OcrLanguage = "en-US";
+
+        settings.ImageFormat = string.Equals(settings.ImageFormat, "png", StringComparison.OrdinalIgnoreCase) ? "png" : "jpg";
+        settings.JpegQuality = Math.Clamp(settings.JpegQuality, 1, 100);
     }
 
     // Settings change on every keystroke-sized step (a combo box, a toggle); write them a
@@ -1156,8 +1189,10 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
     }
 
-    public async Task<IReadOnlyList<string>> SaveAsImagesAsync(string targetFolder)
+    public async Task<IReadOnlyList<string>> SaveAsImagesAsync(string targetFolder, ExportImageFormat? format = null)
     {
+        ExportImageFormat resolved = format
+            ?? (string.Equals(ImageFormat, "png", StringComparison.OrdinalIgnoreCase) ? ExportImageFormat.Png : ExportImageFormat.Jpeg);
         if (Pages.Count == 0) throw new InvalidOperationException("Scan at least one page first.");
 
         var models = Pages.Select(p => p.Model).ToList();
@@ -1166,7 +1201,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         try
         {
             var exported = await Task.Run(async () => await _imageExportService.ExportImagesAsync(
-                models, targetFolder, SuggestedImageBaseName(), ExportImageFormat.Jpeg, progress));
+                models, targetFolder, SuggestedImageBaseName(), resolved, progress, CancellationToken.None, JpegQuality));
 
             StatusMessage = $"Saved {exported.Count} images to {targetFolder}";
             return exported;

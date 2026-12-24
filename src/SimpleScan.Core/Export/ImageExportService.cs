@@ -12,7 +12,8 @@ public class ImageExportService : IImageExportService
         string baseFileName,
         ExportImageFormat format = ExportImageFormat.Jpeg,
         IProgress<string>? progress = null,
-        CancellationToken ct = default)
+        CancellationToken ct = default,
+        int jpegQuality = 90)
     {
         if (pages == null || pages.Count == 0)
         {
@@ -36,7 +37,7 @@ public class ImageExportService : IImageExportService
                 progress?.Report($"Saving image {i + 1} of {count}...");
 
                 var page = pages[i];
-                byte[] processedBytes = await page.GetRotatedImageAsync(page.RotationDegrees, ext, ct);
+                byte[] processedBytes = await page.GetRotatedImageAsync(page.RotationDegrees, ext, jpegQuality, ct);
 
                 string fileName = count == 1
                     ? $"{baseFileName}.{ext}"

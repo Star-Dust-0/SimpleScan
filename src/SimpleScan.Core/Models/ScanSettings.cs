@@ -68,6 +68,12 @@ public class ScanSettings
     /// <summary>Interface language: "ar" or "en".</summary>
     public string Language { get; set; } = "en";
 
+    /// <summary>Default image format for Save as images: "jpg" or "png".</summary>
+    public string ImageFormat { get; set; } = "jpg";
+
+    /// <summary>JPEG quality, 1-100. Higher keeps more detail and makes bigger files.</summary>
+    public int JpegQuality { get; set; } = 90;
+
     /// <summary>How the pages are shown: "single", "grid", "booklet" or "fit".</summary>
     public string PreviewViewMode { get; set; } = "single";
 

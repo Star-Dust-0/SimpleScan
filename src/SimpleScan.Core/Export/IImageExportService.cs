@@ -16,5 +16,6 @@ public interface IImageExportService
         string baseFileName,
         ExportImageFormat format = ExportImageFormat.Jpeg,
         IProgress<string>? progress = null,
-        CancellationToken ct = default);
+        CancellationToken ct = default,
+        int jpegQuality = 90);
 }

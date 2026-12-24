@@ -1,12 +1,11 @@
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Media;
 
 namespace SimpleScan.WinUI.Services;
 
 /// <summary>
-/// Arabic and English for the interface. The English text in the XAML is the key, so the two
-/// languages stay side by side in one place and a missing entry simply stays English.
+/// Arabic and English for the sentences the view model builds in code (status lines, page counts).
+/// The interface itself is translated through MRT Core in Strings\&lt;language&gt;\Resources.resw;
+/// this table covers text that is assembled at run time.
 /// </summary>
 public static class Localization
 {
@@ -23,83 +22,6 @@ public static class Localization
         if (string.IsNullOrWhiteSpace(text)) return text;
         if (IsArabic(language)) return ArabicText.TryGetValue(text, out var arabic) ? arabic : text;
         return EnglishText.TryGetValue(text, out var english) ? english : text;
-    }
-
-    /// <summary>Translates the words of an already built screen, in both directions.</summary>
-    public static void Apply(DependencyObject root, string? language)
-    {
-        foreach (var element in Descendants(root))
-        {
-            switch (element)
-            {
-                case TextBlock text when !string.IsNullOrWhiteSpace(text.Text) && text.GetBindingExpression(TextBlock.TextProperty) == null:
-                    text.Text = Translate(text.Text, language);
-                    break;
-                case Button button when button.Content is string buttonText:
-                    button.Content = Translate(buttonText, language);
-                    break;
-                case HyperlinkButton link when link.Content is string linkText:
-                    link.Content = Translate(linkText, language);
-                    break;
-                case CheckBox check when check.Content is string checkText:
-                    check.Content = Translate(checkText, language);
-                    break;
-                case ToggleSwitch toggle when toggle.Header is string header:
-                    toggle.Header = Translate(header, language);
-                    break;
-                case ComboBox combo:
-                    foreach (var item in combo.Items)
-                    {
-                        if (item is ComboBoxItem comboItem && comboItem.Content is string itemText)
-                            comboItem.Content = Translate(itemText, language);
-                    }
-                    break;
-            }
-        }
-    }
-
-    private static IEnumerable<DependencyObject> Descendants(DependencyObject root)
-    {
-        int count = VisualTreeHelper.GetChildrenCount(root);
-        if (count > 0)
-        {
-            for (int i = 0; i < count; i++)
-            {
-                var child = VisualTreeHelper.GetChild(root, i);
-                yield return child;
-                foreach (var nested in Descendants(child)) yield return nested;
-            }
-            yield break;
-        }
-
-        // A dialog that has not been shown yet has no visual tree, so read its declared content instead.
-        foreach (var element in DeclaredChildren(root))
-        {
-            yield return element;
-            foreach (var nested in Descendants(element)) yield return nested;
-        }
-    }
-
-    private static IEnumerable<DependencyObject> DeclaredChildren(DependencyObject root)
-    {
-        switch (root)
-        {
-            case Panel panel:
-                foreach (var child in panel.Children) yield return child;
-                break;
-            case Border border when border.Child != null:
-                yield return border.Child;
-                break;
-            case ContentControl content when content.Content is DependencyObject contentRoot:
-                yield return contentRoot;
-                break;
-            case ItemsControl items:
-                foreach (var item in items.Items)
-                {
-                    if (item is DependencyObject element) yield return element;
-                }
-                break;
-        }
     }
 
     private static readonly Dictionary<string, string> ArabicText = new(StringComparer.Ordinal)

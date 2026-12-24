@@ -1,4 +1,6 @@
 using Microsoft.UI.Xaml;
+using SimpleScan.Core.Configuration;
+using Windows.Globalization;
 
 namespace SimpleScan.WinUI;
 
@@ -23,6 +25,7 @@ public partial class App : Application
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
         Log("=== SimpleScan starting ===");
+        ApplySavedLanguage();
         try
         {
             _window = new MainWindow();
@@ -33,6 +36,25 @@ public partial class App : Application
         {
             Log(ex);
             throw;
+        }
+    }
+
+    /// <summary>
+    /// The interface language is the Windows application language, so it has to be set before the
+    /// first resource lookup: the XAML labels are resolved when the page is built.
+    /// </summary>
+    private static void ApplySavedLanguage()
+    {
+        try
+        {
+            var settings = new SettingsService().LoadSettings();
+            string language = string.Equals(settings.Language, "ar", StringComparison.OrdinalIgnoreCase) ? "ar" : "en";
+            ApplicationLanguages.PrimaryLanguageOverride = language;
+            Log("Interface language: " + language);
+        }
+        catch (Exception ex)
+        {
+            Log("The saved language could not be applied: " + ex.Message);
         }
     }
 

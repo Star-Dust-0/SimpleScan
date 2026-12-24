@@ -1,0 +1,414 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppTitle.Text" xml:space="preserve">
+    <value>SimpleScan</value>
+  </data>
+  <data name="ScannerHeader.Text" xml:space="preserve">
+    <value>الماسح الضوئي</value>
+  </data>
+  <data name="ScanSettingsHeader.Text" xml:space="preserve">
+    <value>إعدادات المسح</value>
+  </data>
+  <data name="SourceLabel.Text" xml:space="preserve">
+    <value>المصدر</value>
+  </data>
+  <data name="ColorModeLabel.Text" xml:space="preserve">
+    <value>وضع الألوان</value>
+  </data>
+  <data name="DpiLabel.Text" xml:space="preserve">
+    <value>الدقة (DPI)</value>
+  </data>
+  <data name="PageSizeLabel.Text" xml:space="preserve">
+    <value>مقاس الصفحة</value>
+  </data>
+  <data name="AdvancedHeader.Text" xml:space="preserve">
+    <value>إعدادات متقدمة</value>
+  </data>
+  <data name="ItemTypeLabel.Text" xml:space="preserve">
+    <value>نوع العنصر</value>
+  </data>
+  <data name="PageSidesLabel.Text" xml:space="preserve">
+    <value>أوجه الصفحة</value>
+  </data>
+  <data name="OutputSizeLabel.Text" xml:space="preserve">
+    <value>مقاس صفحة PDF</value>
+  </data>
+  <data name="OutputOrientationLabel.Text" xml:space="preserve">
+    <value>اتجاه الصفحة</value>
+  </data>
+  <data name="ScanButton.Text" xml:space="preserve">
+    <value>امسح</value>
+  </data>
+  <data name="PreviewHeader.Text" xml:space="preserve">
+    <value>المعاينة</value>
+  </data>
+  <data name="EmptyTitle.Text" xml:space="preserve">
+    <value>لم يتم مسح أي صفحة بعد</value>
+  </data>
+  <data name="EmptyBody.Text" xml:space="preserve">
+    <value>ضع المستند على زجاج الماسح أو في وحدة التغذية ثم امسح صفحة.</value>
+  </data>
+  <data name="PagesHeader.Text" xml:space="preserve">
+    <value>الصفحات</value>
+  </data>
+  <data name="AddPageLabel.Text" xml:space="preserve">
+    <value>إضافة صفحة</value>
+  </data>
+  <data name="SettingsTitle.Text" xml:space="preserve">
+    <value>الإعدادات</value>
+  </data>
+  <data name="AppearanceHeader.Text" xml:space="preserve">
+    <value>المظهر واللغة</value>
+  </data>
+  <data name="ThemeCard.Header" xml:space="preserve">
+    <value>مظهر التطبيق</value>
+  </data>
+  <data name="ThemeCard.Description" xml:space="preserve">
+    <value>حسب ويندوز، أو أبقِ التطبيق فاتحًا أو داكنًا.</value>
+  </data>
+  <data name="Theme_System.Content" xml:space="preserve">
+    <value>حسب ويندوز</value>
+  </data>
+  <data name="Theme_Light.Content" xml:space="preserve">
+    <value>فاتح</value>
+  </data>
+  <data name="Theme_Dark.Content" xml:space="preserve">
+    <value>داكن</value>
+  </data>
+  <data name="BackdropCard.Header" xml:space="preserve">
+    <value>تأثير النافذة</value>
+  </data>
+  <data name="BackdropCard.Description" xml:space="preserve">
+    <value>Mica وMica Alt يلوّنان سطح المكتب خلف النافذة، وAcrylic يضبّبه.</value>
+  </data>
+  <data name="Backdrop_Mica.Content" xml:space="preserve">
+    <value>Mica</value>
+  </data>
+  <data name="Backdrop_MicaAlt.Content" xml:space="preserve">
+    <value>Mica Alt</value>
+  </data>
+  <data name="Backdrop_Acrylic.Content" xml:space="preserve">
+    <value>Acrylic</value>
+  </data>
+  <data name="LanguageCard.Header" xml:space="preserve">
+    <value>لغة الواجهة</value>
+  </data>
+  <data name="LanguageCard.Description" xml:space="preserve">
+    <value>الإنجليزية أو العربية. الواجهة تنعكس من اليمين لليسار بالعربية، والتغيير يظهر بعد إعادة التشغيل.</value>
+  </data>
+  <data name="Language_English.Content" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="Language_Arabic.Content" xml:space="preserve">
+    <value>العربية</value>
+  </data>
+  <data name="SaveHeader.Text" xml:space="preserve">
+    <value>الحفظ والتصدير</value>
+  </data>
+  <data name="SaveFolderCard.Header" xml:space="preserve">
+    <value>مجلد الحفظ الافتراضي</value>
+  </data>
+  <data name="SaveFolderCard.Description" xml:space="preserve">
+    <value>كل تصدير يبدأ من هنا.</value>
+  </data>
+  <data name="BrowseButton.Content" xml:space="preserve">
+    <value>استعراض</value>
+  </data>
+  <data name="OpenFolderLink.Content" xml:space="preserve">
+    <value>فتح المجلد</value>
+  </data>
+  <data name="AskSaveCard.Header" xml:space="preserve">
+    <value>اسأل عن مكان الحفظ في كل مرة</value>
+  </data>
+  <data name="AskSaveCard.Description" xml:space="preserve">
+    <value>إيقافه يجعل كل تصدير يذهب إلى المجلد الافتراضي مباشرة.</value>
+  </data>
+  <data name="ImageFormatCard.Header" xml:space="preserve">
+    <value>صيغة الصور الافتراضية</value>
+  </data>
+  <data name="ImageFormatCard.Description" xml:space="preserve">
+    <value>تُستخدم في حفظ كصور وحفظ هذه الصفحة.</value>
+  </data>
+  <data name="JpegQualityCard.Header" xml:space="preserve">
+    <value>جودة JPEG</value>
+  </data>
+  <data name="JpegQualityCard.Description" xml:space="preserve">
+    <value>الأعلى يحفظ تفاصيل أكثر ويكبّر حجم الملف.</value>
+  </data>
+  <data name="OcrHeader.Text" xml:space="preserve">
+    <value>التعرف على النص</value>
+  </data>
+  <data name="OcrLanguageCard.Header" xml:space="preserve">
+    <value>لغة التعرف على النص</value>
+  </data>
+  <data name="OcrLanguageCard.Description" xml:space="preserve">
+    <value>تظهر فقط اللغات المثبتة في ويندوز.</value>
+  </data>
+  <data name="OcrInstallCard.Header" xml:space="preserve">
+    <value>إضافة لغات OCR إلى ويندوز</value>
+  </data>
+  <data name="OcrInstallCard.Description" xml:space="preserve">
+    <value>يفتح صفحة ويندوز التي يمكن منها إضافة حزمة لغة مع OCR.</value>
+  </data>
+  <data name="OpenWindowsSettingsButton.Content" xml:space="preserve">
+    <value>فتح إعدادات ويندوز</value>
+  </data>
+  <data name="ScannersHeader.Text" xml:space="preserve">
+    <value>أجهزة المسح</value>
+  </data>
+  <data name="ScannersExpander.Header" xml:space="preserve">
+    <value>أجهزة المسح</value>
+  </data>
+  <data name="ScannersExpander.Description" xml:space="preserve">
+    <value>أظهر أو أخفِ ماسحًا، واختر الافتراضي، ورتّب القائمة.</value>
+  </data>
+  <data name="UpdatesHeader.Text" xml:space="preserve">
+    <value>التحديثات وحول التطبيق</value>
+  </data>
+  <data name="VersionCard.Header" xml:space="preserve">
+    <value>الإصدار</value>
+  </data>
+  <data name="VersionCard.Description" xml:space="preserve">
+    <value>SimpleScan لويندوز، رخصة MIT.</value>
+  </data>
+  <data name="AutoUpdateCard.Header" xml:space="preserve">
+    <value>البحث عن التحديثات تلقائيًا</value>
+  </data>
+  <data name="AutoUpdateCard.Description" xml:space="preserve">
+    <value>يفحص بعد التشغيل بقليل ثم كل ست ساعات.</value>
+  </data>
+  <data name="CheckUpdateCard.Header" xml:space="preserve">
+    <value>التحديثات</value>
+  </data>
+  <data name="CheckUpdateCard.Description" xml:space="preserve">
+    <value>ينزّل مثبّت الإصدار ويتحقق من SHA-256 المنشور قبل تشغيله.</value>
+  </data>
+  <data name="CheckUpdatesButton.Content" xml:space="preserve">
+    <value>البحث عن تحديثات</value>
+  </data>
+  <data name="LicenseCard.Header" xml:space="preserve">
+    <value>SimpleScan</value>
+  </data>
+  <data name="LicenseCard.Description" xml:space="preserve">
+    <value>مبني على SimpleScan للمطوّر Jorge (jorjanion)، تحت رخصة MIT.</value>
+  </data>
+  <data name="RepositoryLink.Content" xml:space="preserve">
+    <value>المستودع</value>
+  </data>
+  <data name="ReleasesLink.Content" xml:space="preserve">
+    <value>الإصدارات</value>
+  </data>
+  <data name="UpstreamLink.Content" xml:space="preserve">
+    <value>المصدر الأصلي</value>
+  </data>
+  <data name="InstinctLink.Content" xml:space="preserve">
+    <value>Instinct</value>
+  </data>
+  <data name="Source_Flatbed" xml:space="preserve">
+    <value>مسطح</value>
+  </data>
+  <data name="Source_Feeder" xml:space="preserve">
+    <value>وحدة التغذية</value>
+  </data>
+  <data name="PageSize_A4" xml:space="preserve">
+    <value>A4</value>
+  </data>
+  <data name="PageSize_Letter" xml:space="preserve">
+    <value>Letter</value>
+  </data>
+  <data name="PageSize_Legal" xml:space="preserve">
+    <value>Legal</value>
+  </data>
+  <data name="PageSize_Auto" xml:space="preserve">
+    <value>تلقائي</value>
+  </data>
+  <data name="ItemType_Document" xml:space="preserve">
+    <value>مستند</value>
+  </data>
+  <data name="ItemType_Text" xml:space="preserve">
+    <value>نص</value>
+  </data>
+  <data name="ItemType_Photo" xml:space="preserve">
+    <value>صورة</value>
+  </data>
+  <data name="Sides_One" xml:space="preserve">
+    <value>وجه واحد</value>
+  </data>
+  <data name="Sides_Two" xml:space="preserve">
+    <value>وجهان</value>
+  </data>
+  <data name="OutputSize_Same" xml:space="preserve">
+    <value>مثل الإدخال</value>
+  </data>
+  <data name="Orientation_Portrait" xml:space="preserve">
+    <value>طولي</value>
+  </data>
+  <data name="Orientation_Landscape" xml:space="preserve">
+    <value>عرضي</value>
+  </data>
+  <data name="ColorMode_Color" xml:space="preserve">
+    <value>ألوان</value>
+  </data>
+  <data name="ColorMode_Grayscale" xml:space="preserve">
+    <value>تدرج رمادي</value>
+  </data>
+  <data name="ColorMode_BlackAndWhite" xml:space="preserve">
+    <value>أبيض وأسود</value>
+  </data>
+  <data name="Common_OK" xml:space="preserve">
+    <value>موافق</value>
+  </data>
+  <data name="Common_Cancel" xml:space="preserve">
+    <value>إلغاء</value>
+  </data>
+  <data name="Common_Later" xml:space="preserve">
+    <value>لاحقًا</value>
+  </data>
+  <data name="Notice_Error" xml:space="preserve">
+    <value>حدث خطأ</value>
+  </data>
+  <data name="Notice_Warning" xml:space="preserve">
+    <value>تحذير</value>
+  </data>
+  <data name="Notice_Done" xml:space="preserve">
+    <value>تم</value>
+  </data>
+  <data name="Notice_Notice" xml:space="preserve">
+    <value>ملاحظة</value>
+  </data>
+  <data name="Status_ScanStartFailed" xml:space="preserve">
+    <value>تعذّر بدء المسح: </value>
+  </data>
+  <data name="Status_NoFeeder" xml:space="preserve">
+    <value>هذا الماسح لا يحتوي وحدة تغذية.</value>
+  </data>
+  <data name="Status_NoPages" xml:space="preserve">
+    <value>لا توجد صفحات</value>
+  </data>
+  <data name="Status_PageOf" xml:space="preserve">
+    <value>صفحة {0} من {1}</value>
+  </data>
+  <data name="Status_PageCount" xml:space="preserve">
+    <value>{0} صفحات</value>
+  </data>
+  <data name="Status_NoPagesYet" xml:space="preserve">
+    <value>لا توجد صفحات بعد</value>
+  </data>
+  <data name="Status_NoText" xml:space="preserve">
+    <value>لا يوجد نص متعرَّف عليه بعد. شغّل التعرف على النص وامسح صفحة أولًا.</value>
+  </data>
+  <data name="Status_TextCopied" xml:space="preserve">
+    <value>تم نسخ النص المتعرَّف عليه.</value>
+  </data>
+  <data name="Status_CopyFailed" xml:space="preserve">
+    <value>تعذّر نسخ النص: </value>
+  </data>
+  <data name="Status_PdfFailed" xml:space="preserve">
+    <value>تعذّر حفظ PDF: </value>
+  </data>
+  <data name="Status_ImagesFailed" xml:space="preserve">
+    <value>تعذّر حفظ الصور: </value>
+  </data>
+  <data name="Status_RotateFailed" xml:space="preserve">
+    <value>تعذّر تدوير الصفحة: </value>
+  </data>
+  <data name="Status_ShareFailed" xml:space="preserve">
+    <value>ويندوز لم يفتح نافذة المشاركة. تم حفظ PDF في: </value>
+  </data>
+  <data name="Status_ShareError" xml:space="preserve">
+    <value>تعذّرت مشاركة المستند: </value>
+  </data>
+  <data name="Status_PrintFailed" xml:space="preserve">
+    <value>ويندوز لم يفتح نافذة الطباعة.</value>
+  </data>
+  <data name="Status_FolderFailed" xml:space="preserve">
+    <value>تعذّر اختيار المجلد: </value>
+  </data>
+  <data name="Status_FolderOpenFailed" xml:space="preserve">
+    <value>ويندوز لم يفتح المجلد. مساره: </value>
+  </data>
+  <data name="Status_SettingsOpenFailed" xml:space="preserve">
+    <value>تعذّر فتح إعدادات ويندوز: </value>
+  </data>
+  <data name="Status_LanguageChanged" xml:space="preserve">
+    <value>تم حفظ اللغة. أعد تشغيل SimpleScan لتظهر كل العناوين بها.</value>
+  </data>
+  <data name="Dialog_PdfSaved" xml:space="preserve">
+    <value>تم حفظ PDF</value>
+  </data>
+  <data name="Dialog_SavedTo" xml:space="preserve">
+    <value>تم حفظ المستند في:</value>
+  </data>
+  <data name="Dialog_ImagesSaved" xml:space="preserve">
+    <value>تم حفظ الصور</value>
+  </data>
+  <data name="Dialog_ImagesSavedTo" xml:space="preserve">
+    <value> محفوظة في:</value>
+  </data>
+  <data name="Dialog_ChooseImageFolder" xml:space="preserve">
+    <value>اختر مجلدًا لصور المسح</value>
+  </data>
+  <data name="Dialog_ClearTitle" xml:space="preserve">
+    <value>مسح المستند</value>
+  </data>
+  <data name="Dialog_ClearBody" xml:space="preserve">
+    <value>حذف كل الصفحات الممسوحة من هذا المستند؟ لا يمكن التراجع.</value>
+  </data>
+  <data name="Dialog_ClearConfirm" xml:space="preserve">
+    <value>امسح المستند</value>
+  </data>
+  <data name="Update_NotChecked" xml:space="preserve">
+    <value>لم يتم الفحص بعد.</value>
+  </data>
+  <data name="Update_Checking" xml:space="preserve">
+    <value>جارٍ الفحص...</value>
+  </data>
+  <data name="Update_UpToDate" xml:space="preserve">
+    <value>أنت على آخر إصدار ({0}).</value>
+  </data>
+  <data name="Update_UpToDateChecked" xml:space="preserve">
+    <value>تم الفحص {0}. أنت على آخر إصدار ({1}).</value>
+  </data>
+  <data name="Update_Available" xml:space="preserve">
+    <value>الإصدار {0} متاح.</value>
+  </data>
+  <data name="Update_AvailableNoInstaller" xml:space="preserve">
+    <value>الإصدار {0} متاح. هذا الإصدار بلا مثبّت، نزّله من صفحة الإصدارات.</value>
+  </data>
+  <data name="Update_Button" xml:space="preserve">
+    <value>حدّث إلى {0}</value>
+  </data>
+  <data name="Update_DownloadFailed" xml:space="preserve">
+    <value>تعذّر تنزيل التحديث.</value>
+  </data>
+  <data name="Update_Verified" xml:space="preserve">
+    <value>تم تنزيل الإصدار {0} وهو مطابق للبصمة المنشورة.</value>
+  </data>
+  <data name="Update_ReadyToInstall" xml:space="preserve">
+    <value>الإصدار {0} منزَّل وجاهز للتثبيت.</value>
+  </data>
+  <data name="Update_InstallTitle" xml:space="preserve">
+    <value>تثبيت SimpleScan {0}؟</value>
+  </data>
+  <data name="Update_InstallBody" xml:space="preserve">
+    <value>سيبدأ المثبّت الآن وسيُغلق SimpleScan لاستبدال ملفاته. إعداداتك وصفحاتك المحفوظة تبقى كما هي.</value>
+  </data>
+  <data name="Update_InstallNow" xml:space="preserve">
+    <value>تثبيت وإعادة التشغيل</value>
+  </data>
+  <data name="Update_InstallFailed" xml:space="preserve">
+    <value>تعذّر تشغيل المثبّت: </value>
+  </data>
+</root>

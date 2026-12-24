@@ -1,0 +1,438 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="SimpleScan.WinUI.Pages.ScanPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:CommunityToolkit.WinUI.Controls"
+    Background="Transparent">
+
+    <Page.KeyboardAccelerators>
+        <KeyboardAccelerator Key="F5" Invoked="OnScanAccelerator"/>
+        <KeyboardAccelerator Key="N" Modifiers="Control" Invoked="OnScanAccelerator"/>
+        <KeyboardAccelerator Key="S" Modifiers="Control" Invoked="OnSavePdfAccelerator"/>
+        <KeyboardAccelerator Key="S" Modifiers="Control,Shift" Invoked="OnSaveImagesAccelerator"/>
+        <KeyboardAccelerator Key="C" Modifiers="Control" Invoked="OnCopyTextAccelerator"/>
+        <KeyboardAccelerator Key="R" Modifiers="Control" Invoked="OnRotateRightAccelerator"/>
+        <KeyboardAccelerator Key="R" Modifiers="Control,Shift" Invoked="OnRotateLeftAccelerator"/>
+        <KeyboardAccelerator Key="Delete" Invoked="OnDeleteAccelerator"/>
+        <KeyboardAccelerator Key="Add" Modifiers="Control" Invoked="OnZoomInAccelerator"/>
+        <KeyboardAccelerator Key="Subtract" Modifiers="Control" Invoked="OnZoomOutAccelerator"/>
+        <KeyboardAccelerator Key="Number0" Modifiers="Control" Invoked="OnFitAccelerator"/>
+        <KeyboardAccelerator Key="Escape" Invoked="OnEscapeAccelerator"/>
+    </Page.KeyboardAccelerators>
+
+    <Grid Padding="16,8,16,12" ColumnSpacing="16">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="310"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Left rail: scanner, the four core settings, the advanced ones, and the action bar
+             that stays pinned to the bottom. -->
+        <Grid Grid.Column="0" RowSpacing="12">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Spacing="12">
+
+                    <Border Style="{StaticResource CardPanel}">
+                        <StackPanel>
+                            <TextBlock x:Uid="ScannerHeader" Text="Scanner" Style="{StaticResource SectionHeader}"/>
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <ComboBox x:Name="ScannerCombo" HorizontalAlignment="Stretch" MinHeight="32"
+                                          ItemsSource="{Binding Scanners}"
+                                          SelectedItem="{Binding SelectedScanner, Mode=TwoWay}"
+                                          DisplayMemberPath="Name"
+                                          PlaceholderText="No scanner detected"/>
+                                <Button x:Name="RefreshScannersButton" Grid.Column="1" MinHeight="32" Padding="8,0"
+                                        Click="OnRefreshScannersClick" ToolTipService.ToolTip="Look for scanners again"
+                                        AutomationProperties.Name="Look for scanners again">
+                                    <FontIcon Glyph="&#xE72C;" FontSize="14"/>
+                                </Button>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardPanel}">
+                        <StackPanel Spacing="12">
+                            <TextBlock x:Uid="ScanSettingsHeader" Text="Scan settings" Style="{StaticResource SectionHeader}" Margin="0"/>
+
+                            <StackPanel Spacing="4">
+                                <TextBlock x:Uid="SourceLabel" Text="Source" Style="{StaticResource FieldLabel}" Margin="0"/>
+                                <ComboBox x:Name="SourceCombo" HorizontalAlignment="Stretch" MinHeight="32"
+                                          SelectionChanged="OnSourceChanged"
+                                          ToolTipService.ToolTip="The feeder pulls every sheet in the tray; the flatbed scans one page at a time."/>
+                            </StackPanel>
+
+                            <StackPanel Spacing="4">
+                                <TextBlock x:Uid="ColorModeLabel" Text="Color mode" Style="{StaticResource FieldLabel}" Margin="0"/>
+                                <ComboBox x:Name="ColorModeCombo" HorizontalAlignment="Stretch" MinHeight="32"
+                                          SelectionChanged="OnColorModeChanged"/>
+                            </StackPanel>
+
+                            <StackPanel Spacing="4">
+                                <TextBlock x:Uid="DpiLabel" Text="Resolution (DPI)" Style="{StaticResource FieldLabel}" Margin="0"/>
+                                <ComboBox x:Name="DpiCombo" HorizontalAlignment="Stretch" MinHeight="32"
+                                          ItemsSource="{Binding AvailableDpis}"
+                                          SelectedItem="{Binding SelectedDpi, Mode=TwoWay}"
+                                          ToolTipService.ToolTip="300 DPI is the recommended setting for documents; 600 DPI suits photos."/>
+                            </StackPanel>
+
+                            <StackPanel Spacing="4">
+                                <TextBlock x:Uid="PageSizeLabel" Text="Page size" Style="{StaticResource FieldLabel}" Margin="0"/>
+                                <ComboBox x:Name="PageSizeCombo" HorizontalAlignment="Stretch" MinHeight="32"
+                                          SelectionChanged="OnPageSizeChanged"
+                                          ToolTipService.ToolTip="The paper size handed to the scanner. Auto leaves it to the driver."/>
+                            </StackPanel>
+
+                            <Expander x:Name="AdvancedExpander" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                                <Expander.Header>
+                                    <TextBlock x:Uid="AdvancedHeader" Text="Advanced settings"/>
+                                </Expander.Header>
+                                <StackPanel Spacing="12" Margin="0,8,0,0">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock x:Uid="ItemTypeLabel" Text="Item type" Style="{StaticResource FieldLabel}" Margin="0"/>
+                                        <ComboBox x:Name="ItemTypeCombo" HorizontalAlignment="Stretch" MinHeight="32"
+                                                  SelectionChanged="OnItemTypeChanged"
+                                                  ToolTipService.ToolTip="Picks a starting resolution and color mode; both stay editable above."/>
+                                    </StackPanel>
+
+                                    <StackPanel Spacing="4">
+                                        <TextBlock x:Uid="PageSidesLabel" Text="Page sides" Style="{StaticResource FieldLabel}" Margin="0"/>
+                                        <ComboBox x:Name="PageSidesCombo" HorizontalAlignment="Stretch" MinHeight="32"
+                                                  SelectionChanged="OnPageSidesChanged"
+                                                  ToolTipService.ToolTip="Two-sided scanning needs the document feeder."/>
+                                    </StackPanel>
+
+                                    <ToggleSwitch x:Name="AutoOrientSwitch" IsOn="{Binding AutoOrient, Mode=TwoWay}"
+                                                  Header="Auto orient" Margin="0"
+                                                  ToolTipService.ToolTip="A page scanned in landscape is turned upright before it is recognized."/>
+
+                                    <StackPanel Spacing="4">
+                                        <TextBlock x:Uid="OutputSizeLabel" Text="Output PDF size" Style="{StaticResource FieldLabel}" Margin="0"/>
+                                        <ComboBox x:Name="OutputSizeCombo" HorizontalAlignment="Stretch" MinHeight="32"
+                                                  SelectionChanged="OnOutputSizeChanged"/>
+                                    </StackPanel>
+
+                                    <StackPanel Spacing="4">
+                                        <TextBlock x:Uid="OutputOrientationLabel" Text="Output orientation" Style="{StaticResource FieldLabel}" Margin="0"/>
+                                        <ComboBox x:Name="OutputOrientationCombo" HorizontalAlignment="Stretch" MinHeight="32"
+                                                  SelectionChanged="OnOutputOrientationChanged"/>
+                                    </StackPanel>
+
+                                    <ToggleSwitch x:Name="OcrSwitch" IsOn="{Binding EnableOcr, Mode=TwoWay}"
+                                                  Header="Recognize text (OCR)" Margin="0"/>
+                                    <ComboBox x:Name="OcrLanguageCombo" HorizontalAlignment="Stretch" MinHeight="32"
+                                              ItemsSource="{Binding OcrLanguages}"
+                                              SelectedItem="{Binding SelectedOcrLanguage, Mode=TwoWay}"
+                                              PlaceholderText="No OCR language installed"/>
+                                    <TextBlock x:Name="OcrUnavailableText" Text="Windows OCR is not available on this PC."
+                                               FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                               TextWrapping="Wrap" Visibility="Collapsed"/>
+                                </StackPanel>
+                            </Expander>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <Grid Grid.Row="1" ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <SplitButton x:Name="ScanSplitButton" HorizontalAlignment="Stretch" Height="34"
+                             Style="{StaticResource AccentButtonStyle}" Click="OnScanClick">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE7F4;" FontSize="14"/>
+                        <TextBlock x:Uid="ScanButton" Text="Scan"/>
+                    </StackPanel>
+                    <SplitButton.Flyout>
+                        <MenuFlyout Placement="Top">
+                            <MenuFlyoutItem x:Name="PreviewScanItem" Text="Preview scan" Click="OnPreviewScanClick">
+                                <MenuFlyoutItem.Icon>
+                                    <FontIcon Glyph="&#xE7B3;"/>
+                                </MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
+                            <MenuFlyoutItem x:Name="FeederScanItem" Text="Scan from feeder" Click="OnScanFeederClick">
+                                <MenuFlyoutItem.Icon>
+                                    <FontIcon Glyph="&#xE8A5;"/>
+                                </MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
+                        </MenuFlyout>
+                    </SplitButton.Flyout>
+                </SplitButton>
+
+                <Button x:Name="CancelButton" Grid.Column="1" Content="Cancel" Height="34" Visibility="Collapsed"
+                        Click="OnCancelScanClick" ToolTipService.ToolTip="Stop waiting for this scan"/>
+            </Grid>
+        </Grid>
+
+        <!-- Right workspace: document actions on top, the page in the middle, the strip below. -->
+        <Grid Grid.Column="1" RowSpacing="12">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <CommandBar x:Name="DocumentCommandBar" Grid.Row="0" DefaultLabelPosition="Right"
+                        Background="{ThemeResource LayerFillColorDefaultBrush}" CornerRadius="8"
+                        HorizontalAlignment="Stretch" IsDynamicOverflowEnabled="False">
+                <AppBarButton x:Name="SavePdfButton" Label="Save as PDF" Click="OnSavePdfClick">
+                    <AppBarButton.Icon>
+                        <FontIcon Glyph="&#xE8A5;"/>
+                    </AppBarButton.Icon>
+                </AppBarButton>
+                <AppBarButton x:Name="SaveImagesButton" Label="Save as images" Click="OnSaveImagesClick">
+                    <AppBarButton.Icon>
+                        <FontIcon Glyph="&#xEB9F;"/>
+                    </AppBarButton.Icon>
+                    <AppBarButton.Flyout>
+                        <MenuFlyout Placement="Bottom">
+                            <MenuFlyoutItem Text="JPG" Click="OnSaveImagesAsJpgClick"/>
+                            <MenuFlyoutItem Text="PNG" Click="OnSaveImagesAsPngClick"/>
+                        </MenuFlyout>
+                    </AppBarButton.Flyout>
+                </AppBarButton>
+                <AppBarButton x:Name="CopyTextButton" Label="Copy text" Click="OnCopyTextClick">
+                    <AppBarButton.Icon>
+                        <FontIcon Glyph="&#xE8C8;"/>
+                    </AppBarButton.Icon>
+                </AppBarButton>
+                <AppBarButton x:Name="ShareButton" Label="Share" Click="OnShareClick">
+                    <AppBarButton.Icon>
+                        <FontIcon Glyph="&#xE72D;"/>
+                    </AppBarButton.Icon>
+                </AppBarButton>
+                <AppBarButton x:Name="PrintButton" Label="Print" Click="OnPrintClick">
+                    <AppBarButton.Icon>
+                        <FontIcon Glyph="&#xE749;"/>
+                    </AppBarButton.Icon>
+                </AppBarButton>
+                <AppBarSeparator/>
+                <AppBarButton x:Name="RotateLeftButton" Label="Rotate left" Click="OnRotateLeftClick">
+                    <AppBarButton.Icon>
+                        <FontIcon Glyph="&#xE7AD;"/>
+                    </AppBarButton.Icon>
+                </AppBarButton>
+                <AppBarButton x:Name="RotateRightButton" Label="Rotate right" Click="OnRotateRightClick">
+                    <AppBarButton.Icon>
+                        <FontIcon Glyph="&#xE7AD;">
+                            <FontIcon.RenderTransform>
+                                <ScaleTransform ScaleX="-1" ScaleY="1"/>
+                            </FontIcon.RenderTransform>
+                        </FontIcon>
+                    </AppBarButton.Icon>
+                </AppBarButton>
+                <AppBarButton x:Name="DeletePageButton" Label="Delete page" Click="OnDeletePageClick">
+                    <AppBarButton.Icon>
+                        <FontIcon Glyph="&#xE74D;"/>
+                    </AppBarButton.Icon>
+                </AppBarButton>
+                <AppBarSeparator/>
+                <AppBarToggleButton x:Name="SingleViewButton" Label="Single" Tag="single" Click="OnViewModeClick">
+                    <AppBarButton.Icon>
+                        <FontIcon Glyph="&#xE7C3;"/>
+                    </AppBarButton.Icon>
+                </AppBarToggleButton>
+                <AppBarToggleButton x:Name="BookletViewButton" Label="Booklet" Tag="booklet" Click="OnViewModeClick">
+                    <AppBarButton.Icon>
+                        <FontIcon Glyph="&#xE736;"/>
+                    </AppBarButton.Icon>
+                </AppBarToggleButton>
+                <AppBarToggleButton x:Name="GridViewButton" Label="Grid" Tag="grid" Click="OnViewModeClick">
+                    <AppBarButton.Icon>
+                        <FontIcon Glyph="&#xE80A;"/>
+                    </AppBarButton.Icon>
+                </AppBarToggleButton>
+                <AppBarSeparator/>
+                <AppBarButton x:Name="ZoomOutButton" Label="Zoom out" Click="OnZoomOutClick">
+                    <AppBarButton.Icon>
+                        <FontIcon Glyph="&#xE71F;"/>
+                    </AppBarButton.Icon>
+                </AppBarButton>
+                <AppBarButton x:Name="ZoomInButton" Label="Zoom in" Click="OnZoomInClick">
+                    <AppBarButton.Icon>
+                        <FontIcon Glyph="&#xE8A3;"/>
+                    </AppBarButton.Icon>
+                </AppBarButton>
+                <AppBarButton x:Name="FitButton" Label="Fit" Click="OnFitClick">
+                    <AppBarButton.Icon>
+                        <FontIcon Glyph="&#xE9A6;"/>
+                    </AppBarButton.Icon>
+                </AppBarButton>
+            </CommandBar>
+
+            <Border Grid.Row="1" Style="{StaticResource CardPanel}" Padding="0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Padding="16,10" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,0,0,1">
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Uid="PreviewHeader" Text="Preview" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="PageIndicator" Grid.Column="1" VerticalAlignment="Center"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                            <TextBlock x:Name="ZoomText" Grid.Column="2" VerticalAlignment="Center"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                        </Grid>
+                    </Border>
+
+                    <Grid Grid.Row="1" Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}" CornerRadius="0,0,8,8">
+                        <ScrollViewer x:Name="PreviewScroller" HorizontalScrollBarVisibility="Auto"
+                                      VerticalScrollBarVisibility="Auto" Padding="16"
+                                      ZoomMode="Enabled" MinZoomFactor="0.2" MaxZoomFactor="4"
+                                      ViewChanged="OnPreviewViewChanged">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition x:Name="PreviewFirstColumn" Width="*"/>
+                                    <ColumnDefinition x:Name="PreviewSecondColumn" Width="0"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Background="{ThemeResource LayerFillColorDefaultBrush}" CornerRadius="2"
+                                        HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Image x:Name="PreviewImage" Source="{Binding DisplayedPage.PreviewImage}"
+                                           Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <Image x:Name="PreviewSecondImage" Grid.Column="1" Stretch="Uniform" Visibility="Collapsed"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                            </Grid>
+                        </ScrollViewer>
+
+                        <ItemsControl x:Name="PagesGrid" Visibility="Collapsed" Padding="16"
+                                      ItemsSource="{Binding Pages}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <ItemsWrapGrid Orientation="Horizontal" ItemWidth="176" ItemHeight="228"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Width="160" Height="210" Margin="0,0,12,12" CornerRadius="6"
+                                          Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                                          Tapped="OnThumbnailTapped">
+                                        <Image Source="{Binding ThumbnailImage}" Stretch="Uniform" Margin="8"/>
+                                        <Border VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,6"
+                                                Background="#CC000000" CornerRadius="4" Padding="6,1">
+                                            <TextBlock Text="{Binding PageLabel}" FontSize="11" Foreground="White"/>
+                                        </Border>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <StackPanel x:Name="EmptyState" VerticalAlignment="Center" HorizontalAlignment="Center"
+                                    Spacing="8" MaxWidth="420">
+                            <FontIcon Glyph="&#xE7F4;" FontSize="44" HorizontalAlignment="Center"
+                                      Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                            <TextBlock x:Uid="EmptyTitle" Text="No pages scanned yet" FontSize="18" FontWeight="SemiBold"
+                                       HorizontalAlignment="Center"/>
+                            <TextBlock x:Uid="EmptyBody" Text="Place a document on the scanner glass or in the feeder, then scan a page."
+                                       TextWrapping="Wrap" TextAlignment="Center"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,0,0,8"/>
+                            <Button x:Name="EmptyScanButton" Content="Scan now" HorizontalAlignment="Center" Height="32"
+                                    Style="{StaticResource AccentButtonStyle}" Click="OnScanClick"/>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <!-- Bottom page strip: reorder by dragging, right-click for the page menu. -->
+            <Border Grid.Row="2" Style="{StaticResource CardPanel}" Padding="16,12">
+                <Grid RowSpacing="8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Grid>
+                        <TextBlock x:Uid="PagesHeader" Text="Pages" Style="{StaticResource SectionHeader}" Margin="0"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                            <TextBlock x:Name="PageCountText" VerticalAlignment="Center" Style="{StaticResource CaptionTextBlockStyle}"/>
+                            <Button x:Name="ClearAllButton" Content="Clear all" Padding="10,2" Click="OnClearAllPagesClick"
+                                    ToolTipService.ToolTip="Remove every page from this document"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Grid.Row="1" ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <ListView x:Name="PageStrip" ItemsSource="{Binding Pages}"
+                                  SelectedItem="{Binding SelectedPage, Mode=TwoWay}"
+                                  SelectionMode="Single" CanReorderItems="True" AllowDrop="True"
+                                  CanDragItems="True" IsSwipeEnabled="False"
+                                  HorizontalAlignment="Stretch" ScrollViewer.HorizontalScrollMode="Enabled"
+                                  ScrollViewer.VerticalScrollMode="Disabled"
+                                  ScrollViewer.HorizontalScrollBarVisibility="Auto">
+                            <ListView.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <ItemsStackPanel Orientation="Horizontal"/>
+                                </ItemsPanelTemplate>
+                            </ListView.ItemsPanel>
+                            <ListView.ItemContainerStyle>
+                                <Style TargetType="ListViewItem">
+                                    <Setter Property="Padding" Value="0"/>
+                                    <Setter Property="Margin" Value="0,0,8,0"/>
+                                    <Setter Property="MinWidth" Value="0"/>
+                                </Style>
+                            </ListView.ItemContainerStyle>
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Width="78" Height="98" CornerRadius="6"
+                                          Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}">
+                                        <Grid.ContextFlyout>
+                                            <MenuFlyout>
+                                                <MenuFlyoutItem Text="Rotate left" Click="OnPageRotateLeftClick"/>
+                                                <MenuFlyoutItem Text="Rotate right" Click="OnPageRotateRightClick"/>
+                                                <MenuFlyoutItem Text="Save this page" Click="OnPageSaveClick"/>
+                                                <MenuFlyoutItem Text="Copy page text" Click="OnPageCopyTextClick"/>
+                                                <MenuFlyoutSeparator/>
+                                                <MenuFlyoutItem Text="Delete page" Click="OnPageDeleteClick"/>
+                                            </MenuFlyout>
+                                        </Grid.ContextFlyout>
+                                        <Image Source="{Binding ThumbnailImage}" Stretch="Uniform" Margin="4"/>
+                                        <Border VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,4"
+                                                Background="#CC000000" CornerRadius="4" Padding="6,1">
+                                            <TextBlock Text="{Binding PageLabel}" FontSize="11" Foreground="White"/>
+                                        </Border>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+
+                        <Button x:Name="AddPageButton" Grid.Column="1" Width="78" Height="98" Padding="0"
+                                MinWidth="0" MinHeight="0" CornerRadius="6" BorderThickness="1"
+                                Background="Transparent" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                Click="OnScanClick" ToolTipService.ToolTip="Scan another page"
+                                AutomationProperties.Name="Add a page">
+                            <StackPanel Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <FontIcon Glyph="&#xE710;" FontSize="22" HorizontalAlignment="Center"
+                                          Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                <TextBlock x:Uid="AddPageLabel" Text="Add page" FontSize="11" HorizontalAlignment="Center"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Page>

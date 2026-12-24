@@ -75,15 +75,15 @@ public class ScannedPage
     /// The page turned by the requested amount, encoded in the requested format. A file-backed page
     /// is read from disk, so the preview never has to keep a full-resolution copy in memory.
     /// </summary>
-    public async Task<byte[]> GetRotatedImageAsync(int rotationDegrees, string format, CancellationToken ct = default)
+    public async Task<byte[]> GetRotatedImageAsync(int rotationDegrees, string format, int jpegQuality = 90, CancellationToken ct = default)
     {
         if (IsFileBacked)
         {
-            return await ImageProcessingHelper.RotateImageFileAsync(ImageFilePath!, rotationDegrees, format);
+            return await ImageProcessingHelper.RotateImageFileAsync(ImageFilePath!, rotationDegrees, format, jpegQuality);
         }
 
         byte[] bytes = await ReadImageBytesAsync(ct);
-        return await ImageProcessingHelper.RotateImageAsync(bytes, rotationDegrees, format);
+        return await ImageProcessingHelper.RotateImageAsync(bytes, rotationDegrees, format, jpegQuality);
     }
 
     public void RotateClockwise()

@@ -1,4 +1,5 @@
 using System.IO;
+using Windows.Foundation;
 using Windows.Graphics.Imaging;
 using Windows.Storage;
 using Windows.Storage.Streams;
@@ -7,15 +8,15 @@ namespace SimpleScan.Core.Processing;
 
 public static class ImageProcessingHelper
 {
-    public static Task<byte[]> RotateImageAsync(byte[] imageBytes, int rotationDegrees, string outputFormat = "png")
-        => RotateCoreAsync(imageBytes, null, rotationDegrees, outputFormat);
+    public static Task<byte[]> RotateImageAsync(byte[] imageBytes, int rotationDegrees, string outputFormat = "png", int jpegQuality = 90)
+        => RotateCoreAsync(imageBytes, null, rotationDegrees, outputFormat, jpegQuality);
 
     /// <summary>
     /// Turns a page that is already on disk. The page is read through a file stream, so nothing is
     /// copied into memory before the decoder opens it.
     /// </summary>
-    public static Task<byte[]> RotateImageFileAsync(string imageFilePath, int rotationDegrees, string outputFormat = "png")
-        => RotateCoreAsync(null, imageFilePath, rotationDegrees, outputFormat);
+    public static Task<byte[]> RotateImageFileAsync(string imageFilePath, int rotationDegrees, string outputFormat = "png", int jpegQuality = 90)
+        => RotateCoreAsync(null, imageFilePath, rotationDegrees, outputFormat, jpegQuality);
 
     public static Task<(int width, int height, double dpiX, double dpiY)> GetImageDimensionsAsync(byte[] imageBytes)
         => GetDimensionsCoreAsync(imageBytes, null);
@@ -49,7 +50,7 @@ public static class ImageProcessingHelper
         return stream;
     }
 
-    private static async Task<byte[]> RotateCoreAsync(byte[]? imageBytes, string? imageFilePath, int rotationDegrees, string outputFormat)
+    private static async Task<byte[]> RotateCoreAsync(byte[]? imageBytes, string? imageFilePath, int rotationDegrees, string outputFormat, int jpegQuality)
     {
         int normalizedRotation = ((rotationDegrees % 360) + 360) % 360;
 
@@ -93,7 +94,20 @@ public static class ImageProcessingHelper
         using var outStream = new InMemoryRandomAccessStream();
         Guid encoderId = isJpeg ? BitmapEncoder.JpegEncoderId : BitmapEncoder.PngEncoderId;
 
-        var encoder = await BitmapEncoder.CreateAsync(encoderId, outStream);
+        // The JPEG encoder takes its quality from a property set; PNG is lossless and ignores it.
+        BitmapEncoder encoder;
+        if (isJpeg)
+        {
+            var properties = new BitmapPropertySet
+            {
+                { "ImageQuality", new BitmapTypedValue(Math.Clamp(jpegQuality, 1, 100) / 100.0, PropertyType.Single) }
+            };
+            encoder = await BitmapEncoder.CreateAsync(encoderId, outStream, properties);
+        }
+        else
+        {
+            encoder = await BitmapEncoder.CreateAsync(encoderId, outStream);
+        }
         encoder.SetPixelData(
             decoder.BitmapPixelFormat,
             alphaMode,
