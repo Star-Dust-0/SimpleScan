@@ -1,3 +1,5 @@
+using SimpleScan.Core.Models;
+
 namespace SimpleScan.Core.Scanning;
 
 /// <summary>
