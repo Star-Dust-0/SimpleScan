@@ -135,6 +135,12 @@ public static class Localization
         ["Project repository"] = "مستودع المشروع",
         ["Releases"] = "الإصدارات",
         ["Scanning..."] = "جارٍ المسح...",
+        ["No scanners detected. Make sure your printer is turned on and connected by USB or Wi-Fi."] = "لم يتم العثور على ماسح. تأكد أن الطابعة تعمل ومتصلة عبر USB أو Wi-Fi.",
+        ["Every scanner you found is hidden in Settings. Turn one back on to scan."] = "كل الماسحات التي وجدتها مخفية في الإعدادات. أعد تشغيل واحد منها للمسح.",
+        ["Ready. Active scanner: "] = "جاهز. الماسح النشط: ",
+        ["This scanner cannot show a preview. Scan a page instead."] = "هذا الماسح لا يمكنه عرض معاينة. امسح صفحة بدلًا من ذلك.",
+        ["Preview scanned. Scan again for the full-resolution page."] = "تمت معاينة الصفحة. امسح مرة أخرى للحصول على الدقة الكاملة.",
+        ["The page could not be stored: "] = "تعذّر تخزين الصفحة: ",
     };
 
     private static readonly Dictionary<string, string> EnglishText =

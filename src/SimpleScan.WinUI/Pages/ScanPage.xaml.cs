@@ -65,7 +65,10 @@ public sealed partial class ScanPage : Page
             or nameof(MainViewModel.SupportsFeeder) or nameof(MainViewModel.SupportsDuplex))
         {
             BuildChoiceLists();
+            SyncDpiSelection();
         }
+
+        if (e.PropertyName == nameof(MainViewModel.SelectedDpi)) SyncDpiSelection();
 
         UpdateVisualState();
     }
@@ -160,6 +163,16 @@ public sealed partial class ScanPage : Page
         _ => Loc.Get("ColorMode_Color", "Color")
     };
 
+    /// <summary>
+    /// The resolution list is bound, but rebuilding it clears the combo's selection, so the chosen
+    /// value is put back by hand.
+    /// </summary>
+    private void SyncDpiSelection()
+    {
+        if (VM == null) return;
+        DpiCombo.SelectedItem = VM.SelectedDpi;
+    }
+
     private void SyncControlsFromViewModel()
     {
         if (VM == null) return;
@@ -180,6 +193,7 @@ public sealed partial class ScanPage : Page
             _loadingControls = false;
         }
 
+        SyncDpiSelection();
         UpdateVisualState();
     }
 

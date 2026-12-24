@@ -474,4 +474,19 @@
   <data name="FeederScanItem.Text" xml:space="preserve">
     <value>Scan from feeder</value>
   </data>
+  <data name="Status_TextRecognized" xml:space="preserve">
+    <value>Text recognized in {0}.</value>
+  </data>
+  <data name="Status_PageScanned" xml:space="preserve">
+    <value>Page {0} scanned at {1} DPI.</value>
+  </data>
+  <data name="Status_PagesScanned" xml:space="preserve">
+    <value>{0} pages scanned at {1} DPI.</value>
+  </data>
+  <data name="Status_ImagesSavedTo" xml:space="preserve">
+    <value>Saved {0} images to {1}</value>
+  </data>
+  <data name="Status_ReadyScanner" xml:space="preserve">
+    <value>Ready. Active scanner: </value>
+  </data>
 </root>

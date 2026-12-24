@@ -745,7 +745,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
             SaveSettings();
         }
 
-        if (changed) StatusMessage = $"Ready. Active scanner: {value.Name}";
+        if (changed) StatusMessage = Loc.Get("Status_ReadyScanner", "Ready. Active scanner: ") + value.Name;
     }
 
     /// <summary>The settings one scan uses, taken from the controls.</summary>
@@ -873,6 +873,11 @@ public sealed class MainViewModel : INotifyPropertyChanged
         {
             SelectedColorMode = AvailableColorModes[0];
         }
+
+        // Clearing the lists drops the combo's selection, so the current values are announced again
+        // and the controls pick them back up.
+        OnPropertyChanged(nameof(SelectedDpi));
+        OnPropertyChanged(nameof(SelectedColorMode));
     }
 
     public void CancelScan() => _scanCancellation?.Cancel();
@@ -1033,10 +1038,12 @@ public sealed class MainViewModel : INotifyPropertyChanged
             }
 
             var lastPage = Pages[^1];
-            string ocrNote = lastPage.HasOcr ? $" Text recognized in {SelectedOcrLanguage}." : string.Empty;
+            string ocrNote = lastPage.HasOcr
+                ? " " + Loc.Format("Status_TextRecognized", $"Text recognized in {{0}}.", SelectedOcrLanguage)
+                : string.Empty;
             string summary = added == 1
-                ? $"Page {lastPage.DisplayPageNumber} scanned at {SelectedDpi} DPI.{ocrNote}"
-                : $"{added} pages scanned at {SelectedDpi} DPI.{ocrNote}";
+                ? Loc.Format("Status_PageScanned", $"Page {{0}} scanned at {{1}} DPI.", lastPage.DisplayPageNumber, SelectedDpi) + ocrNote
+                : Loc.Format("Status_PagesScanned", $"{added} pages scanned at {{0}} DPI.", SelectedDpi) + ocrNote;
 
             StatusMessage = ocrWarning == null ? summary : summary + " " + ocrWarning;
         }
@@ -1153,7 +1160,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
             var exported = await Task.Run(async () => await _imageExportService.ExportImagesAsync(
                 models, targetFolder, SuggestedImageBaseName(), resolved, progress, CancellationToken.None, JpegQuality));
 
-            StatusMessage = $"Saved {exported.Count} images to {targetFolder}";
+            StatusMessage = Loc.Format("Status_ImagesSavedTo", $"Saved {{0}} images to {{1}}", exported.Count, targetFolder);
             return exported;
         }
         finally

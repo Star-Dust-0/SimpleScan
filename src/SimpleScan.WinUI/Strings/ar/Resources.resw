@@ -474,4 +474,19 @@
   <data name="FeederScanItem.Text" xml:space="preserve">
     <value>مسح من وحدة التغذية</value>
   </data>
+  <data name="Status_TextRecognized" xml:space="preserve">
+    <value>تم التعرف على النص بـ{0}.</value>
+  </data>
+  <data name="Status_PageScanned" xml:space="preserve">
+    <value>تم مسح الصفحة {0} عند {1} DPI.</value>
+  </data>
+  <data name="Status_PagesScanned" xml:space="preserve">
+    <value>تم مسح {0} صفحات عند {1} DPI.</value>
+  </data>
+  <data name="Status_ImagesSavedTo" xml:space="preserve">
+    <value>تم حفظ {0} صورة في {1}</value>
+  </data>
+  <data name="Status_ReadyScanner" xml:space="preserve">
+    <value>جاهز. الماسح النشط: </value>
+  </data>
 </root>

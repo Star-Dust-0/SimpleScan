@@ -190,7 +190,7 @@
 
             <CommandBar x:Name="DocumentCommandBar" Grid.Row="0" DefaultLabelPosition="Right"
                         Background="{ThemeResource LayerFillColorDefaultBrush}" CornerRadius="8"
-                        HorizontalAlignment="Stretch" IsDynamicOverflowEnabled="False">
+                        HorizontalAlignment="Stretch" IsDynamicOverflowEnabled="True">
                 <AppBarButton x:Name="SavePdfButton" x:Uid="SavePdfButton" Label="Save as PDF" Click="OnSavePdfClick">
                     <AppBarButton.Icon>
                         <FontIcon Glyph="&#xE8A5;"/>
