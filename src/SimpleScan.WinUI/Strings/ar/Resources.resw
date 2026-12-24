@@ -331,7 +331,7 @@
     <value>تعذّرت مشاركة المستند: </value>
   </data>
   <data name="Status_PrintFailed" xml:space="preserve">
-    <value>ويندوز لم يفتح نافذة الطباعة.</value>
+    <value>ويندوز لم يفتح المستند. تم حفظه في: </value>
   </data>
   <data name="Status_FolderFailed" xml:space="preserve">
     <value>تعذّر اختيار المجلد: </value>
@@ -410,9 +410,6 @@
   </data>
   <data name="Update_InstallFailed" xml:space="preserve">
     <value>تعذّر تشغيل المثبّت: </value>
-  </data>
-  <data name="Status_PrintFailed" xml:space="preserve">
-    <value>ويندوز لم يفتح المستند. تم حفظه في: </value>
   </data>
   <data name="Status_PrintOpened" xml:space="preserve">
     <value>تم فتح المستند في عارض PDF، اطبعه من هناك.</value>
