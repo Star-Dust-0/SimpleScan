@@ -1006,7 +1006,7 @@ public sealed partial class MainWindow : Window
 
         // The button lives inside the Settings dialog, so the confirmation dialog has to wait for
         // that dialog to close first. A ContentDialog cannot open on top of another one.
-        if (SettingsDialog.IsOpen) SettingsDialog.Hide();
+        try { SettingsDialog.Hide(); } catch { }
         await Task.Yield();
 
         _dialogOpen = true;
