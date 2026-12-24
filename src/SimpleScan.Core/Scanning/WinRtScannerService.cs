@@ -89,7 +89,7 @@ public sealed class WinRtScannerService : IScannerService, IDisposable
         var dpis = new List<int>();
         try
         {
-            var configuration = feeder ? scanner.FeederConfiguration : scanner.FlatbedConfiguration;
+            IImageScannerSourceConfiguration? configuration = feeder ? scanner.FeederConfiguration : scanner.FlatbedConfiguration;
             if (configuration != null)
             {
                 double min = Math.Max(75, Math.Min(configuration.MinResolution.DpiX, configuration.MinResolution.DpiY));
@@ -111,12 +111,12 @@ public sealed class WinRtScannerService : IScannerService, IDisposable
         var colorModes = new List<ScanColorMode>();
         try
         {
-            var configuration = feeder ? scanner.FeederConfiguration : scanner.FlatbedConfiguration;
+            IImageScannerSourceConfiguration? configuration = feeder ? scanner.FeederConfiguration : scanner.FlatbedConfiguration;
             if (configuration != null)
             {
                 if (configuration.IsColorModeSupported(ImageScannerColorMode.Color)) colorModes.Add(ScanColorMode.Color);
                 if (configuration.IsColorModeSupported(ImageScannerColorMode.Grayscale)) colorModes.Add(ScanColorMode.Grayscale);
-                if (configuration.IsColorModeSupported(ImageScannerColorMode.Mono)) colorModes.Add(ScanColorMode.BlackAndWhite);
+                if (configuration.IsColorModeSupported(ImageScannerColorMode.Monochrome)) colorModes.Add(ScanColorMode.BlackAndWhite);
             }
         }
         catch
@@ -309,7 +309,7 @@ public sealed class WinRtScannerService : IScannerService, IDisposable
                 flatbed.Format = ImageScannerFormat.Png;
                 flatbed.DesiredResolution = resolution;
                 flatbed.ColorMode = ToColorMode(settings.ColorMode);
-                ApplyPageSize(settings.PageSize, flatbed.IsPageSizeSupported, value => flatbed.PageSize = value);
+                // The flatbed has no page size of its own; the glass is the page.
             }
         }
         catch (Exception ex)
@@ -346,7 +346,7 @@ public sealed class WinRtScannerService : IScannerService, IDisposable
     private static ImageScannerColorMode ToColorMode(ScanColorMode mode) => mode switch
     {
         ScanColorMode.Grayscale => ImageScannerColorMode.Grayscale,
-        ScanColorMode.BlackAndWhite => ImageScannerColorMode.Mono,
+        ScanColorMode.BlackAndWhite => ImageScannerColorMode.Monochrome,
         _ => ImageScannerColorMode.Color
     };
 

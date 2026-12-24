@@ -89,7 +89,10 @@ public sealed partial class ScanPage : Page
             SelectChoice(SourceCombo, VM.SelectedSource == DocumentSource.Feeder ? "feeder" : "flatbed");
 
             ColorModeCombo.Items.Clear();
-            foreach (var mode in VM.AvailableColorModes.Count > 0 ? VM.AvailableColorModes : ScannerCapabilities.Unknown.SupportedColorModes)
+            IReadOnlyList<ScanColorMode> modes = VM.AvailableColorModes.Count > 0
+                ? VM.AvailableColorModes
+                : ScannerCapabilities.Unknown.SupportedColorModes;
+            foreach (var mode in modes)
             {
                 ColorModeCombo.Items.Add(NewChoice(ColorModeName(mode), mode.ToString()));
             }
