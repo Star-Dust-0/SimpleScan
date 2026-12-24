@@ -875,6 +875,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
     }
 
+    public void CancelScan() => _scanCancellation?.Cancel();
+
     /// <summary>
     /// Writes the settings that are still inside their debounce window. The window calls this as it
     /// closes, so a change made a moment before closing is not lost.

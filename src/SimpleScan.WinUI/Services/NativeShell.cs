@@ -16,6 +16,40 @@ namespace SimpleScan.WinUI.Services;
 /// </summary>
 internal static class NativeShell
 {
+    // ------------------------------------------------------------- activation
+
+    [DllImport("combase.dll", PreserveSig = false)]
+    private static extern void RoGetActivationFactory(IntPtr activatableClassId, ref Guid iid, out IntPtr factory);
+
+    [DllImport("combase.dll", ExactSpelling = true)]
+    private static extern int WindowsCreateString([MarshalAs(UnmanagedType.LPWStr)] string sourceString, int length, out IntPtr hstring);
+
+    [DllImport("combase.dll", ExactSpelling = true)]
+    private static extern int WindowsDeleteString(IntPtr hstring);
+
+    /// <summary>
+    /// The interop interface behind a Windows runtime class, fetched for its own interface id. A
+    /// plain COM interface cannot be asked for through the WinRT activation helpers, so this goes
+    /// through the runtime's own activation factory call.
+    /// </summary>
+    private static T GetInterop<T>(string className) where T : class
+    {
+        Guid iid = typeof(T).GUID;
+        IntPtr factory = IntPtr.Zero;
+
+        Marshal.ThrowExceptionForHR(WindowsCreateString(className, className.Length, out IntPtr hstring));
+        try
+        {
+            RoGetActivationFactory(hstring, ref iid, out factory);
+            return (T)Marshal.GetObjectForIUnknown(factory);
+        }
+        finally
+        {
+            WindowsDeleteString(hstring);
+            if (factory != IntPtr.Zero) Marshal.Release(factory);
+        }
+    }
+
     // ---------------------------------------------------------------- share
 
     [ComImport]
@@ -37,9 +71,7 @@ internal static class NativeShell
         {
             if (!File.Exists(filePath)) return false;
 
-            var interop = WinRT.ActivationFactory
-                .Get("Windows.ApplicationModel.DataTransfer.DataTransferManager")
-                .As<IDataTransferManagerInterop>();
+            var interop = GetInterop<IDataTransferManagerInterop>("Windows.ApplicationModel.DataTransfer.DataTransferManager");
 
             Guid iid = DataTransferManagerIid;
             IntPtr managerPointer = interop.GetForWindow(hwnd, ref iid);
@@ -93,9 +125,7 @@ internal static class NativeShell
         {
             if (pages.Count == 0) return false;
 
-            var interop = WinRT.ActivationFactory
-                .Get("Windows.Graphics.Printing.PrintManager")
-                .As<IPrintManagerInterop>();
+            var interop = GetInterop<IPrintManagerInterop>("Windows.Graphics.Printing.PrintManager");
 
             Guid iid = PrintManagerIid;
             interop.GetForWindow(hwnd, ref iid, out IntPtr managerPointer);

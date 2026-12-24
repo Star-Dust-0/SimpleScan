@@ -15,6 +15,7 @@ using SimpleScan.Core.Storage;
 using SimpleScan.WinUI.Pages;
 using SimpleScan.WinUI.Services;
 using SimpleScan.WinUI.ViewModels;
+using Microsoft.UI;
 using Windows.UI;
 using WinRT.Interop;
 
