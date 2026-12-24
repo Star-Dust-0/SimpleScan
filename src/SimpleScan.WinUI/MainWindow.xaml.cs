@@ -179,10 +179,19 @@ public sealed partial class MainWindow : Window
         ContentFrame.Navigate(typeof(SettingsPage), VM, new DrillInNavigationTransitionInfo());
     }
 
-    /// <summary>Ctrl+comma opens Settings, the way the rest of Windows does.</summary>
-    private void OnSettingsAccelerator(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    /// <summary>
+    /// Ctrl+comma opens Settings, the way the rest of Windows does. The comma key has no VirtualKey
+    /// name, so it is matched by its virtual-key code and Ctrl is read from the keyboard state.
+    /// </summary>
+    private void OnRootKeyDown(object sender, KeyRoutedEventArgs e)
     {
-        args.Handled = true;
+        const int VkOemComma = 188;
+        if ((int)e.Key != VkOemComma) return;
+
+        var control = Microsoft.UI.Input.InputKeyboardSource.GetKeyStateForCurrentThread(Windows.System.VirtualKey.Control);
+        if (!control.HasFlag(Windows.UI.Core.CoreVirtualKeyStates.Down)) return;
+
+        e.Handled = true;
         OnSettingsClick(sender, new RoutedEventArgs());
     }
 

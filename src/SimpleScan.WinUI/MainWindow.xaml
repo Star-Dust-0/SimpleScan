@@ -4,10 +4,8 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <Grid x:Name="RootGrid" Background="Transparent">
+    <Grid x:Name="RootGrid" Background="Transparent" KeyDown="OnRootKeyDown">
         <Grid.KeyboardAccelerators>
-            <!-- 188 is VK_OEM_COMMA, the comma key; VirtualKey has no name for it. -->
-            <KeyboardAccelerator Key="188" Modifiers="Control" Invoked="OnSettingsAccelerator"/>
             <KeyboardAccelerator Key="Escape" Invoked="OnEscapeAccelerator"/>
         </Grid.KeyboardAccelerators>
 
