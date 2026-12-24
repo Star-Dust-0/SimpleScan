@@ -26,8 +26,6 @@
     <!-- 1.6 is the newest line the app targets; 2.x changes the packaging model. -->
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.6.250602001" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.22621.3233" />
-    <!-- SettingsCard and SettingsExpander, MIT licensed. -->
-    <PackageReference Include="CommunityToolkit.WinUI.Controls.SettingsControls" Version="8.1.240916" />
   </ItemGroup>
 
   <ItemGroup>
