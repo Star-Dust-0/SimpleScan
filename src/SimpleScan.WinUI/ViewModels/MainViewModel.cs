@@ -699,8 +699,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
                 ApplySelectedScanner(null, persist: false);
                 await LoadCapabilitiesAsync();
                 StatusMessage = devices.Count > 0
-                    ? "Every scanner you found is hidden in Settings. Turn one back on to scan."
-                    : "No scanners detected. Make sure your printer is turned on and connected by USB or Wi-Fi.";
+                    ? L("Every scanner you found is hidden in Settings. Turn one back on to scan.")
+                    : L("No scanners detected. Make sure your printer is turned on and connected by USB or Wi-Fi.");
                 return;
             }
 
