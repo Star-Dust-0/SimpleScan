@@ -8,25 +8,35 @@ namespace SimpleScan.Core.Scanning;
 public class WiaScannerService : IScannerService
 {
     private const string WiaFormatBmp = "{B96B3CAB-0728-11D3-9D7B-0000F81EF32E}";
-    private const string WiaFormatPng = "{B96B3CAF-0728-11D3-9D7B-0000F81EF32E}";
-    private const string WiaFormatJpg = "{B96B3CAE-0728-11D3-9D7B-0000F81EF32E}";
 
-    // WIA Device Info Property IDs
+    // WIA device info property ids.
     private const int WiaDevPropIdManufacturer = 3;
     private const int WiaDevPropIdDescription = 4;
-    private const int WiaDevPropIdType = 5;
     private const int WiaDevPropIdName = 7;
 
-    // WIA Item Property IDs
+    // Item property ids (WIA_IPA_* and WIA_IPS_*).
+    private const int WiaPropIdItemName = 4098;
     private const int WiaPropIdCurrentIntent = 6146;
     private const int WiaPropIdHorizontalResolution = 6147;
     private const int WiaPropIdVerticalResolution = 6148;
-    private const int WiaPropIdHorizontalExtent = 6151;
-    private const int WiaPropIdVerticalExtent = 6152;
+
+    // Device-level document handling property ids (WIA_DPS_*). These belong to the device, not
+    // to a scanning item, which is why they are read from device.Properties first.
     private const int WiaPropIdDocumentHandlingCapabilities = 3086;
     private const int WiaPropIdDocumentHandlingStatus = 3087;
     private const int WiaPropIdDocumentHandlingSelect = 3088;
     private const int WiaPropIdPageSize = 3097;
+
+    // WIA_DPS_DOCUMENT_HANDLING_SELECT / _CAPABILITIES values.
+    private const int HandlingFeeder = 1;
+    private const int HandlingFlatbed = 2;
+    private const int HandlingDuplex = 4;
+
+    // WIA_DPS_DOCUMENT_HANDLING_STATUS bits. FEED_READY (0x01) means paper is loaded and the
+    // feeder is ready, so it is the one bit that must never be treated as a fault.
+    private const int StatusFeedReady = 1;
+    private const int StatusFeederEmpty = 2;
+    private const int StatusPaperJam = 4;
 
     public Task<IReadOnlyList<ScannerDevice>> GetDevicesAsync()
     {
@@ -64,15 +74,13 @@ public class WiaScannerService : IScannerService
                         string desc = GetDevicePropertyById(info.Properties, WiaDevPropIdDescription, name);
                         string manufacturer = GetDevicePropertyById(info.Properties, WiaDevPropIdManufacturer, "Generic");
 
-                        bool isHp = name.Contains("HP", StringComparison.OrdinalIgnoreCase) ||
-                                    desc.Contains("HP", StringComparison.OrdinalIgnoreCase) ||
-                                    id.Contains("HP", StringComparison.OrdinalIgnoreCase);
-
-                        list.Add(new ScannerDevice(id, name, manufacturer, desc, IsDefault: isHp));
+                        // No brand is preferred here: ScanSettings.DefaultScannerId decides which
+                        // scanner opens with the app, and the list stays alphabetical otherwise.
+                        list.Add(new ScannerDevice(id, name, manufacturer, desc, IsDefault: false));
                     }
                     catch
                     {
-                        // Ignore devices that fail enumeration
+                        // Ignore devices that fail enumeration.
                     }
                 }
             }
@@ -82,10 +90,8 @@ public class WiaScannerService : IScannerService
                 ReleaseComObject(manager);
             }
 
-            // Preferred (HP) devices first, then alphabetical.
             return (IReadOnlyList<ScannerDevice>)list
-                .OrderByDescending(d => d.IsDefault)
-                .ThenBy(d => d.Name)
+                .OrderBy(d => d.Name, StringComparer.OrdinalIgnoreCase)
                 .ToList();
         });
     }
@@ -179,29 +185,7 @@ public class WiaScannerService : IScannerService
                     throw new InvalidOperationException("The device is connected but offers no scanning items.");
                 }
 
-                item = ((dynamic)device).Items[1];
-
-                int appliedDpi = ApplyItemProperty(item.Properties, WiaPropIdHorizontalResolution, settings.Dpi);
-                ApplyItemProperty(item.Properties, WiaPropIdVerticalResolution, appliedDpi > 0 ? appliedDpi : settings.Dpi);
-
-                if (appliedDpi <= 0)
-                {
-                    progress?.Report($"This scanner does not report its resolution. The scan may not be at {settings.Dpi} DPI.");
-                }
-                else if (appliedDpi != settings.Dpi)
-                {
-                    progress?.Report($"This scanner does not support {settings.Dpi} DPI. Scanning at {appliedDpi} DPI.");
-                }
-
-                int appliedIntent = ApplyItemProperty(item.Properties, WiaPropIdCurrentIntent, (int)settings.ColorMode);
-                if (appliedIntent <= 0)
-                {
-                    progress?.Report("This scanner does not report its color mode. The scan may not use the mode you chose.");
-                }
-                else if (appliedIntent != (int)settings.ColorMode)
-                {
-                    progress?.Report("This scanner does not support the requested color mode. Using the closest mode it offers.");
-                }
+                dynamic deviceProperties = ((dynamic)device).Properties;
 
                 bool fromFeeder = settings.Source == DocumentSource.Feeder;
                 bool twoSided = settings.PageSides == ScanPageSides.TwoSided;
@@ -212,16 +196,48 @@ public class WiaScannerService : IScannerService
                     twoSided = false;
                 }
 
+                // A scanner that reports both a flatbed and a feeder exposes one item per source.
+                // Picking the item that matches the requested source is what keeps a sticky driver
+                // from scanning from the wrong place.
+                item = SelectScanItem((dynamic)device, settings.Source, progress);
+                dynamic itemProperties = item.Properties;
+
+                int appliedDpi = ApplyItemProperty(itemProperties, WiaPropIdHorizontalResolution, settings.Dpi);
+                ApplyItemProperty(itemProperties, WiaPropIdVerticalResolution, appliedDpi > 0 ? appliedDpi : settings.Dpi);
+
+                if (appliedDpi <= 0)
+                {
+                    progress?.Report($"This scanner does not report its resolution. The scan may not be at {settings.Dpi} DPI.");
+                }
+                else if (appliedDpi != settings.Dpi)
+                {
+                    progress?.Report($"This scanner does not support {settings.Dpi} DPI. Scanning at {appliedDpi} DPI.");
+                }
+
+                int appliedIntent = ApplyItemProperty(itemProperties, WiaPropIdCurrentIntent, (int)settings.ColorMode);
+                if (appliedIntent <= 0)
+                {
+                    progress?.Report("This scanner does not report its color mode. The scan may not use the mode you chose.");
+                }
+                else if (appliedIntent != (int)settings.ColorMode)
+                {
+                    progress?.Report("This scanner does not support the requested color mode. Using the closest mode it offers.");
+                }
+
+                int capabilities = ReadPropertyWithFallback(deviceProperties, itemProperties, WiaPropIdDocumentHandlingCapabilities);
+                bool feederReported = capabilities >= 0 && (capabilities & HandlingFeeder) != 0;
+                bool flatbedReported = capabilities >= 0 && (capabilities & HandlingFlatbed) != 0;
+                bool duplexReported = capabilities >= 0 && (capabilities & HandlingDuplex) != 0;
+
                 if (fromFeeder)
                 {
                     progress?.Report("Preparing the document feeder...");
 
-                    int feederCapabilities = ReadItemProperty(item.Properties, WiaPropIdDocumentHandlingCapabilities);
-                    bool feederReported = (feederCapabilities & 1) != 0;
+                    int requestedHandling = HandlingFeeder | (twoSided ? HandlingDuplex : 0);
+                    int appliedSource = ApplyPropertyWithFallback(
+                        deviceProperties, itemProperties, WiaPropIdDocumentHandlingSelect, requestedHandling);
 
-                    int requestedHandling = 1 | (twoSided ? (int)ScanPageSides.TwoSided : 0);
-                    int appliedSource = ApplyItemProperty(item.Properties, WiaPropIdDocumentHandlingSelect, requestedHandling);
-                    if (appliedSource > 0 && twoSided && (appliedSource & (int)ScanPageSides.TwoSided) == 0)
+                    if (appliedSource > 0 && twoSided && (appliedSource & HandlingDuplex) == 0)
                     {
                         progress?.Report("This scanner cannot scan both sides. Scanning one side.");
                         twoSided = false;
@@ -235,17 +251,52 @@ public class WiaScannerService : IScannerService
                                 : "This scanner does not offer a document feeder. Switch the document source to flatbed and scan again.");
                     }
 
-                    int feederStatus = ReadItemProperty(item.Properties, WiaPropIdDocumentHandlingStatus);
-                    if ((feederStatus & 1) != 0)
+                    // FEED_READY (0x01) is the good state. Only the empty and jam bits are faults.
+                    int feederStatus = ReadPropertyWithFallback(deviceProperties, itemProperties, WiaPropIdDocumentHandlingStatus);
+                    if (feederStatus >= 0)
                     {
-                        throw new InvalidOperationException("The document feeder reports a paper jam. Clear the feeder and try again.");
+                        if ((feederStatus & StatusPaperJam) != 0)
+                        {
+                            throw new InvalidOperationException("The document feeder reports a paper jam. Clear the feeder and try again.");
+                        }
+
+                        if ((feederStatus & StatusFeederEmpty) != 0)
+                        {
+                            throw new InvalidOperationException("The document feeder is empty. Load a page and try again.");
+                        }
+
+                        if ((feederStatus & StatusFeedReady) == 0)
+                        {
+                            progress?.Report("The feeder is not reporting that it is ready. It may still pull the page.");
+                        }
+                    }
+                }
+                else
+                {
+                    // Some drivers stay in feeder mode until the flatbed is selected explicitly.
+                    if (flatbedReported || !feederReported)
+                    {
+                        int appliedFlatbed = ApplyPropertyWithFallback(
+                            deviceProperties, itemProperties, WiaPropIdDocumentHandlingSelect, HandlingFlatbed);
+
+                        if (appliedFlatbed > 0 && (appliedFlatbed & HandlingFlatbed) == 0)
+                        {
+                            progress?.Report("This scanner does not report a flatbed source. It will use its own default.");
+                        }
+                    }
+                    else
+                    {
+                        progress?.Report("This scanner does not offer a flatbed. Scanning from its document feeder.");
+                        fromFeeder = true;
                     }
                 }
 
                 if (settings.PageSize != ScanPageSize.Auto)
                 {
                     int requestedPageSize = (int)settings.PageSize;
-                    int appliedPageSize = ApplyItemProperty(item.Properties, WiaPropIdPageSize, requestedPageSize);
+                    int appliedPageSize = ApplyPropertyWithFallback(
+                        deviceProperties, itemProperties, WiaPropIdPageSize, requestedPageSize);
+
                     if (appliedPageSize <= 0)
                     {
                         progress?.Report("This scanner does not report a paper size. It will use its own default.");
@@ -287,8 +338,6 @@ public class WiaScannerService : IScannerService
                     }
                     catch (Exception) when (fromFeeder && pageImages.Count > 0)
                     {
-                        // A feeder reports the end of the stack as a transfer error; the pages
-                        // already pulled are good.
                         break;
                     }
 
@@ -327,6 +376,51 @@ public class WiaScannerService : IScannerService
                 ReleaseComObject(manager);
             }
         });
+    }
+
+    /// <summary>
+    /// Picks the scanning item that matches the requested source. A multifunction device exposes
+    /// one item per source, and the first item is not always the one the user asked for.
+    /// </summary>
+    private static dynamic SelectScanItem(dynamic device, DocumentSource source, IProgress<string>? progress)
+    {
+        dynamic items = device.Items;
+        int count = items.Count;
+        if (count <= 1) return items[1];
+
+        dynamic? feeder = null;
+        dynamic? flatbed = null;
+
+        for (int i = 1; i <= count; i++)
+        {
+            dynamic candidate = items[i];
+
+            int capabilities;
+            try { capabilities = ReadItemProperty(candidate.Properties, WiaPropIdDocumentHandlingCapabilities); }
+            catch { capabilities = -1; }
+
+            string name;
+            try { name = ReadStringProperty(candidate.Properties, WiaPropIdItemName, string.Empty); }
+            catch { name = string.Empty; }
+
+            bool namedFeeder = name.Contains("feeder", StringComparison.OrdinalIgnoreCase) ||
+                               name.Contains("adf", StringComparison.OrdinalIgnoreCase);
+            bool namedFlatbed = name.Contains("flatbed", StringComparison.OrdinalIgnoreCase) ||
+                                name.Contains("platen", StringComparison.OrdinalIgnoreCase) ||
+                                name.Contains("glass", StringComparison.OrdinalIgnoreCase);
+
+            bool isFeeder = namedFeeder || (!namedFlatbed && capabilities > 0 && (capabilities & HandlingFeeder) != 0);
+            bool isFlatbed = namedFlatbed || (!namedFeeder && capabilities > 0 && (capabilities & HandlingFlatbed) != 0);
+
+            if (isFeeder && feeder == null) feeder = candidate;
+            if (isFlatbed && flatbed == null) flatbed = candidate;
+        }
+
+        dynamic? chosen = source == DocumentSource.Feeder ? feeder ?? flatbed : flatbed ?? feeder;
+        if (chosen != null) return chosen;
+
+        progress?.Report("This scanner does not name its items. Using the first scanning item it offers.");
+        return items[1];
     }
 
     private static byte[] ExtractBytesFromImageFile(dynamic imageFile)
@@ -376,6 +470,55 @@ public class WiaScannerService : IScannerService
         }
 
         return -1;
+    }
+
+    /// <summary>
+    /// Reads a document handling property from the device first and from the item only when the
+    /// device does not expose it. These properties are device-level in WIA, and reading them on the
+    /// item is what made feeder and page size behave differently between drivers.
+    /// </summary>
+    private static int ReadPropertyWithFallback(dynamic deviceProperties, dynamic itemProperties, int propertyId)
+    {
+        int fromDevice = ReadItemProperty(deviceProperties, propertyId);
+        if (fromDevice >= 0) return fromDevice;
+
+        return ReadItemProperty(itemProperties, propertyId);
+    }
+
+    /// <summary>
+    /// Sets a document handling property on the device when it exposes it, otherwise on the item.
+    /// Returns the value the driver reports afterwards, or -1 when neither exposes the property.
+    /// </summary>
+    private static int ApplyPropertyWithFallback(dynamic deviceProperties, dynamic itemProperties, int propertyId, int value)
+    {
+        if (PropertyExists(deviceProperties, propertyId))
+        {
+            return ApplyItemProperty(deviceProperties, propertyId, value);
+        }
+
+        if (PropertyExists(itemProperties, propertyId))
+        {
+            return ApplyItemProperty(itemProperties, propertyId, value);
+        }
+
+        return -1;
+    }
+
+    private static bool PropertyExists(dynamic properties, int propertyId)
+    {
+        try
+        {
+            foreach (dynamic prop in properties)
+            {
+                if (prop.PropertyID == propertyId) return true;
+            }
+        }
+        catch
+        {
+            // Treated as "not exposed".
+        }
+
+        return false;
     }
 
     /// <summary>
@@ -430,6 +573,9 @@ public class WiaScannerService : IScannerService
     }
 
     private static string GetDevicePropertyById(dynamic properties, int propertyId, string defaultValue)
+        => ReadStringProperty(properties, propertyId, defaultValue);
+
+    private static string ReadStringProperty(dynamic properties, int propertyId, string defaultValue)
     {
         try
         {

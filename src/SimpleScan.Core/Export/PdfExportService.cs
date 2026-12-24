@@ -44,6 +44,22 @@ public class PdfExportService : IPdfExportService
         return font;
     }
 
+    /// <summary>
+    /// The pixel size of the page before it was rotated. A page records its captured size, which is
+    /// the size the OCR boxes were measured against; when that is missing the turned size is
+    /// inverted for a quarter turn.
+    /// </summary>
+    private static (int Width, int Height) SourcePixelSize(ScannedPage page, int rotatedWidth, int rotatedHeight)
+    {
+        if (page.PixelWidth > 0 && page.PixelHeight > 0)
+        {
+            return (page.PixelWidth, page.PixelHeight);
+        }
+
+        bool quarterTurn = page.RotationDegrees is 90 or 270;
+        return quarterTurn ? (rotatedHeight, rotatedWidth) : (rotatedWidth, rotatedHeight);
+    }
+
     /// <summary>Sheet sizes in points, portrait.</summary>
     private static (double Width, double Height) PageSizeInPoints(ScanPageSize pageSize) => pageSize switch
     {
@@ -93,6 +109,12 @@ public class PdfExportService : IPdfExportService
                 "jpg");
 
             var (pixelWidth, pixelHeight, dpiX, dpiY) = await ImageProcessingHelper.GetImageDimensionsAsync(processedBytes);
+
+            // processedBytes are already turned, so these are the on-page pixel sizes. The OCR boxes
+            // were measured on the scan before it was turned, so the text layer is mapped from the
+            // pre-rotation size instead. Passing the turned size swapped width and height a second
+            // time for 90 and 270 degrees and pushed the invisible text off its words.
+            var (sourceWidth, sourceHeight) = SourcePixelSize(page, pixelWidth, pixelHeight);
 
             // The resolution the user scanned at is authoritative. A BMP straight from the
             // driver often carries a 96 DPI stamp, which would otherwise turn an A4 sheet into
@@ -159,7 +181,7 @@ public class PdfExportService : IPdfExportService
                 {
                     progress?.Report($"Embedding searchable text on page {i + 1}...");
 
-                    var transform = new OcrTextTransform(page.RotationDegrees, pixelWidth, pixelHeight);
+                    var transform = new OcrTextTransform(page.RotationDegrees, sourceWidth, sourceHeight);
                     double scaleX = drawWidth / transform.RotatedWidth;
                     double scaleY = drawHeight / transform.RotatedHeight;
 

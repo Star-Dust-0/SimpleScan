@@ -67,6 +67,10 @@ public sealed partial class MainWindow : Window
         {
             // Never leave a scanner busy: stop waiting for a transfer that is still running.
             VM.CancelScan();
+            _updateTimer.Stop();
+
+            // A setting changed in the last moment is still inside its debounce window.
+            VM.FlushSettings();
             App.Log("Window closed.");
         };
 
@@ -998,7 +1002,12 @@ public sealed partial class MainWindow : Window
     private async void OnInstallUpdateClick(object sender, RoutedEventArgs e)
     {
         var update = _availableUpdate;
-        if (update == null || _dialogOpen) return;
+        if (update == null) return;
+
+        // The button lives inside the Settings dialog, so the confirmation dialog has to wait for
+        // that dialog to close first. A ContentDialog cannot open on top of another one.
+        if (SettingsDialog.IsOpen) SettingsDialog.Hide();
+        await Task.Yield();
 
         _dialogOpen = true;
         InstallUpdateButton.IsEnabled = false;

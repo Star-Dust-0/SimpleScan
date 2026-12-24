@@ -15,7 +15,7 @@ namespace SimpleScan.WinUI.ViewModels;
 public sealed class MainViewModel : INotifyPropertyChanged
 {
     private static readonly TimeSpan ScanTimeout = TimeSpan.FromMinutes(2);
-    private static readonly int[] SupportedDpi = { 150, 300, 600 };
+    private static readonly int[] SupportedDpi = { 150, 200, 300, 600 };
 
     private readonly IScannerService _scannerService;
     private readonly IOcrService _ocrService;
@@ -695,6 +695,35 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     public void CancelScan() => _scanCancellation?.Cancel();
 
+    /// <summary>
+    /// Writes the settings that are still inside their debounce window. The window calls this as it
+    /// closes, so a change made a moment before closing is not lost.
+    /// </summary>
+    public void FlushSettings()
+    {
+        try
+        {
+            if (!_settingsGate.Wait(TimeSpan.FromSeconds(3)))
+            {
+                return;
+            }
+
+            try
+            {
+                Interlocked.Exchange(ref _settingsSavePending, 0);
+                _settingsService.SaveSettings(_settings);
+            }
+            finally
+            {
+                _settingsGate.Release();
+            }
+        }
+        catch (Exception ex)
+        {
+            SimpleScan.WinUI.App.Log("Could not save the settings on close: " + ex.Message);
+        }
+    }
+
     public async Task ScanPageAsync()
     {
         if (SelectedScanner == null)
@@ -776,24 +805,33 @@ public sealed class MainViewModel : INotifyPropertyChanged
                 cancellation.Token.ThrowIfCancellationRequested();
 
                 int pageNumber = Pages.Count + 1;
-                var scannedPage = new ScannedPage(imageBytes, pageNumber, SelectedDpi);
+
+                // Auto orient turns the captured bytes themselves, before anything else reads them.
+                // Doing it here means OCR sees upright text, the preview and thumbnail are upright
+                // from the first frame, and later manual rotations start again from 0 degrees.
+                byte[] pageBytes = imageBytes;
+                int width = 0;
+                int height = 0;
                 try
                 {
-                    var (width, height, _, _) = await ImageProcessingHelper.GetImageDimensionsAsync(imageBytes);
-                    scannedPage.PixelWidth = width;
-                    scannedPage.PixelHeight = height;
+                    var dimensions = await ImageProcessingHelper.GetImageDimensionsAsync(pageBytes);
+                    width = dimensions.width;
+                    height = dimensions.height;
+
+                    if (AutoOrient && width > height)
+                    {
+                        pageBytes = await ImageProcessingHelper.RotateImageAsync(pageBytes, 90, "png");
+                        var turned = await ImageProcessingHelper.GetImageDimensionsAsync(pageBytes);
+                        width = turned.width;
+                        height = turned.height;
+                    }
                 }
                 catch
                 {
                     // Dimensions are informational; the scan itself is already safe.
                 }
 
-                // Auto orient: a page that came off the glass sideways is turned upright, which
-                // also turns the searchable text layer with it.
-                if (AutoOrient && scannedPage.PixelWidth > scannedPage.PixelHeight)
-                {
-                    scannedPage.RotateClockwise();
-                }
+                var scannedPage = new ScannedPage(pageBytes, pageNumber, SelectedDpi, width, height);
 
                 if (EnableOcr && OcrAvailable)
                 {
@@ -802,7 +840,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
                         : "Recognizing text with Windows OCR...";
                     try
                     {
-                        scannedPage.Ocr = await _ocrService.RecognizeTextAsync(imageBytes, SelectedOcrLanguage);
+                        scannedPage.Ocr = await _ocrService.RecognizeTextAsync(pageBytes, SelectedOcrLanguage);
                     }
                     catch (Exception ocrEx)
                     {
