@@ -330,9 +330,6 @@
   <data name="Status_ShareError" xml:space="preserve">
     <value>تعذّرت مشاركة المستند: </value>
   </data>
-  <data name="Status_PrintFailed" xml:space="preserve">
-    <value>ويندوز لم يفتح المستند. تم حفظه في: </value>
-  </data>
   <data name="Status_FolderFailed" xml:space="preserve">
     <value>تعذّر اختيار المجلد: </value>
   </data>
@@ -411,12 +408,6 @@
   <data name="Update_InstallFailed" xml:space="preserve">
     <value>تعذّر تشغيل المثبّت: </value>
   </data>
-  <data name="Status_PrintOpened" xml:space="preserve">
-    <value>تم فتح المستند في عارض PDF، اطبعه من هناك.</value>
-  </data>
-  <data name="Status_PrintError" xml:space="preserve">
-    <value>تعذّر فتح المستند للطباعة: </value>
-  </data>
   <data name="SavePdfButton.Label" xml:space="preserve">
     <value>حفظ كـPDF</value>
   </data>
@@ -428,9 +419,6 @@
   </data>
   <data name="ShareButton.Label" xml:space="preserve">
     <value>مشاركة</value>
-  </data>
-  <data name="PrintButton.Label" xml:space="preserve">
-    <value>طباعة</value>
   </data>
   <data name="RotateLeftButton.Label" xml:space="preserve">
     <value>تدوير يسار</value>
