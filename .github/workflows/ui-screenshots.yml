@@ -52,16 +52,34 @@ jobs:
           Add-Type -AssemblyName System.Drawing, System.Windows.Forms
           Add-Type @"
           using System;
+          using System.Collections.Generic;
           using System.Runtime.InteropServices;
           public class SimpleScanWin32 {
-            [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-            public static extern IntPtr FindWindow(string lpClassName, string lpWindowName);
+            [DllImport("user32.dll")]
+            public static extern bool EnumWindows(EnumProc callback, IntPtr lParam);
+            public delegate bool EnumProc(IntPtr hWnd, IntPtr lParam);
+            [DllImport("user32.dll")]
+            public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
+            [DllImport("user32.dll")]
+            public static extern bool IsWindowVisible(IntPtr hWnd);
             [DllImport("user32.dll", SetLastError = true)]
             public static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
             [DllImport("user32.dll")]
             public static extern bool GetWindowRect(IntPtr hWnd, out RECT lpRect);
             [StructLayout(LayoutKind.Sequential)]
             public struct RECT { public int Left, Top, Right, Bottom; }
+
+            // The app's own top-level window: the visible one that belongs to this process.
+            public static IntPtr FindByProcess(int processId) {
+              IntPtr found = IntPtr.Zero;
+              EnumWindows((hWnd, lParam) => {
+                uint owner;
+                GetWindowThreadProcessId(hWnd, out owner);
+                if (owner == (uint)processId && IsWindowVisible(hWnd)) { found = hWnd; return false; }
+                return true;
+              }, IntPtr.Zero);
+              return found;
+            }
           }
           "@
 
@@ -94,9 +112,10 @@ jobs:
               throw "SimpleScan exited at launch ($($process.ExitCode))"
             }
 
+            $hwnd = [SimpleScanWin32]::FindByProcess($process.Id)
+            if ($hwnd -eq [IntPtr]::Zero) { throw "Could not find the SimpleScan window to resize" }
+
             if ($width -gt 0) {
-              $hwnd = [SimpleScanWin32]::FindWindow($null, 'SimpleScan')
-              if ($hwnd -eq [IntPtr]::Zero) { throw "Could not find the SimpleScan window to resize" }
               # SWP_NOZORDER | SWP_NOACTIVATE
               [SimpleScanWin32]::SetWindowPos($hwnd, [IntPtr]::Zero, 24, 24, $width, $height, 0x0004 -bor 0x0010) | Out-Null
               Start-Sleep -Seconds 3
@@ -110,8 +129,7 @@ jobs:
             $graphics.Dispose(); $bitmap.Dispose()
 
             $rect = New-Object SimpleScanWin32+RECT
-            $live = [SimpleScanWin32]::FindWindow($null, 'SimpleScan')
-            [SimpleScanWin32]::GetWindowRect($live, [ref]$rect) | Out-Null
+            [SimpleScanWin32]::GetWindowRect($hwnd, [ref]$rect) | Out-Null
             Write-Host "$name requested $width x $height, window is $($rect.Right - $rect.Left) x $($rect.Bottom - $rect.Top)"
             Stop-Process -Id $process.Id -Force
             Start-Sleep -Seconds 3
