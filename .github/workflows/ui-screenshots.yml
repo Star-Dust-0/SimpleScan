@@ -1,0 +1,98 @@
+name: UI screenshots
+
+# Verification only: builds the app and captures the window in light, dark and Arabic (RTL) so the
+# redesign can be checked as pixels instead of a promise. It never publishes anything.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Branch or tag to build (default: the branch this is run from)'
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  screenshots:
+    name: Capture light, dark and Arabic
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Set up MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Build the app
+        run: >
+          msbuild src/SimpleScan.WinUI/SimpleScan.WinUI.csproj
+          /p:Configuration=Release /p:Platform=x64 /p:RuntimeIdentifier=win-x64
+          /p:SelfContained=true /p:WindowsAppSDKSelfContained=true
+
+      - name: Capture the window in each theme and language
+        shell: pwsh
+        run: |
+          $build = (Resolve-Path "src/SimpleScan.WinUI/bin/x64/Release/net8.0-windows10.0.19041.0/win-x64").Path
+          $settingsFolder = Join-Path $env:LOCALAPPDATA 'SimpleScan'
+          New-Item -ItemType Directory -Force $settingsFolder | Out-Null
+          New-Item -ItemType Directory -Force shots | Out-Null
+
+          function Set-Settings([string]$theme, [string]$language) {
+            $settings = @{
+              Theme = $theme
+              Language = $language
+              Backdrop = 'micaalt'
+              Dpi = 300
+              PromptSaveLocation = $true
+            } | ConvertTo-Json -Depth 5
+            Set-Content -Path (Join-Path $settingsFolder 'settings.json') -Value $settings -Encoding utf8
+          }
+
+          function Capture([string]$name) {
+            $process = Start-Process "$build/SimpleScan.exe" -PassThru
+            Start-Sleep -Seconds 14
+            $process.Refresh()
+            if ($process.HasExited) {
+              Get-Content (Join-Path $settingsFolder 'app.log') -ErrorAction SilentlyContinue
+              throw "SimpleScan exited at launch ($($process.ExitCode))"
+            }
+
+            Add-Type -AssemblyName System.Drawing, System.Windows.Forms
+            $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bitmap = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
+            $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+            $graphics.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
+            $bitmap.Save((Join-Path $PWD "shots/$name.png"))
+            $graphics.Dispose(); $bitmap.Dispose()
+
+            Stop-Process -Id $process.Id -Force
+            Start-Sleep -Seconds 3
+          }
+
+          Set-Settings 'light' 'en'
+          Capture '01-light-english'
+
+          Set-Settings 'dark' 'en'
+          Capture '02-dark-english'
+
+          Set-Settings 'dark' 'ar'
+          Capture '03-dark-arabic'
+
+          Set-Settings 'light' 'ar'
+          Capture '04-light-arabic'
+
+          Get-ChildItem shots | Select-Object Name, Length | Format-Table | Out-String | Write-Host
+
+      - name: Upload the screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-screenshots
+          path: shots/*.png

@@ -27,6 +27,50 @@ public class SettingsServiceTests
     }
 
     [Fact]
+    public void Dpi200_SurvivesSaveLoadAndValidate()
+    {
+        string tempPath = Path.Combine(Path.GetTempPath(), $"settings_{Guid.NewGuid():N}.json");
+        try
+        {
+            var service = new SettingsService(tempPath);
+            var settings = new ScanSettings { Dpi = 200 };
+
+            Assert.True(service.SaveSettings(settings));
+
+            var loaded = service.LoadSettings();
+            SettingsService.Validate(loaded);
+
+            // 200 used to be dropped back to 300 because it was missing from the offered list.
+            Assert.Equal(200, loaded.Dpi);
+        }
+        finally
+        {
+            if (File.Exists(tempPath)) File.Delete(tempPath);
+        }
+    }
+
+    [Fact]
+    public void Validate_ReplacesValuesTheAppDoesNotOffer()
+    {
+        var settings = new ScanSettings
+        {
+            Dpi = 1234,
+            Theme = "purple",
+            Backdrop = "cardboard",
+            ImageFormat = "tiff",
+            JpegQuality = 500
+        };
+
+        SettingsService.Validate(settings);
+
+        Assert.Equal(300, settings.Dpi);
+        Assert.Equal("system", settings.Theme);
+        Assert.Equal("micaalt", settings.Backdrop);
+        Assert.Equal("jpg", settings.ImageFormat);
+        Assert.Equal(100, settings.JpegQuality);
+    }
+
+    [Fact]
     public void SaveSettings_PersistsModifiedValues()
     {
         string tempPath = Path.Combine(Path.GetTempPath(), $"settings_{Guid.NewGuid():N}.json");

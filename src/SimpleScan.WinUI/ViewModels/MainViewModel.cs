@@ -16,7 +16,6 @@ namespace SimpleScan.WinUI.ViewModels;
 public sealed class MainViewModel : INotifyPropertyChanged
 {
     private static readonly TimeSpan ScanTimeout = TimeSpan.FromMinutes(2);
-    private static readonly int[] SupportedDpi = { 150, 200, 300, 600 };
 
     private readonly IScannerService _scannerService;
     private readonly IOcrService _ocrService;
@@ -445,7 +444,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         _sessionStore.CleanOrphans();
 
         _settings = _settingsService.LoadSettings();
-        ValidateSettings(_settings);
+        SettingsService.Validate(_settings);
 
         _selectedDpi = _settings.Dpi;
         _selectedColorMode = _settings.ColorMode;
@@ -485,47 +484,6 @@ public sealed class MainViewModel : INotifyPropertyChanged
             OnPropertyChanged(nameof(HasPages));
             RenumberPages();
         };
-    }
-
-    // A settings file can be edited by hand or left over from an older build; anything
-    // outside the values the UI offers would leave a control showing a wrong state.
-    private static void ValidateSettings(ScanSettings settings)
-    {
-        if (!SupportedDpi.Contains(settings.Dpi)) settings.Dpi = 300;
-
-        if (!Enum.IsDefined(typeof(ScanColorMode), settings.ColorMode)) settings.ColorMode = ScanColorMode.Color;
-
-        if (!Enum.IsDefined(typeof(DocumentSource), settings.Source)) settings.Source = DocumentSource.Flatbed;
-
-        if (!Enum.IsDefined(typeof(ScanItemType), settings.ItemType)) settings.ItemType = ScanItemType.Document;
-        if (!Enum.IsDefined(typeof(ScanPageSides), settings.PageSides)) settings.PageSides = ScanPageSides.OneSided;
-        if (!Enum.IsDefined(typeof(ScanPageSize), settings.PageSize)) settings.PageSize = ScanPageSize.A4;
-        if (!Enum.IsDefined(typeof(ScanPageSize), settings.OutputPageSize)) settings.OutputPageSize = ScanPageSize.Auto;
-        if (!Enum.IsDefined(typeof(ScanOrientation), settings.OutputOrientation)) settings.OutputOrientation = ScanOrientation.Portrait;
-
-        settings.Theme = settings.Theme switch
-        {
-            "light" or "dark" => settings.Theme,
-            _ => "system"
-        };
-
-        settings.Backdrop = settings.Backdrop switch
-        {
-            "mica" or "acrylic" => settings.Backdrop,
-            _ => "micaalt"
-        };
-
-        if (string.IsNullOrWhiteSpace(settings.DefaultSaveDirectory))
-        {
-            settings.DefaultSaveDirectory = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-                "Scanned Documents");
-        }
-
-        if (string.IsNullOrWhiteSpace(settings.OcrLanguage)) settings.OcrLanguage = "en-US";
-
-        settings.ImageFormat = string.Equals(settings.ImageFormat, "png", StringComparison.OrdinalIgnoreCase) ? "png" : "jpg";
-        settings.JpegQuality = Math.Clamp(settings.JpegQuality, 1, 100);
     }
 
     // Settings change on every keystroke-sized step (a combo box, a toggle); write them a
@@ -1024,17 +982,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
                 int height = 0;
                 try
                 {
-                    var dimensions = await ImageProcessingHelper.GetImageDimensionsAsync(pageBytes);
-                    width = dimensions.width;
-                    height = dimensions.height;
-
-                    if (AutoOrient && width > height)
-                    {
-                        pageBytes = await ImageProcessingHelper.RotateImageAsync(pageBytes, 90, "png");
-                        var turned = await ImageProcessingHelper.GetImageDimensionsAsync(pageBytes);
-                        width = turned.width;
-                        height = turned.height;
-                    }
+                    (pageBytes, width, height) = await AutoOrientNormalizer.NormalizeAsync(imageBytes, AutoOrient, "png");
                 }
                 catch
                 {

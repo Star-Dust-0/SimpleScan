@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.0.0
+
+- **A new window.** Windows draws the caption buttons itself again, so Snap Layouts, the close hover and right-to-left mirroring are the real ones instead of a redrawn copy. The workspace and Settings are two pages: Back returns to the document.
+- **A cleaner workspace.** Scanner, source, colour mode, resolution and paper size sit in one rail, with the rest under Advanced settings. The document actions are a command bar above the page, and the page strip reorders by dragging.
+- **Settings is a page, not a dialog.** Appearance and language, save and export, text recognition, scanners, updates and about, each in its own card. The update button works now that it is not inside the dialog that was blocking it.
+- **Windows scanner engine.** The app uses Windows.Devices.Scanners where it can: scanners appear and disappear on their own, the resolution and colour lists come from the device, a scan can be cancelled in the hardware, and Preview scan is offered when the scanner supports it. WIA stays for older devices.
+- **Pages on disk.** A page is written to a temp session folder instead of being kept in memory, so a twenty-page 600 DPI document no longer costs gigabytes of RAM. The folder is removed when the window closes, and one left by a crash is cleaned up on the next start.
+- **Rotation without re-encoding.** Rotating a page turns the preview, not the full-resolution file; the full turn happens once, during export.
+- **Fixed: the document feeder.** FEED_READY was read as a paper jam, so a loaded feeder refused to scan. Only a real jam or an empty feeder is reported now.
+- **Fixed: feeder and paper-size settings.** These are device properties in WIA; they are read and written on the device first, with the scanning item as a fallback, which is why some drivers ignored them.
+- **Fixed: the flatbed.** The flatbed source is selected explicitly, so a driver that stayed in feeder mode now scans from the glass.
+- **Fixed: the searchable text layer on turned pages.** The invisible text was mapped from the already-turned image, which swapped its sides a second time at 90 and 270 degrees and pushed the text off the words.
+- **Fixed: auto orient.** A sideways page is turned before it is recognized, so the text layer, the preview and the thumbnail all start upright.
+- **Fixed: 200 DPI.** It is offered again, and it survives a restart.
+- **Share, Print and the taskbar.** Share a document through the Windows share sheet, print the pages through the Windows print dialog, and watch a long scan or export on the taskbar.
+- **English and Arabic through Windows.** The interface text lives in resource files, so the app follows the Windows application language and mirrors right to left in Arabic. A language change applies after a restart.
+- **Keyboard shortcuts.** F5 or Ctrl+N scan, Ctrl+S saves a PDF, Ctrl+Shift+S saves images, Ctrl+C copies the text, Ctrl+R and Ctrl+Shift+R rotate, Delete removes a page, Ctrl+plus, Ctrl+minus and Ctrl+0 zoom, Escape cancels.
+- The version lives in one place, so the app, the installer and the build cannot drift apart.
+
 ## 1.2.2
 
 - Changing the preview view no longer hides the view and page buttons. The toolbar sits in the preview card, and Grid view used to hide the whole card. Now only its body changes.
