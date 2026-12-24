@@ -149,8 +149,12 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
+                <!-- A SplitButton is not a Button, so the accent is set from the theme brushes instead
+                     of the Button style. -->
                 <SplitButton x:Name="ScanSplitButton" HorizontalAlignment="Stretch" Height="34"
-                             Style="{StaticResource AccentButtonStyle}" Click="OnSplitScanClick">
+                             Background="{ThemeResource AccentFillColorDefaultBrush}"
+                             Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
+                             Click="OnSplitScanClick">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <FontIcon Glyph="&#xE7F4;" FontSize="14"/>
                         <TextBlock x:Uid="ScanButton" Text="Scan"/>
