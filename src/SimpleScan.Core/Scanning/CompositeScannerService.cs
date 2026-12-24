@@ -32,15 +32,14 @@ public sealed class CompositeScannerService : IScannerService, IDisposable
 
     public async Task<IReadOnlyList<ScannerDevice>> GetDevicesAsync()
     {
-        var devices = new List<ScannerDevice>();
-        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var native = new List<ScannerDevice>();
+        var legacy = new List<ScannerDevice>();
 
         try
         {
             foreach (var device in await _native.GetDevicesAsync())
             {
-                devices.Add(device);
-                seen.Add(device.Id);
+                native.Add(device);
                 _nativeIds.Add(device.Id);
             }
         }
@@ -51,16 +50,15 @@ public sealed class CompositeScannerService : IScannerService, IDisposable
 
         try
         {
-            foreach (var device in await _legacy.GetDevicesAsync())
-            {
-                if (seen.Contains(device.Id)) continue;
-                devices.Add(device);
-            }
+            legacy.AddRange(await _legacy.GetDevicesAsync());
         }
         catch
         {
             // A machine without WIA automation keeps the native list.
         }
+
+        // The two stacks describe the same device with different ids, so the merge is by name.
+        var devices = ScannerListMerge.Merge(native, legacy).ToList();
 
         // The UI screenshot job runs where there is no scanner. SIMPLESCAN_DEMO_SCANNER=<name> adds a
         // stand-in device so the window can be photographed with a scanner picked. It is not a scan

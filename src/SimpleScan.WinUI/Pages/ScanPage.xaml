@@ -3,7 +3,6 @@
     x:Class="SimpleScan.WinUI.Pages.ScanPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:controls="using:CommunityToolkit.WinUI.Controls"
     Background="Transparent">
 
     <Page.KeyboardAccelerators>
@@ -168,7 +167,7 @@
                                 Style="{StaticResource AccentButtonStyle}" Click="OnScanClick"
                                 AutomationProperties.Name="Scan">
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE7F4;" FontSize="14"/>
+                                <FontIcon Glyph="&#xE8FE;" FontSize="14"/>
                                 <TextBlock x:Uid="ScanButton" Text="Scan"/>
                             </StackPanel>
                         </Button>
@@ -217,7 +216,7 @@
                         <FontIcon Glyph="&#xE8A5;"/>
                     </AppBarButton.Icon>
                 </AppBarButton>
-                <AppBarButton x:Name="SaveImagesButton" x:Uid="SaveImagesButton" Label="Save as images" Click="OnSaveImagesClick">
+                <AppBarButton x:Name="SaveImagesButton" x:Uid="SaveImagesButton" Label="Save as images">
                     <AppBarButton.Icon>
                         <FontIcon Glyph="&#xEB9F;"/>
                     </AppBarButton.Icon>
@@ -243,58 +242,6 @@
                         <FontIcon Glyph="&#xE749;"/>
                     </AppBarButton.Icon>
                 </AppBarButton>
-                <AppBarSeparator/>
-                <AppBarButton x:Name="RotateLeftButton" x:Uid="RotateLeftButton" Label="Rotate left" Click="OnRotateLeftClick">
-                    <AppBarButton.Icon>
-                        <FontIcon Glyph="&#xE7AD;"/>
-                    </AppBarButton.Icon>
-                </AppBarButton>
-                <AppBarButton x:Name="RotateRightButton" x:Uid="RotateRightButton" Label="Rotate right" Click="OnRotateRightClick">
-                    <AppBarButton.Icon>
-                        <FontIcon Glyph="&#xE7AD;">
-                            <FontIcon.RenderTransform>
-                                <ScaleTransform ScaleX="-1" ScaleY="1"/>
-                            </FontIcon.RenderTransform>
-                        </FontIcon>
-                    </AppBarButton.Icon>
-                </AppBarButton>
-                <AppBarButton x:Name="DeletePageButton" x:Uid="DeletePageButton" Label="Delete page" Click="OnDeletePageClick">
-                    <AppBarButton.Icon>
-                        <FontIcon Glyph="&#xE74D;"/>
-                    </AppBarButton.Icon>
-                </AppBarButton>
-                <AppBarSeparator/>
-                <AppBarToggleButton x:Name="SingleViewButton" x:Uid="SingleViewButton" Label="Single" Tag="single" Click="OnViewModeClick">
-                    <AppBarToggleButton.Icon>
-                        <FontIcon Glyph="&#xE7C3;"/>
-                    </AppBarToggleButton.Icon>
-                </AppBarToggleButton>
-                <AppBarToggleButton x:Name="BookletViewButton" x:Uid="BookletViewButton" Label="Booklet" Tag="booklet" Click="OnViewModeClick">
-                    <AppBarToggleButton.Icon>
-                        <FontIcon Glyph="&#xE736;"/>
-                    </AppBarToggleButton.Icon>
-                </AppBarToggleButton>
-                <AppBarToggleButton x:Name="GridViewButton" x:Uid="GridViewButton" Label="Grid" Tag="grid" Click="OnViewModeClick">
-                    <AppBarToggleButton.Icon>
-                        <FontIcon Glyph="&#xE80A;"/>
-                    </AppBarToggleButton.Icon>
-                </AppBarToggleButton>
-                <AppBarSeparator/>
-                <AppBarButton x:Name="ZoomOutButton" x:Uid="ZoomOutButton" Label="Zoom out" Click="OnZoomOutClick">
-                    <AppBarButton.Icon>
-                        <FontIcon Glyph="&#xE71F;"/>
-                    </AppBarButton.Icon>
-                </AppBarButton>
-                <AppBarButton x:Name="ZoomInButton" x:Uid="ZoomInButton" Label="Zoom in" Click="OnZoomInClick">
-                    <AppBarButton.Icon>
-                        <FontIcon Glyph="&#xE8A3;"/>
-                    </AppBarButton.Icon>
-                </AppBarButton>
-                <AppBarButton x:Name="FitButton" x:Uid="FitButton" Label="Fit" Click="OnFitClick">
-                    <AppBarButton.Icon>
-                        <FontIcon Glyph="&#xE9A6;"/>
-                    </AppBarButton.Icon>
-                </AppBarButton>
             </CommandBar>
 
             <Border Grid.Row="1" Style="{StaticResource CardPanel}" Padding="0">
@@ -314,8 +261,69 @@
                             <TextBlock x:Uid="PreviewHeader" Text="Preview" FontWeight="SemiBold" VerticalAlignment="Center"/>
                             <TextBlock x:Name="PageIndicator" Grid.Column="1" VerticalAlignment="Center"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-                            <TextBlock x:Name="ZoomText" Grid.Column="2" VerticalAlignment="Center"
-                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+
+                            <!-- Page, view and zoom, one click each: these used to sit at the end of the
+                                 command bar and spent their life in its overflow menu. -->
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                                <Button x:Name="RotateLeftButton" Style="{StaticResource ToolbarIconButton}"
+                                        Click="OnRotateLeftClick" ToolTipService.ToolTip="Rotate left"
+                                        AutomationProperties.Name="Rotate left">
+                                    <FontIcon Glyph="&#xE7AD;" FontSize="14"/>
+                                </Button>
+                                <Button x:Name="RotateRightButton" Style="{StaticResource ToolbarIconButton}"
+                                        Click="OnRotateRightClick" ToolTipService.ToolTip="Rotate right"
+                                        AutomationProperties.Name="Rotate right">
+                                    <FontIcon Glyph="&#xE7AD;" FontSize="14">
+                                        <FontIcon.RenderTransform>
+                                            <ScaleTransform ScaleX="-1" ScaleY="1"/>
+                                        </FontIcon.RenderTransform>
+                                    </FontIcon>
+                                </Button>
+                                <Button x:Name="DeletePageButton" Style="{StaticResource ToolbarIconButton}"
+                                        Click="OnDeletePageClick" ToolTipService.ToolTip="Delete page"
+                                        AutomationProperties.Name="Delete page">
+                                    <FontIcon Glyph="&#xE74D;" FontSize="14"/>
+                                </Button>
+
+                                <Border Width="1" Height="16" Margin="4,0" Background="{ThemeResource CardStrokeColorDefaultBrush}"/>
+
+                                <ToggleButton x:Name="SingleViewButton" Style="{StaticResource ToolbarIconToggle}"
+                                              Tag="single" Click="OnViewModeClick" ToolTipService.ToolTip="Single page"
+                                              AutomationProperties.Name="Single page view">
+                                    <FontIcon Glyph="&#xE7C3;" FontSize="14"/>
+                                </ToggleButton>
+                                <ToggleButton x:Name="BookletViewButton" Style="{StaticResource ToolbarIconToggle}"
+                                              Tag="booklet" Click="OnViewModeClick" ToolTipService.ToolTip="Two pages"
+                                              AutomationProperties.Name="Two page view">
+                                    <FontIcon Glyph="&#xE736;" FontSize="14"/>
+                                </ToggleButton>
+                                <ToggleButton x:Name="GridViewButton" Style="{StaticResource ToolbarIconToggle}"
+                                              Tag="grid" Click="OnViewModeClick" ToolTipService.ToolTip="Page grid"
+                                              AutomationProperties.Name="Grid view">
+                                    <FontIcon Glyph="&#xE80A;" FontSize="14"/>
+                                </ToggleButton>
+
+                                <Border Width="1" Height="16" Margin="4,0" Background="{ThemeResource CardStrokeColorDefaultBrush}"/>
+
+                                <Button x:Name="ZoomOutButton" Style="{StaticResource ToolbarIconButton}"
+                                        Click="OnZoomOutClick" ToolTipService.ToolTip="Zoom out"
+                                        AutomationProperties.Name="Zoom out">
+                                    <FontIcon Glyph="&#xE71F;" FontSize="14"/>
+                                </Button>
+                                <TextBlock x:Name="ZoomText" VerticalAlignment="Center" MinWidth="42"
+                                           TextAlignment="Center" FontSize="12"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                <Button x:Name="ZoomInButton" Style="{StaticResource ToolbarIconButton}"
+                                        Click="OnZoomInClick" ToolTipService.ToolTip="Zoom in"
+                                        AutomationProperties.Name="Zoom in">
+                                    <FontIcon Glyph="&#xE8A3;" FontSize="14"/>
+                                </Button>
+                                <Button x:Name="FitButton" Style="{StaticResource ToolbarIconButton}"
+                                        Click="OnFitClick" ToolTipService.ToolTip="Fit to window"
+                                        AutomationProperties.Name="Fit to window">
+                                    <FontIcon Glyph="&#xE9A6;" FontSize="14"/>
+                                </Button>
+                            </StackPanel>
                         </Grid>
                     </Border>
 
@@ -363,7 +371,7 @@
 
                         <StackPanel x:Name="EmptyState" VerticalAlignment="Center" HorizontalAlignment="Center"
                                     Spacing="8" MaxWidth="420">
-                            <FontIcon Glyph="&#xE7F4;" FontSize="44" HorizontalAlignment="Center"
+                            <FontIcon Glyph="&#xE8FE;" FontSize="44" HorizontalAlignment="Center"
                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                             <TextBlock x:Uid="EmptyTitle" Text="No pages scanned yet" FontSize="18" FontWeight="SemiBold"
                                        HorizontalAlignment="Center"/>
@@ -394,68 +402,69 @@
                         </StackPanel>
                     </Grid>
 
-                    <Grid Grid.Row="1" ColumnSpacing="8">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
+                    <!-- The strip scrolls, and Add page rides at the end of it instead of floating at the
+                         far edge of the window. -->
+                    <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                                  HorizontalScrollMode="Enabled" VerticalScrollMode="Disabled">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <ListView x:Name="PageStrip" ItemsSource="{Binding Pages}"
+                                      SelectedItem="{Binding SelectedPage, Mode=TwoWay}"
+                                      SelectionMode="Single" CanReorderItems="True" AllowDrop="True"
+                                      CanDragItems="True" IsSwipeEnabled="False"
+                                      HorizontalAlignment="Left"
+                                      ScrollViewer.HorizontalScrollMode="Disabled"
+                                      ScrollViewer.VerticalScrollMode="Disabled"
+                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                <ListView.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <ItemsStackPanel Orientation="Horizontal"/>
+                                    </ItemsPanelTemplate>
+                                </ListView.ItemsPanel>
+                                <ListView.ItemContainerStyle>
+                                    <Style TargetType="ListViewItem">
+                                        <Setter Property="Padding" Value="0"/>
+                                        <Setter Property="Margin" Value="0,0,8,0"/>
+                                        <Setter Property="MinWidth" Value="0"/>
+                                    </Style>
+                                </ListView.ItemContainerStyle>
+                                <ListView.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Width="78" Height="98" CornerRadius="6"
+                                              Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}">
+                                            <Grid.ContextFlyout>
+                                                <MenuFlyout>
+                                                    <MenuFlyoutItem x:Uid="PageMenu_RotateLeft" Text="Rotate left" Click="OnPageRotateLeftClick"/>
+                                                    <MenuFlyoutItem x:Uid="PageMenu_RotateRight" Text="Rotate right" Click="OnPageRotateRightClick"/>
+                                                    <MenuFlyoutItem x:Uid="PageMenu_Save" Text="Save this page" Click="OnPageSaveClick"/>
+                                                    <MenuFlyoutItem x:Uid="PageMenu_CopyText" Text="Copy page text" Click="OnPageCopyTextClick"/>
+                                                    <MenuFlyoutSeparator/>
+                                                    <MenuFlyoutItem x:Uid="PageMenu_Delete" Text="Delete page" Click="OnPageDeleteClick"/>
+                                                </MenuFlyout>
+                                            </Grid.ContextFlyout>
+                                            <Image Source="{Binding ThumbnailImage}" Stretch="Uniform" Margin="4"/>
+                                            <Border VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,4"
+                                                    Background="#CC000000" CornerRadius="4" Padding="6,1">
+                                                <TextBlock Text="{Binding PageLabel}" FontSize="11" Foreground="White"/>
+                                            </Border>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListView.ItemTemplate>
+                            </ListView>
 
-                        <ListView x:Name="PageStrip" ItemsSource="{Binding Pages}"
-                                  SelectedItem="{Binding SelectedPage, Mode=TwoWay}"
-                                  SelectionMode="Single" CanReorderItems="True" AllowDrop="True"
-                                  CanDragItems="True" IsSwipeEnabled="False"
-                                  HorizontalAlignment="Stretch" ScrollViewer.HorizontalScrollMode="Enabled"
-                                  ScrollViewer.VerticalScrollMode="Disabled"
-                                  ScrollViewer.HorizontalScrollBarVisibility="Auto">
-                            <ListView.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <ItemsStackPanel Orientation="Horizontal"/>
-                                </ItemsPanelTemplate>
-                            </ListView.ItemsPanel>
-                            <ListView.ItemContainerStyle>
-                                <Style TargetType="ListViewItem">
-                                    <Setter Property="Padding" Value="0"/>
-                                    <Setter Property="Margin" Value="0,0,8,0"/>
-                                    <Setter Property="MinWidth" Value="0"/>
-                                </Style>
-                            </ListView.ItemContainerStyle>
-                            <ListView.ItemTemplate>
-                                <DataTemplate>
-                                    <Grid Width="78" Height="98" CornerRadius="6"
-                                          Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}">
-                                        <Grid.ContextFlyout>
-                                            <MenuFlyout>
-                                                <MenuFlyoutItem Text="Rotate left" Click="OnPageRotateLeftClick"/>
-                                                <MenuFlyoutItem Text="Rotate right" Click="OnPageRotateRightClick"/>
-                                                <MenuFlyoutItem Text="Save this page" Click="OnPageSaveClick"/>
-                                                <MenuFlyoutItem Text="Copy page text" Click="OnPageCopyTextClick"/>
-                                                <MenuFlyoutSeparator/>
-                                                <MenuFlyoutItem Text="Delete page" Click="OnPageDeleteClick"/>
-                                            </MenuFlyout>
-                                        </Grid.ContextFlyout>
-                                        <Image Source="{Binding ThumbnailImage}" Stretch="Uniform" Margin="4"/>
-                                        <Border VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,4"
-                                                Background="#CC000000" CornerRadius="4" Padding="6,1">
-                                            <TextBlock Text="{Binding PageLabel}" FontSize="11" Foreground="White"/>
-                                        </Border>
-                                    </Grid>
-                                </DataTemplate>
-                            </ListView.ItemTemplate>
-                        </ListView>
-
-                        <Button x:Name="AddPageButton" Grid.Column="1" Width="78" Height="98" Padding="0"
-                                MinWidth="0" MinHeight="0" CornerRadius="6" BorderThickness="1"
-                                Background="Transparent" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                Click="OnScanClick" ToolTipService.ToolTip="Scan another page"
-                                AutomationProperties.Name="Add a page">
-                            <StackPanel Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <FontIcon Glyph="&#xE710;" FontSize="22" HorizontalAlignment="Center"
-                                          Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-                                <TextBlock x:Uid="AddPageLabel" Text="Add page" FontSize="11" HorizontalAlignment="Center"
-                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-                            </StackPanel>
-                        </Button>
-                    </Grid>
+                            <Button x:Name="AddPageButton" Width="78" Height="98" Padding="0"
+                                    MinWidth="0" MinHeight="0" CornerRadius="6" BorderThickness="1"
+                                    Background="Transparent" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                    Click="OnScanClick" ToolTipService.ToolTip="Scan another page"
+                                    AutomationProperties.Name="Add a page">
+                                <StackPanel Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <FontIcon Glyph="&#xE710;" FontSize="22" HorizontalAlignment="Center"
+                                              Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                    <TextBlock x:Uid="AddPageLabel" Text="Add page" FontSize="11" HorizontalAlignment="Center"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </ScrollViewer>
                 </Grid>
             </Border>
         </Grid>

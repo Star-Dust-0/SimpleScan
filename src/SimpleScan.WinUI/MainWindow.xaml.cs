@@ -3,6 +3,7 @@ using Microsoft.UI.Composition.SystemBackdrops;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Navigation;
@@ -40,6 +41,15 @@ public sealed partial class MainWindow : Window
     public event Action<string, UpdateCheckResult?>? UpdateStatusChanged;
 
     public UpdateCheckResult? AvailableUpdate => _availableUpdate;
+
+    /// <summary>The newest update status line, so opening Settings does not forget one already shown.</summary>
+    public string? LastUpdateStatus { get; private set; }
+
+    private void RaiseUpdateStatus(string status, UpdateCheckResult? update)
+    {
+        LastUpdateStatus = status;
+        UpdateStatusChanged?.Invoke(status, update);
+    }
 
     public MainWindow()
     {
@@ -167,6 +177,22 @@ public sealed partial class MainWindow : Window
         }
 
         ContentFrame.Navigate(typeof(SettingsPage), VM, new DrillInNavigationTransitionInfo());
+    }
+
+    /// <summary>Ctrl+comma opens Settings, the way the rest of Windows does.</summary>
+    private void OnSettingsAccelerator(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        args.Handled = true;
+        OnSettingsClick(sender, new RoutedEventArgs());
+    }
+
+    /// <summary>Escape leaves Settings. A scan in progress keeps Escape for itself.</summary>
+    private void OnEscapeAccelerator(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        if (ContentFrame.CurrentSourcePageType != typeof(SettingsPage)) return;
+        args.Handled = true;
+        if (ContentFrame.CanGoBack) ContentFrame.GoBack(new DrillInNavigationTransitionInfo());
+        else NavigateToWorkspace();
     }
 
     private void OnBackClick(object sender, RoutedEventArgs e)
@@ -303,12 +329,12 @@ public sealed partial class MainWindow : Window
     public async Task RunUpdateCheckAsync(bool automatic)
     {
         _availableUpdate = null;
-        if (!automatic) UpdateStatusChanged?.Invoke(Loc.Get("Update_Checking", "Checking..."), null);
+        if (!automatic) RaiseUpdateStatus(Loc.Get("Update_Checking", "Checking..."), null);
 
         var result = await UpdateService.CheckAsync(AppInfo.RepositorySlug, AppInfo.Version);
         if (result.Error != null)
         {
-            UpdateStatusChanged?.Invoke(automatic ? result.Error : result.Error, null);
+            RaiseUpdateStatus(automatic ? result.Error : result.Error, null);
             return;
         }
 
@@ -317,7 +343,7 @@ public sealed partial class MainWindow : Window
             string message = automatic
                 ? Loc.Format("Update_UpToDateChecked", $"Checked {{0}}. You are on the latest version ({{1}}).", DateTimeOffset.Now.ToString("t"), AppInfo.Version)
                 : Loc.Format("Update_UpToDate", $"You are on the latest version ({{0}}).", AppInfo.Version);
-            UpdateStatusChanged?.Invoke(message, null);
+            RaiseUpdateStatus(message, null);
             return;
         }
 
@@ -326,7 +352,7 @@ public sealed partial class MainWindow : Window
             ? Loc.Format("Update_AvailableNoInstaller", $"Version {{0}} is available. This release has no installer, so download it from the releases page.", result.LatestVersion)
             : Loc.Format("Update_Available", $"Version {{0}} is available.", result.LatestVersion);
 
-        UpdateStatusChanged?.Invoke(available, result);
+        RaiseUpdateStatus(available, result);
     }
 
     /// <summary>
@@ -338,15 +364,15 @@ public sealed partial class MainWindow : Window
         var update = _availableUpdate;
         if (update == null || root == null) return;
 
-        var progress = new Progress<string>(text => UpdateStatusChanged?.Invoke(text, update));
+        var progress = new Progress<string>(text => RaiseUpdateStatus(text, update));
         var download = await UpdateService.DownloadVerifiedAsync(update, progress);
         if (download.Path == null)
         {
-            UpdateStatusChanged?.Invoke(download.Error ?? Loc.Get("Update_DownloadFailed", "The update could not be downloaded."), update);
+            RaiseUpdateStatus(download.Error ?? Loc.Get("Update_DownloadFailed", "The update could not be downloaded."), update);
             return;
         }
 
-        UpdateStatusChanged?.Invoke(
+        RaiseUpdateStatus(
             Loc.Format("Update_Verified", $"Version {{0}} is downloaded and matches its published checksum.", update.LatestVersion),
             update);
 
@@ -359,7 +385,7 @@ public sealed partial class MainWindow : Window
 
         if (!confirmed)
         {
-            UpdateStatusChanged?.Invoke(
+            RaiseUpdateStatus(
                 Loc.Format("Update_ReadyToInstall", $"Version {{0}} is downloaded and ready to install.", update.LatestVersion),
                 update);
             return;

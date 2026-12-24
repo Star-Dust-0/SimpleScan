@@ -3,6 +3,7 @@ using System.Runtime.CompilerServices;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using SimpleScan.Core.Models;
+using SimpleScan.WinUI.Services;
 using SimpleScan.Core.Processing;
 using Windows.Graphics.Imaging;
 
@@ -34,7 +35,7 @@ public sealed class PageViewModel : INotifyPropertyChanged
         }
     }
 
-    public string PageLabel => $"Page {DisplayPageNumber}";
+    public string PageLabel => Loc.Format("Page_Label", "Page {0}", DisplayPageNumber);
 
     public int RotationDegrees => _model.RotationDegrees;
 
@@ -121,7 +122,9 @@ public sealed class PageViewModel : INotifyPropertyChanged
                 }
             };
 
-            var bitmap = await decoder.GetSoftwareBitmapAsync(
+            // Disposed as soon as the image source has copied it: the native buffer is the largest
+            // thing a preview allocates, and it used to live until the next collection.
+            using var bitmap = await decoder.GetSoftwareBitmapAsync(
                 BitmapPixelFormat.Bgra8,
                 BitmapAlphaMode.Premultiplied,
                 transform,

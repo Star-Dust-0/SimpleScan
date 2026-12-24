@@ -72,10 +72,10 @@
   <data name="AppearanceHeader.Text" xml:space="preserve">
     <value>Appearance and language</value>
   </data>
-  <data name="ThemeCard.Header.Text" xml:space="preserve">
+  <data name="ThemeCard_Header.Text" xml:space="preserve">
     <value>App theme</value>
   </data>
-  <data name="ThemeCard.Description.Text" xml:space="preserve">
+  <data name="ThemeCard_Description.Text" xml:space="preserve">
     <value>Match Windows, or keep the app light or dark.</value>
   </data>
   <data name="Theme_System.Content" xml:space="preserve">
@@ -87,10 +87,10 @@
   <data name="Theme_Dark.Content" xml:space="preserve">
     <value>Dark</value>
   </data>
-  <data name="BackdropCard.Header.Text" xml:space="preserve">
+  <data name="BackdropCard_Header.Text" xml:space="preserve">
     <value>Window effect</value>
   </data>
-  <data name="BackdropCard.Description.Text" xml:space="preserve">
+  <data name="BackdropCard_Description.Text" xml:space="preserve">
     <value>Mica and Mica Alt tint the desktop behind the window; Acrylic blurs it.</value>
   </data>
   <data name="Backdrop_Mica.Content" xml:space="preserve">
@@ -102,10 +102,10 @@
   <data name="Backdrop_Acrylic.Content" xml:space="preserve">
     <value>Acrylic</value>
   </data>
-  <data name="LanguageCard.Header.Text" xml:space="preserve">
+  <data name="LanguageCard_Header.Text" xml:space="preserve">
     <value>Interface language</value>
   </data>
-  <data name="LanguageCard.Description.Text" xml:space="preserve">
+  <data name="LanguageCard_Description.Text" xml:space="preserve">
     <value>English or Arabic. The window mirrors right to left in Arabic, and a change applies after a restart.</value>
   </data>
   <data name="Language_English.Content" xml:space="preserve">
@@ -117,10 +117,10 @@
   <data name="SaveHeader.Text" xml:space="preserve">
     <value>Save and export</value>
   </data>
-  <data name="SaveFolderCard.Header.Text" xml:space="preserve">
+  <data name="SaveFolderCard_Header.Text" xml:space="preserve">
     <value>Default save folder</value>
   </data>
-  <data name="SaveFolderCard.Description.Text" xml:space="preserve">
+  <data name="SaveFolderCard_Description.Text" xml:space="preserve">
     <value>Every export starts here.</value>
   </data>
   <data name="BrowseButton.Content" xml:space="preserve">
@@ -129,37 +129,37 @@
   <data name="OpenFolderLink.Content" xml:space="preserve">
     <value>Open folder</value>
   </data>
-  <data name="AskSaveCard.Header.Text" xml:space="preserve">
+  <data name="AskSaveCard_Header.Text" xml:space="preserve">
     <value>Ask where to save each time</value>
   </data>
-  <data name="AskSaveCard.Description.Text" xml:space="preserve">
+  <data name="AskSaveCard_Description.Text" xml:space="preserve">
     <value>Off means every export goes straight to the default folder.</value>
   </data>
-  <data name="ImageFormatCard.Header.Text" xml:space="preserve">
+  <data name="ImageFormatCard_Header.Text" xml:space="preserve">
     <value>Default image format</value>
   </data>
-  <data name="ImageFormatCard.Description.Text" xml:space="preserve">
+  <data name="ImageFormatCard_Description.Text" xml:space="preserve">
     <value>Used by Save as images and Save this page.</value>
   </data>
-  <data name="JpegQualityCard.Header.Text" xml:space="preserve">
+  <data name="JpegQualityCard_Header.Text" xml:space="preserve">
     <value>JPEG quality</value>
   </data>
-  <data name="JpegQualityCard.Description.Text" xml:space="preserve">
+  <data name="JpegQualityCard_Description.Text" xml:space="preserve">
     <value>Higher keeps more detail and makes bigger files.</value>
   </data>
   <data name="OcrHeader.Text" xml:space="preserve">
     <value>Text recognition</value>
   </data>
-  <data name="OcrLanguageCard.Header.Text" xml:space="preserve">
+  <data name="OcrLanguageCard_Header.Text" xml:space="preserve">
     <value>Text recognition language</value>
   </data>
-  <data name="OcrLanguageCard.Description.Text" xml:space="preserve">
+  <data name="OcrLanguageCard_Description.Text" xml:space="preserve">
     <value>Only languages installed in Windows are listed.</value>
   </data>
-  <data name="OcrInstallCard.Header.Text" xml:space="preserve">
+  <data name="OcrInstallCard_Header.Text" xml:space="preserve">
     <value>Add Windows OCR languages</value>
   </data>
-  <data name="OcrInstallCard.Description.Text" xml:space="preserve">
+  <data name="OcrInstallCard_Description.Text" xml:space="preserve">
     <value>Opens the Windows page where a language pack with OCR can be added.</value>
   </data>
   <data name="OpenWindowsSettingsButton.Content" xml:space="preserve">
@@ -168,40 +168,40 @@
   <data name="ScannersHeader.Text" xml:space="preserve">
     <value>Scanners</value>
   </data>
-  <data name="ScannersExpander.Header.Text" xml:space="preserve">
+  <data name="ScannersExpander_Header.Text" xml:space="preserve">
     <value>Scanners</value>
   </data>
-  <data name="ScannersExpander.Description.Text" xml:space="preserve">
+  <data name="ScannersExpander_Description.Text" xml:space="preserve">
     <value>Show or hide a scanner, choose the default, and set the order of the list.</value>
   </data>
   <data name="UpdatesHeader.Text" xml:space="preserve">
     <value>Updates and about</value>
   </data>
-  <data name="VersionCard.Header.Text" xml:space="preserve">
+  <data name="VersionCard_Header.Text" xml:space="preserve">
     <value>Version</value>
   </data>
-  <data name="VersionCard.Description.Text" xml:space="preserve">
+  <data name="VersionCard_Description.Text" xml:space="preserve">
     <value>SimpleScan for Windows, MIT License.</value>
   </data>
-  <data name="AutoUpdateCard.Header.Text" xml:space="preserve">
+  <data name="AutoUpdateCard_Header.Text" xml:space="preserve">
     <value>Automatically check for updates</value>
   </data>
-  <data name="AutoUpdateCard.Description.Text" xml:space="preserve">
+  <data name="AutoUpdateCard_Description.Text" xml:space="preserve">
     <value>Checks shortly after launch and then every six hours.</value>
   </data>
-  <data name="CheckUpdateCard.Header.Text" xml:space="preserve">
+  <data name="CheckUpdateCard_Header.Text" xml:space="preserve">
     <value>Updates</value>
   </data>
-  <data name="CheckUpdateCard.Description.Text" xml:space="preserve">
+  <data name="CheckUpdateCard_Description.Text" xml:space="preserve">
     <value>Downloads the release installer and checks it against the published SHA-256 before it runs.</value>
   </data>
   <data name="CheckUpdatesButton.Content" xml:space="preserve">
     <value>Check for updates</value>
   </data>
-  <data name="LicenseCard.Header.Text" xml:space="preserve">
+  <data name="LicenseCard_Header.Text" xml:space="preserve">
     <value>SimpleScan</value>
   </data>
-  <data name="LicenseCard.Description.Text" xml:space="preserve">
+  <data name="LicenseCard_Description.Text" xml:space="preserve">
     <value>Based on SimpleScan by Jorge (jorjanion). Licensed under the MIT License.</value>
   </data>
   <data name="RepositoryLink.Content" xml:space="preserve">
@@ -488,5 +488,32 @@
   </data>
   <data name="Status_PrintFailed" xml:space="preserve">
     <value>The document could not be printed: </value>
+  </data>
+  <data name="Page_Label" xml:space="preserve">
+    <value>Page {0}</value>
+  </data>
+  <data name="Status_Preview" xml:space="preserve">
+    <value>Preview</value>
+  </data>
+  <data name="Dialog_ImageSaved" xml:space="preserve">
+    <value>Image saved</value>
+  </data>
+  <data name="Status_ImageSavedTo" xml:space="preserve">
+    <value>Saved {0} to {1}</value>
+  </data>
+  <data name="PageMenu_RotateLeft.Text" xml:space="preserve">
+    <value>Rotate left</value>
+  </data>
+  <data name="PageMenu_RotateRight.Text" xml:space="preserve">
+    <value>Rotate right</value>
+  </data>
+  <data name="PageMenu_Save.Text" xml:space="preserve">
+    <value>Save this page</value>
+  </data>
+  <data name="PageMenu_CopyText.Text" xml:space="preserve">
+    <value>Copy page text</value>
+  </data>
+  <data name="PageMenu_Delete.Text" xml:space="preserve">
+    <value>Delete page</value>
   </data>
 </root>

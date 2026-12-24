@@ -49,7 +49,19 @@ public sealed partial class SettingsPage : Page
         }
 
         VersionText.Text = $"SimpleScan {AppInfo.Version}";
-        UpdateStatusText.Text = Loc.Get("Update_NotChecked", "Not checked yet.");
+
+        // An update found before this page opened stays on screen instead of being replaced by
+        // "not checked yet".
+        var window = MainWindow.Instance;
+        string? lastStatus = window?.LastUpdateStatus;
+        if (!string.IsNullOrEmpty(lastStatus))
+        {
+            OnUpdateStatusChanged(lastStatus!, window!.AvailableUpdate);
+        }
+        else
+        {
+            UpdateStatusText.Text = Loc.Get("Update_NotChecked", "Not checked yet.");
+        }
     }
 
     protected override void OnNavigatedFrom(NavigationEventArgs e)
@@ -175,7 +187,9 @@ public sealed partial class SettingsPage : Page
 
     private void OnJpegQualityChanged(object sender, RangeBaseValueChangedEventArgs e)
     {
-        JpegQualityText.Text = $"{(int)e.NewValue}%";
+        // The slider coerces its value to the minimum while the page is being built, which fires this
+        // before the label below it exists. A missing label is not a reason to fail the page.
+        if (JpegQualityText != null) JpegQualityText.Text = $"{(int)e.NewValue}%";
         if (_loadingControls || VM == null) return;
         VM.JpegQuality = (int)e.NewValue;
     }
@@ -198,7 +212,8 @@ public sealed partial class SettingsPage : Page
 
     private void OnScannerEnabledToggled(object sender, RoutedEventArgs e)
     {
-        if (VM == null) return;
+        // Building the list sets every toggle once; that is not the user changing a preference.
+        if (_loadingControls || VM == null) return;
         if (sender is ToggleSwitch { Tag: ScannerPreference preference } toggle)
         {
             VM.SetScannerEnabled(preference, toggle.IsOn);

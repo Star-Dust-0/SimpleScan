@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.0.2
+
+- **Fixed: Settings crashed the app.** Two things in that page failed as it was built: the JPEG quality slider pushed its value to its own minimum while the label beside it did not exist yet, and fourteen card headings carried a dot in their resource id, which Windows does not accept. The page opens now, in English and in Arabic, and the test build opens it and leaves it on every run so this cannot come back quietly.
+- **Fixed: one scanner listed twice.** The Windows scanner API and the older WIA one name the same device differently, so the two lists never matched and the same scanner appeared twice. The two lists are merged by device name now, and the Windows entry wins.
+- **Fixed: a preview scan showed nothing.** A preview taken before the first real page left the canvas on the empty state; the preview is displayed and labelled as a preview.
+- **Fixed: Save this page saved the whole document.** It exports the page it was opened on, in the image format chosen in Settings instead of always JPEG. Save as images no longer both opens its menu and starts saving.
+- **Fixed: Share sent an empty request.** The share request was completed before the file had been read; it is now held open until the file is attached, and the previous share's handler is removed instead of piling up.
+- **Fixed: previews held their memory.** The decoded bitmap behind every preview and thumbnail is released as soon as the image has it.
+- **Fixed: printing froze the window.** The dialog still opens on the window's thread, but the pages are drawn on a background thread, and the document actions are unavailable while a job is being sent.
+- **Fixed: resolution and colour lists came from the wrong source.** A scanner's options are the union of what its glass and its feeder can do, instead of only the feeder's when a feeder is fitted.
+- **A quieter toolbar.** The command bar holds the five document actions. Rotate, delete, the three view modes and zoom sit in the preview header, one click each, instead of behind the overflow menu.
+- **Add page follows the pages.** It sits at the end of the page strip rather than alone at the far edge of the window.
+- **Settings remembers an update.** Opening it no longer replaces an update already found with "not checked yet".
+- **Ctrl+comma opens Settings, Escape leaves it.** Page thumbnails and their menu are translated in both languages.
+
 ## 2.0.1
 
 - **Fixed: the Scan button.** It was a split button painted with the accent brushes by hand, and the accent fill did not survive the control's own states: in dark mode it drew as a near-black bar with dim text, which read as a disabled or half-drawn button even with a scanner picked. Scan is now a normal accent button next to a small options button, so it keeps its contrast in light and dark and looks disabled only when it is.

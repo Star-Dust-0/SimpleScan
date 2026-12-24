@@ -103,6 +103,17 @@ jobs:
           Stop-Process -Id $process.Id -Force
           'App launched and stayed running'
 
+      - name: Verify Settings opens and returns, in English and in Arabic
+        shell: pwsh
+        run: |
+          $build = (Resolve-Path "src/SimpleScan.WinUI/bin/x64/Release/net8.0-windows10.0.19041.0/win-x64").Path
+          # Settings crashed on open in 2.0.1 because no test had ever navigated there. This walks in
+          # and out of it in both languages, and fails if the app exits on the way.
+          pwsh build/ui-smoke.ps1 -Exe "$build/SimpleScan.exe" -Theme light -Language en
+          if ($LASTEXITCODE -ne 0) { throw 'Settings did not open cleanly in English' }
+          pwsh build/ui-smoke.ps1 -Exe "$build/SimpleScan.exe" -Theme dark -Language ar
+          if ($LASTEXITCODE -ne 0) { throw 'Settings did not open cleanly in Arabic' }
+
       - name: Package portable, installer and full offline kit
         shell: pwsh
         env:

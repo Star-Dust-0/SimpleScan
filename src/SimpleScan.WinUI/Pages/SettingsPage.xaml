@@ -21,8 +21,8 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Spacing="2" VerticalAlignment="Center">
-                        <TextBlock x:Uid="ThemeCard.Header" Text="App theme" TextWrapping="Wrap"/>
-                        <TextBlock x:Uid="ThemeCard.Description" Text="Match Windows, or keep the app light or dark." Style="{StaticResource CaptionTextBlockStyle}"
+                        <TextBlock x:Uid="ThemeCard_Header" Text="App theme" TextWrapping="Wrap"/>
+                        <TextBlock x:Uid="ThemeCard_Description" Text="Match Windows, or keep the app light or dark." Style="{StaticResource CaptionTextBlockStyle}"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
@@ -42,8 +42,8 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Spacing="2" VerticalAlignment="Center">
-                        <TextBlock x:Uid="BackdropCard.Header" Text="Window effect" TextWrapping="Wrap"/>
-                        <TextBlock x:Uid="BackdropCard.Description" Text="Mica and Mica Alt tint the desktop behind the window; Acrylic blurs it." Style="{StaticResource CaptionTextBlockStyle}"
+                        <TextBlock x:Uid="BackdropCard_Header" Text="Window effect" TextWrapping="Wrap"/>
+                        <TextBlock x:Uid="BackdropCard_Description" Text="Mica and Mica Alt tint the desktop behind the window; Acrylic blurs it." Style="{StaticResource CaptionTextBlockStyle}"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
@@ -63,8 +63,8 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Spacing="2" VerticalAlignment="Center">
-                        <TextBlock x:Uid="LanguageCard.Header" Text="Interface language" TextWrapping="Wrap"/>
-                        <TextBlock x:Uid="LanguageCard.Description" Text="English or Arabic. The window mirrors right to left in Arabic, and a change applies after a restart." Style="{StaticResource CaptionTextBlockStyle}"
+                        <TextBlock x:Uid="LanguageCard_Header" Text="Interface language" TextWrapping="Wrap"/>
+                        <TextBlock x:Uid="LanguageCard_Description" Text="English or Arabic. The window mirrors right to left in Arabic, and a change applies after a restart." Style="{StaticResource CaptionTextBlockStyle}"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
@@ -87,8 +87,8 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Spacing="2" VerticalAlignment="Center">
-                        <TextBlock x:Uid="SaveFolderCard.Header" Text="Default save folder" TextWrapping="Wrap"/>
-                        <TextBlock x:Uid="SaveFolderCard.Description" Text="Every export starts here." Style="{StaticResource CaptionTextBlockStyle}"
+                        <TextBlock x:Uid="SaveFolderCard_Header" Text="Default save folder" TextWrapping="Wrap"/>
+                        <TextBlock x:Uid="SaveFolderCard_Description" Text="Every export starts here." Style="{StaticResource CaptionTextBlockStyle}"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
@@ -110,8 +110,8 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Spacing="2" VerticalAlignment="Center">
-                        <TextBlock x:Uid="AskSaveCard.Header" Text="Ask where to save each time" TextWrapping="Wrap"/>
-                        <TextBlock x:Uid="AskSaveCard.Description" Text="Off means every export goes straight to the default folder." Style="{StaticResource CaptionTextBlockStyle}"
+                        <TextBlock x:Uid="AskSaveCard_Header" Text="Ask where to save each time" TextWrapping="Wrap"/>
+                        <TextBlock x:Uid="AskSaveCard_Description" Text="Off means every export goes straight to the default folder." Style="{StaticResource CaptionTextBlockStyle}"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
@@ -127,8 +127,8 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Spacing="2" VerticalAlignment="Center">
-                        <TextBlock x:Uid="ImageFormatCard.Header" Text="Default image format" TextWrapping="Wrap"/>
-                        <TextBlock x:Uid="ImageFormatCard.Description" Text="Used by Save as images and Save this page." Style="{StaticResource CaptionTextBlockStyle}"
+                        <TextBlock x:Uid="ImageFormatCard_Header" Text="Default image format" TextWrapping="Wrap"/>
+                        <TextBlock x:Uid="ImageFormatCard_Description" Text="Used by Save as images and Save this page." Style="{StaticResource CaptionTextBlockStyle}"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
@@ -147,13 +147,13 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Spacing="2" VerticalAlignment="Center">
-                        <TextBlock x:Uid="JpegQualityCard.Header" Text="JPEG quality" TextWrapping="Wrap"/>
-                        <TextBlock x:Uid="JpegQualityCard.Description" Text="Higher keeps more detail and makes bigger files." Style="{StaticResource CaptionTextBlockStyle}"
+                        <TextBlock x:Uid="JpegQualityCard_Header" Text="JPEG quality" TextWrapping="Wrap"/>
+                        <TextBlock x:Uid="JpegQualityCard_Description" Text="Higher keeps more detail and makes bigger files." Style="{StaticResource CaptionTextBlockStyle}"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-                        <Slider x:Name="JpegQualitySlider" MinWidth="200" Minimum="40" Maximum="100"
+                        <Slider x:Name="JpegQualitySlider" MinWidth="200" Minimum="40" Maximum="100" Value="90"
                                 StepFrequency="1" TickFrequency="10" ValueChanged="OnJpegQualityChanged"/>
                         <TextBlock x:Name="JpegQualityText" VerticalAlignment="Center" MinWidth="42"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
@@ -173,8 +173,8 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Spacing="2" VerticalAlignment="Center">
-                        <TextBlock x:Uid="OcrLanguageCard.Header" Text="Text recognition language" TextWrapping="Wrap"/>
-                        <TextBlock x:Uid="OcrLanguageCard.Description" Text="Only languages installed in Windows are listed." Style="{StaticResource CaptionTextBlockStyle}"
+                        <TextBlock x:Uid="OcrLanguageCard_Header" Text="Text recognition language" TextWrapping="Wrap"/>
+                        <TextBlock x:Uid="OcrLanguageCard_Description" Text="Only languages installed in Windows are listed." Style="{StaticResource CaptionTextBlockStyle}"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
@@ -192,8 +192,8 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Spacing="2" VerticalAlignment="Center">
-                        <TextBlock x:Uid="OcrInstallCard.Header" Text="Add Windows OCR languages" TextWrapping="Wrap"/>
-                        <TextBlock x:Uid="OcrInstallCard.Description" Text="Opens the Windows page where a language pack with OCR can be added." Style="{StaticResource CaptionTextBlockStyle}"
+                        <TextBlock x:Uid="OcrInstallCard_Header" Text="Add Windows OCR languages" TextWrapping="Wrap"/>
+                        <TextBlock x:Uid="OcrInstallCard_Description" Text="Opens the Windows page where a language pack with OCR can be added." Style="{StaticResource CaptionTextBlockStyle}"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
@@ -209,8 +209,8 @@
             <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                 <Expander.Header>
                     <StackPanel Spacing="2">
-                        <TextBlock x:Uid="ScannersExpander.Header" Text="Scanners" TextWrapping="Wrap"/>
-                        <TextBlock x:Uid="ScannersExpander.Description" Text="Show or hide a scanner, choose the default, and set the order of the list." Style="{StaticResource CaptionTextBlockStyle}"
+                        <TextBlock x:Uid="ScannersExpander_Header" Text="Scanners" TextWrapping="Wrap"/>
+                        <TextBlock x:Uid="ScannersExpander_Description" Text="Show or hide a scanner, choose the default, and set the order of the list." Style="{StaticResource CaptionTextBlockStyle}"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
                     </StackPanel>
                 </Expander.Header>
@@ -260,8 +260,8 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Spacing="2" VerticalAlignment="Center">
-                        <TextBlock x:Uid="VersionCard.Header" Text="Version" TextWrapping="Wrap"/>
-                        <TextBlock x:Uid="VersionCard.Description" Text="SimpleScan for Windows, MIT License." Style="{StaticResource CaptionTextBlockStyle}"
+                        <TextBlock x:Uid="VersionCard_Header" Text="Version" TextWrapping="Wrap"/>
+                        <TextBlock x:Uid="VersionCard_Description" Text="SimpleScan for Windows, MIT License." Style="{StaticResource CaptionTextBlockStyle}"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
@@ -277,8 +277,8 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Spacing="2" VerticalAlignment="Center">
-                        <TextBlock x:Uid="AutoUpdateCard.Header" Text="Automatically check for updates" TextWrapping="Wrap"/>
-                        <TextBlock x:Uid="AutoUpdateCard.Description" Text="Checks shortly after launch and then every six hours." Style="{StaticResource CaptionTextBlockStyle}"
+                        <TextBlock x:Uid="AutoUpdateCard_Header" Text="Automatically check for updates" TextWrapping="Wrap"/>
+                        <TextBlock x:Uid="AutoUpdateCard_Description" Text="Checks shortly after launch and then every six hours." Style="{StaticResource CaptionTextBlockStyle}"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
@@ -294,8 +294,8 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Spacing="2" VerticalAlignment="Center">
-                        <TextBlock x:Uid="CheckUpdateCard.Header" Text="Updates" TextWrapping="Wrap"/>
-                        <TextBlock x:Uid="CheckUpdateCard.Description" Text="Downloads the release installer and checks it against the published SHA-256 before it runs." Style="{StaticResource CaptionTextBlockStyle}"
+                        <TextBlock x:Uid="CheckUpdateCard_Header" Text="Updates" TextWrapping="Wrap"/>
+                        <TextBlock x:Uid="CheckUpdateCard_Description" Text="Downloads the release installer and checks it against the published SHA-256 before it runs." Style="{StaticResource CaptionTextBlockStyle}"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
@@ -319,8 +319,8 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Spacing="2" VerticalAlignment="Center">
-                        <TextBlock x:Uid="LicenseCard.Header" Text="SimpleScan" TextWrapping="Wrap"/>
-                        <TextBlock x:Uid="LicenseCard.Description" Text="Based on SimpleScan by Jorge (jorjanion). Licensed under the MIT License." Style="{StaticResource CaptionTextBlockStyle}"
+                        <TextBlock x:Uid="LicenseCard_Header" Text="SimpleScan" TextWrapping="Wrap"/>
+                        <TextBlock x:Uid="LicenseCard_Description" Text="Based on SimpleScan by Jorge (jorjanion). Licensed under the MIT License." Style="{StaticResource CaptionTextBlockStyle}"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">

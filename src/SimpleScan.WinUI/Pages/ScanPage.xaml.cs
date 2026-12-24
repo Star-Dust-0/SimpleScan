@@ -360,7 +360,13 @@ public sealed partial class ScanPage : Page
         UpdateVisualState();
     }
 
-    private async void OnSaveImagesClick(object sender, RoutedEventArgs e) => await SaveImagesAsync(ExportImageFormat.Jpeg);
+    /// <summary>The format Settings asks for, so the buttons and the shortcut agree with it.</summary>
+    private ExportImageFormat DefaultExportImageFormat()
+        => string.Equals(VM?.ImageFormat, "png", StringComparison.OrdinalIgnoreCase)
+            ? ExportImageFormat.Png
+            : ExportImageFormat.Jpeg;
+
+    private async void OnSaveImagesClick(object sender, RoutedEventArgs e) => await SaveImagesAsync(DefaultExportImageFormat());
 
     private async void OnSaveImagesAsJpgClick(object sender, RoutedEventArgs e) => await SaveImagesAsync(ExportImageFormat.Jpeg);
 
@@ -473,11 +479,31 @@ public sealed partial class ScanPage : Page
 
             Notices.Show(Loc.Get("Status_PrintLoading", "Preparing the pages for printing..."));
             var pages = await PrinterService.LoadPagesAsync(VM.Pages.Select(p => p.Model).ToList());
+            if (pages.Count == 0) return;
 
-            var outcome = PrinterService.Print(
-                WindowNative.GetWindowHandle(window), pages, "SimpleScan document");
+            // The dialog is the window's, so it opens here; the pages are drawn on a background thread
+            // so a long document does not freeze the window while it prints.
+            var choice = PrinterService.ShowPrintDialog(WindowNative.GetWindowHandle(window), pages.Count);
+            if (choice.Cancelled) return;
 
-            if (outcome.Cancelled) return;
+            if (choice.Session == null)
+            {
+                Notices.Error(Loc.Get("Status_PrintFailed", "The document could not be printed: ") + choice.Error);
+                return;
+            }
+
+            PrintOutcome outcome = PrintOutcome.Failed("The print job did not start.");
+            bool wasBusy = VM.IsBusy;
+            VM.IsBusy = true;
+            try
+            {
+                outcome = await Task.Run(() => PrinterService.RenderPages(choice.Session, pages, "SimpleScan document"));
+            }
+            finally
+            {
+                VM.IsBusy = wasBusy;
+                UpdateVisualState();
+            }
 
             if (outcome.Printed)
             {
@@ -564,8 +590,38 @@ public sealed partial class ScanPage : Page
         if (VM == null) return;
         var page = MenuPage(sender);
         if (page == null) return;
+
         VM.SelectedPage = page;
-        await SaveImagesAsync(ExportImageFormat.Jpeg);
+        MainWindow.Instance?.ClearNotice();
+
+        try
+        {
+            string targetFolder;
+            if (VM.PromptSaveLocation)
+            {
+                string? folder = await PickFolderAsync(Loc.Get("Dialog_ChooseImageFolder", "Choose a folder for the scanned images"));
+                if (string.IsNullOrEmpty(folder)) return;
+                targetFolder = folder!;
+            }
+            else
+            {
+                targetFolder = VM.EnsureSaveDirectory();
+            }
+
+            // One page, not the whole document: this menu sits on a single thumbnail.
+            var exported = await VM.SaveSinglePageAsImageAsync(page, targetFolder, DefaultExportImageFormat());
+            await DialogHost.ShowAsync(XamlRoot,
+                Loc.Get("Dialog_ImageSaved", "Image saved"),
+                exported + "\n" + targetFolder,
+                Loc.Get("Common_OK", "OK"));
+        }
+        catch (Exception ex)
+        {
+            App.Log(ex);
+            Notices.Error(Loc.Get("Status_ImagesFailed", "Could not save the images: ") + ex.Message);
+        }
+
+        UpdateVisualState();
     }
 
     private void OnPageCopyTextClick(object sender, RoutedEventArgs e)
@@ -633,14 +689,20 @@ public sealed partial class ScanPage : Page
         bool gridMode = VM.PreviewViewMode == "grid";
         bool bookletMode = VM.PreviewViewMode == "booklet";
 
-        EmptyState.Visibility = hasPages || gridMode ? Visibility.Collapsed : Visibility.Visible;
+        // A preview scan is a page on the canvas too, even before the first real page exists: the
+        // image and the empty state follow what is actually displayed, not the page count.
+        bool hasDisplayed = VM.DisplayedPage != null;
+
+        EmptyState.Visibility = hasDisplayed || gridMode ? Visibility.Collapsed : Visibility.Visible;
         PreviewScroller.Visibility = gridMode ? Visibility.Collapsed : Visibility.Visible;
-        PreviewImage.Visibility = hasSelection && !gridMode ? Visibility.Visible : Visibility.Collapsed;
+        PreviewImage.Visibility = hasDisplayed && !gridMode ? Visibility.Visible : Visibility.Collapsed;
         PagesGrid.Visibility = gridMode ? Visibility.Visible : Visibility.Collapsed;
 
         PageIndicator.Text = hasSelection
             ? Loc.Format("Status_PageOf", $"Page {{0}} of {{1}}", VM.SelectedPage!.DisplayPageNumber, VM.Pages.Count)
-            : Loc.Get("Status_NoPages", "No pages");
+            : VM.PreviewPage != null
+                ? Loc.Get("Status_Preview", "Preview")
+                : Loc.Get("Status_NoPages", "No pages");
 
         PageCountText.Text = hasPages
             ? Loc.Format("Status_PageCount", $"{VM.Pages.Count} pages", VM.Pages.Count)
@@ -741,7 +803,7 @@ public sealed partial class ScanPage : Page
     private void OnSaveImagesAccelerator(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
         args.Handled = true;
-        _ = SaveImagesAsync(ExportImageFormat.Jpeg);
+        _ = SaveImagesAsync(DefaultExportImageFormat());
     }
 
     private void OnCopyTextAccelerator(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)

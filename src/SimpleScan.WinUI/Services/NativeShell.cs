@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using Microsoft.UI.Xaml;
 using Windows.ApplicationModel.DataTransfer;
+using Windows.Foundation;
 using Windows.Storage;
 
 namespace SimpleScan.WinUI.Services;
@@ -60,6 +61,10 @@ internal static class NativeShell
     private static readonly Guid DataTransferManagerIid =
         new(0xa5caee9b, 0x8708, 0x49d1, 0x8d, 0x36, 0x67, 0xd2, 0x5a, 0x8d, 0xa0, 0x0c);
 
+    // The handler that is attached right now, so a second share replaces it instead of adding to it.
+    private static DataTransferManager? _shareManager;
+    private static TypedEventHandler<DataTransferManager, DataRequestedEventArgs>? _shareHandler;
+
     /// <summary>Opens the Windows Share sheet for a file. Returns false when the shell refuses.</summary>
     public static bool ShareFile(IntPtr hwnd, string filePath, string title)
     {
@@ -73,8 +78,16 @@ internal static class NativeShell
             IntPtr managerPointer = interop.GetForWindow(hwnd, ref iid);
             var manager = WinRT.MarshalInterface<DataTransferManager>.FromAbi(managerPointer);
 
-            manager.DataRequested += async (_, args) =>
+            // One handler at a time: without this the previous share's handler stayed attached and
+            // fired again on the next share, attaching the old file too.
+            DetachShareHandler();
+
+            TypedEventHandler<DataTransferManager, DataRequestedEventArgs>? handler = null;
+            handler = async (_, args) =>
             {
+                // The share request completes as soon as the handler returns, so it is held open until
+                // the file has actually been read and attached.
+                var deferral = args.Request.GetDeferral();
                 try
                 {
                     var file = await StorageFile.GetFileFromPathAsync(filePath);
@@ -85,7 +98,23 @@ internal static class NativeShell
                 {
                     args.Request.FailWithDisplayText("The file could not be shared.");
                 }
+                finally
+                {
+                    deferral.Complete();
+
+                    // The share is one shot; the handler goes with it.
+                    if (handler != null)
+                    {
+                        try { manager.DataRequested -= handler; } catch { /* the manager may be gone */ }
+                    }
+
+                    DetachShareHandler();
+                }
             };
+
+            _shareManager = manager;
+            _shareHandler = handler;
+            manager.DataRequested += handler;
 
             interop.ShowShareUIForWindow(hwnd);
             return true;
@@ -93,8 +122,21 @@ internal static class NativeShell
         catch (Exception ex)
         {
             App.Log("Share failed: " + ex.Message);
+            DetachShareHandler();
             return false;
         }
+    }
+
+    private static void DetachShareHandler()
+    {
+        if (_shareManager != null && _shareHandler != null)
+        {
+            try { _shareManager.DataRequested -= _shareHandler; }
+            catch { /* the manager may already be released */ }
+        }
+
+        _shareManager = null;
+        _shareHandler = null;
     }
 
     // ------------------------------------------------------------- taskbar

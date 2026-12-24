@@ -86,42 +86,64 @@ public sealed class WinRtScannerService : IScannerService, IDisposable
             duplex = false;
         }
 
-        var dpis = new List<int>();
+        // Both sources are asked, not just the one picked right now: a scanner that can do 1200 DPI on
+        // the glass and 300 through the feeder should offer 1200 while the flatbed is selected.
+        var configurations = new List<IImageScannerSourceConfiguration>();
         try
         {
-            IImageScannerSourceConfiguration? configuration = feeder ? scanner.FeederConfiguration : scanner.FlatbedConfiguration;
-            if (configuration != null)
-            {
-                double min = Math.Max(75, Math.Min(configuration.MinResolution.DpiX, configuration.MinResolution.DpiY));
-                double max = Math.Min(1200, Math.Max(configuration.MaxResolution.DpiX, configuration.MaxResolution.DpiY));
-
-                foreach (int candidate in new[] { 150, 200, 300, 600, 1200 })
-                {
-                    if (candidate >= min && candidate <= max) dpis.Add(candidate);
-                }
-            }
+            if (flatbed && scanner.FlatbedConfiguration != null) configurations.Add(scanner.FlatbedConfiguration);
         }
         catch
         {
-            // A driver that cannot report its range gets the standard list below.
+            // A source that cannot be read is simply not part of the union.
+        }
+
+        try
+        {
+            if (feeder && scanner.FeederConfiguration != null) configurations.Add(scanner.FeederConfiguration);
+        }
+        catch
+        {
+            // Same here.
+        }
+
+        var dpis = new List<int>();
+        foreach (int candidate in new[] { 150, 200, 300, 600, 1200 })
+        {
+            foreach (var configuration in configurations)
+            {
+                try
+                {
+                    double min = Math.Max(75, Math.Min(configuration.MinResolution.DpiX, configuration.MinResolution.DpiY));
+                    double max = Math.Min(1200, Math.Max(configuration.MaxResolution.DpiX, configuration.MaxResolution.DpiY));
+                    if (candidate >= min && candidate <= max)
+                    {
+                        dpis.Add(candidate);
+                        break;
+                    }
+                }
+                catch
+                {
+                    // A driver that cannot report its range gets the standard list below.
+                }
+            }
         }
 
         if (dpis.Count == 0) dpis.AddRange(new[] { 150, 200, 300, 600 });
 
         var colorModes = new List<ScanColorMode>();
-        try
+        foreach (var configuration in configurations)
         {
-            IImageScannerSourceConfiguration? configuration = feeder ? scanner.FeederConfiguration : scanner.FlatbedConfiguration;
-            if (configuration != null)
+            try
             {
-                if (configuration.IsColorModeSupported(ImageScannerColorMode.Color)) colorModes.Add(ScanColorMode.Color);
-                if (configuration.IsColorModeSupported(ImageScannerColorMode.Grayscale)) colorModes.Add(ScanColorMode.Grayscale);
-                if (configuration.IsColorModeSupported(ImageScannerColorMode.Monochrome)) colorModes.Add(ScanColorMode.BlackAndWhite);
+                if (!colorModes.Contains(ScanColorMode.Color) && configuration.IsColorModeSupported(ImageScannerColorMode.Color)) colorModes.Add(ScanColorMode.Color);
+                if (!colorModes.Contains(ScanColorMode.Grayscale) && configuration.IsColorModeSupported(ImageScannerColorMode.Grayscale)) colorModes.Add(ScanColorMode.Grayscale);
+                if (!colorModes.Contains(ScanColorMode.BlackAndWhite) && configuration.IsColorModeSupported(ImageScannerColorMode.Monochrome)) colorModes.Add(ScanColorMode.BlackAndWhite);
             }
-        }
-        catch
-        {
-            // Fall through to the standard list.
+            catch
+            {
+                // Fall through to the standard list.
+            }
         }
 
         if (colorModes.Count == 0)
@@ -136,7 +158,7 @@ public sealed class WinRtScannerService : IScannerService, IDisposable
             SupportsAuto: auto,
             SupportedDpis: dpis,
             SupportedColorModes: colorModes,
-            SupportsPreview: IsPreviewSupported(scanner, SourceFor(null)));
+            SupportsPreview: IsPreviewSupported(scanner, SourceFor(null)) || (feeder && IsPreviewSupported(scanner, ImageScannerScanSource.Feeder)));
     }
 
     public async Task<byte[]> ScanPageAsync(

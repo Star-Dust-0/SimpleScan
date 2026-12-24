@@ -1181,6 +1181,33 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
     }
 
+    /// <summary>
+    /// Exports one page, for the strip's "Save this page". It goes through the same exporter as the
+    /// document export, so the format, the quality and the naming stay in one place; the list it is
+    /// given holds that page alone.
+    /// </summary>
+    public async Task<string> SaveSinglePageAsImageAsync(PageViewModel page, string targetFolder, ExportImageFormat format)
+    {
+        if (page == null) throw new ArgumentNullException(nameof(page));
+        if (string.IsNullOrWhiteSpace(targetFolder)) throw new ArgumentException("Choose a folder first.", nameof(targetFolder));
+
+        IsBusy = true;
+        try
+        {
+            var exported = await Task.Run(async () => await _imageExportService.ExportImagesAsync(
+                new[] { page.Model }, targetFolder, SuggestedImageBaseName(), format, null, CancellationToken.None, JpegQuality));
+
+            StatusMessage = Loc.Format("Status_ImageSavedTo", $"Saved {{0}} to {{1}}",
+                exported.Count > 0 ? Path.GetFileName(exported[0]) : string.Empty, targetFolder);
+
+            return exported.Count > 0 ? exported[0] : string.Empty;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
     /// <summary>Recognized text for the whole document, as the copy button promises.</summary>
     public string BuildOcrText()
     {

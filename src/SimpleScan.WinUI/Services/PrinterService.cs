@@ -18,6 +18,60 @@ public sealed record PrintOutcome(bool Printed, bool Cancelled, string? Error)
 }
 
 /// <summary>
+/// A printer chosen in the dialog, with the device context the pages are drawn on. Owns the GDI
+/// handles it was created with, and may be disposed twice: the render step disposes it, and so does
+/// the page if it never gets that far.
+/// </summary>
+public sealed class PrintSession : IDisposable
+{
+    [DllImport("gdi32.dll", SetLastError = true)]
+    private static extern bool DeleteDC(IntPtr hdc);
+
+    private IntPtr _hdc;
+    private IntPtr _devMode;
+    private IntPtr _devNames;
+
+    internal PrintSession(IntPtr hdc, IntPtr devMode, IntPtr devNames)
+    {
+        _hdc = hdc;
+        _devMode = devMode;
+        _devNames = devNames;
+    }
+
+    /// <summary>The printer's device context. Valid until the session is disposed.</summary>
+    public IntPtr DeviceContext => _hdc;
+
+    public void Dispose()
+    {
+        if (_hdc != IntPtr.Zero)
+        {
+            try { DeleteDC(_hdc); } catch { /* the printer may already be gone */ }
+            _hdc = IntPtr.Zero;
+        }
+
+        if (_devMode != IntPtr.Zero)
+        {
+            try { Marshal.FreeHGlobal(_devMode); } catch { }
+            _devMode = IntPtr.Zero;
+        }
+
+        if (_devNames != IntPtr.Zero)
+        {
+            try { Marshal.FreeHGlobal(_devNames); } catch { }
+            _devNames = IntPtr.Zero;
+        }
+    }
+}
+
+/// <summary>The dialog's answer: a session to print with, a cancel, or the reason it did not open.</summary>
+public sealed record PrintDialogOutcome(bool Cancelled, PrintSession? Session, string? Error)
+{
+    public static PrintDialogOutcome Abandoned { get; } = new(true, null, null);
+    public static PrintDialogOutcome Ready(PrintSession session) => new(false, session, null);
+    public static PrintDialogOutcome Failed(string error) => new(false, null, error);
+}
+
+/// <summary>
 /// Real printing through the Windows print dialog and GDI. A WinUI window that is not packaged has
 /// no print document source to give the print manager, so the pages are drawn straight onto the
 /// printer's device context: the dialog picks the printer, the copies and the orientation, and each
@@ -179,13 +233,12 @@ public static class PrinterService
     }
 
     /// <summary>
-    /// Shows the Windows print dialog and prints the pages on the chosen printer. Returns
-    /// <see cref="PrintOutcome.Sent"/> when the spooler accepted the job; it does not claim that the
-    /// paper came out.
+    /// Shows the Windows print dialog and returns the printer it chose. Runs on the UI thread: the
+    /// dialog is a window, and it belongs to the window that owns it.
     /// </summary>
-    public static PrintOutcome Print(IntPtr owner, IReadOnlyList<PrintablePage> pages, string jobName)
+    public static PrintDialogOutcome ShowPrintDialog(IntPtr owner, int pageCount)
     {
-        if (pages.Count == 0) return PrintOutcome.Failed("There are no pages to print.");
+        if (pageCount <= 0) return PrintDialogOutcome.Failed("There are no pages to print.");
 
         var dialog = new PRINTDLGW
         {
@@ -193,9 +246,9 @@ public static class PrinterService
             hwndOwner = owner,
             Flags = PD_RETURNDC | PD_USEDEVMODECOPIESANDCOLLATE | PD_NOSELECTION | PD_NOPAGENUMS,
             nMinPage = 1,
-            nMaxPage = (short)Math.Min(pages.Count, short.MaxValue),
+            nMaxPage = (short)Math.Min(pageCount, short.MaxValue),
             nFromPage = 1,
-            nToPage = (short)Math.Min(pages.Count, short.MaxValue),
+            nToPage = (short)Math.Min(pageCount, short.MaxValue),
             nCopies = 1
         };
 
@@ -206,28 +259,48 @@ public static class PrinterService
         }
         catch (Exception ex)
         {
-            return PrintOutcome.Failed("The print dialog could not be shown: " + ex.Message);
+            return PrintDialogOutcome.Failed("The print dialog could not be shown: " + ex.Message);
         }
 
         if (!accepted)
         {
             int error = Marshal.GetLastWin32Error();
-            return error == 0 ? PrintOutcome.Abandoned : PrintOutcome.Failed($"The print dialog failed (error {error}).");
+            return error == 0
+                ? PrintDialogOutcome.Abandoned
+                : PrintDialogOutcome.Failed($"The print dialog failed (error {error}).");
         }
 
         if ((dialog.Flags & PD_RESULT_CANCEL) != 0)
         {
             FreeDialogHandles(ref dialog);
-            return PrintOutcome.Abandoned;
+            return PrintDialogOutcome.Abandoned;
         }
 
         IntPtr hdc = dialog.hDC;
         if (hdc == IntPtr.Zero)
         {
             FreeDialogHandles(ref dialog);
-            return PrintOutcome.Failed("Windows did not return a printer to draw on.");
+            return PrintDialogOutcome.Failed("Windows did not return a printer to draw on.");
         }
 
+        return PrintDialogOutcome.Ready(new PrintSession(hdc, dialog.hDevMode, dialog.hDevNames));
+    }
+
+    /// <summary>
+    /// Draws the pages on the printer's device context and sends them in order. Runs off the UI
+    /// thread, because a long document used to freeze the window while every page was drawn; the
+    /// session is disposed here, whatever happens.
+    /// </summary>
+    public static PrintOutcome RenderPages(PrintSession session, IReadOnlyList<PrintablePage> pages, string jobName)
+    {
+        if (session == null) return PrintOutcome.Failed("No printer was chosen.");
+        if (pages.Count == 0)
+        {
+            session.Dispose();
+            return PrintOutcome.Failed("There are no pages to print.");
+        }
+
+        IntPtr hdc = session.DeviceContext;
         try
         {
             var docInfo = new DOCINFOW
@@ -311,8 +384,7 @@ public static class PrinterService
         }
         finally
         {
-            if (hdc != IntPtr.Zero) DeleteDC(hdc);
-            FreeDialogHandles(ref dialog);
+            session.Dispose();
         }
     }
 

@@ -159,6 +159,13 @@ jobs:
           Set-Settings 'dark' 'ar'
           Capture '08-dark-arabic-ready-small' 900 470
 
+          # The Settings page, in both languages, opened and left through the same smoke script the
+          # release job uses: the screenshot is a side effect of a real navigation.
+          pwsh build/ui-smoke.ps1 -Exe "$build/SimpleScan.exe" -Theme light -Language en -ScreenshotPath "$PWD/shots/09-settings-light-english.png"
+          if ($LASTEXITCODE -ne 0) { throw 'Settings did not open cleanly in English' }
+          pwsh build/ui-smoke.ps1 -Exe "$build/SimpleScan.exe" -Theme dark -Language ar -ScreenshotPath "$PWD/shots/10-settings-dark-arabic.png"
+          if ($LASTEXITCODE -ne 0) { throw 'Settings did not open cleanly in Arabic' }
+
           Get-ChildItem shots | Select-Object Name, Length | Format-Table | Out-String | Write-Host
 
       - name: Upload the screenshots

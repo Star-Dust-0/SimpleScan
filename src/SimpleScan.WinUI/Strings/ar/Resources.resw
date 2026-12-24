@@ -72,10 +72,10 @@
   <data name="AppearanceHeader.Text" xml:space="preserve">
     <value>المظهر واللغة</value>
   </data>
-  <data name="ThemeCard.Header.Text" xml:space="preserve">
+  <data name="ThemeCard_Header.Text" xml:space="preserve">
     <value>مظهر التطبيق</value>
   </data>
-  <data name="ThemeCard.Description.Text" xml:space="preserve">
+  <data name="ThemeCard_Description.Text" xml:space="preserve">
     <value>حسب ويندوز، أو أبقِ التطبيق فاتحًا أو داكنًا.</value>
   </data>
   <data name="Theme_System.Content" xml:space="preserve">
@@ -87,10 +87,10 @@
   <data name="Theme_Dark.Content" xml:space="preserve">
     <value>داكن</value>
   </data>
-  <data name="BackdropCard.Header.Text" xml:space="preserve">
+  <data name="BackdropCard_Header.Text" xml:space="preserve">
     <value>تأثير النافذة</value>
   </data>
-  <data name="BackdropCard.Description.Text" xml:space="preserve">
+  <data name="BackdropCard_Description.Text" xml:space="preserve">
     <value>Mica وMica Alt يلوّنان سطح المكتب خلف النافذة، وAcrylic يضبّبه.</value>
   </data>
   <data name="Backdrop_Mica.Content" xml:space="preserve">
@@ -102,10 +102,10 @@
   <data name="Backdrop_Acrylic.Content" xml:space="preserve">
     <value>Acrylic</value>
   </data>
-  <data name="LanguageCard.Header.Text" xml:space="preserve">
+  <data name="LanguageCard_Header.Text" xml:space="preserve">
     <value>لغة الواجهة</value>
   </data>
-  <data name="LanguageCard.Description.Text" xml:space="preserve">
+  <data name="LanguageCard_Description.Text" xml:space="preserve">
     <value>الإنجليزية أو العربية. الواجهة تنعكس من اليمين لليسار بالعربية، والتغيير يظهر بعد إعادة التشغيل.</value>
   </data>
   <data name="Language_English.Content" xml:space="preserve">
@@ -117,10 +117,10 @@
   <data name="SaveHeader.Text" xml:space="preserve">
     <value>الحفظ والتصدير</value>
   </data>
-  <data name="SaveFolderCard.Header.Text" xml:space="preserve">
+  <data name="SaveFolderCard_Header.Text" xml:space="preserve">
     <value>مجلد الحفظ الافتراضي</value>
   </data>
-  <data name="SaveFolderCard.Description.Text" xml:space="preserve">
+  <data name="SaveFolderCard_Description.Text" xml:space="preserve">
     <value>كل تصدير يبدأ من هنا.</value>
   </data>
   <data name="BrowseButton.Content" xml:space="preserve">
@@ -129,37 +129,37 @@
   <data name="OpenFolderLink.Content" xml:space="preserve">
     <value>فتح المجلد</value>
   </data>
-  <data name="AskSaveCard.Header.Text" xml:space="preserve">
+  <data name="AskSaveCard_Header.Text" xml:space="preserve">
     <value>اسأل عن مكان الحفظ في كل مرة</value>
   </data>
-  <data name="AskSaveCard.Description.Text" xml:space="preserve">
+  <data name="AskSaveCard_Description.Text" xml:space="preserve">
     <value>إيقافه يجعل كل تصدير يذهب إلى المجلد الافتراضي مباشرة.</value>
   </data>
-  <data name="ImageFormatCard.Header.Text" xml:space="preserve">
+  <data name="ImageFormatCard_Header.Text" xml:space="preserve">
     <value>صيغة الصور الافتراضية</value>
   </data>
-  <data name="ImageFormatCard.Description.Text" xml:space="preserve">
+  <data name="ImageFormatCard_Description.Text" xml:space="preserve">
     <value>تُستخدم في حفظ كصور وحفظ هذه الصفحة.</value>
   </data>
-  <data name="JpegQualityCard.Header.Text" xml:space="preserve">
+  <data name="JpegQualityCard_Header.Text" xml:space="preserve">
     <value>جودة JPEG</value>
   </data>
-  <data name="JpegQualityCard.Description.Text" xml:space="preserve">
+  <data name="JpegQualityCard_Description.Text" xml:space="preserve">
     <value>الأعلى يحفظ تفاصيل أكثر ويكبّر حجم الملف.</value>
   </data>
   <data name="OcrHeader.Text" xml:space="preserve">
     <value>التعرف على النص</value>
   </data>
-  <data name="OcrLanguageCard.Header.Text" xml:space="preserve">
+  <data name="OcrLanguageCard_Header.Text" xml:space="preserve">
     <value>لغة التعرف على النص</value>
   </data>
-  <data name="OcrLanguageCard.Description.Text" xml:space="preserve">
+  <data name="OcrLanguageCard_Description.Text" xml:space="preserve">
     <value>تظهر فقط اللغات المثبتة في ويندوز.</value>
   </data>
-  <data name="OcrInstallCard.Header.Text" xml:space="preserve">
+  <data name="OcrInstallCard_Header.Text" xml:space="preserve">
     <value>إضافة لغات OCR إلى ويندوز</value>
   </data>
-  <data name="OcrInstallCard.Description.Text" xml:space="preserve">
+  <data name="OcrInstallCard_Description.Text" xml:space="preserve">
     <value>يفتح صفحة ويندوز التي يمكن منها إضافة حزمة لغة مع OCR.</value>
   </data>
   <data name="OpenWindowsSettingsButton.Content" xml:space="preserve">
@@ -168,40 +168,40 @@
   <data name="ScannersHeader.Text" xml:space="preserve">
     <value>أجهزة المسح</value>
   </data>
-  <data name="ScannersExpander.Header.Text" xml:space="preserve">
+  <data name="ScannersExpander_Header.Text" xml:space="preserve">
     <value>أجهزة المسح</value>
   </data>
-  <data name="ScannersExpander.Description.Text" xml:space="preserve">
+  <data name="ScannersExpander_Description.Text" xml:space="preserve">
     <value>أظهر أو أخفِ ماسحًا، واختر الافتراضي، ورتّب القائمة.</value>
   </data>
   <data name="UpdatesHeader.Text" xml:space="preserve">
     <value>التحديثات وحول التطبيق</value>
   </data>
-  <data name="VersionCard.Header.Text" xml:space="preserve">
+  <data name="VersionCard_Header.Text" xml:space="preserve">
     <value>الإصدار</value>
   </data>
-  <data name="VersionCard.Description.Text" xml:space="preserve">
+  <data name="VersionCard_Description.Text" xml:space="preserve">
     <value>SimpleScan لويندوز، رخصة MIT.</value>
   </data>
-  <data name="AutoUpdateCard.Header.Text" xml:space="preserve">
+  <data name="AutoUpdateCard_Header.Text" xml:space="preserve">
     <value>البحث عن التحديثات تلقائيًا</value>
   </data>
-  <data name="AutoUpdateCard.Description.Text" xml:space="preserve">
+  <data name="AutoUpdateCard_Description.Text" xml:space="preserve">
     <value>يفحص بعد التشغيل بقليل ثم كل ست ساعات.</value>
   </data>
-  <data name="CheckUpdateCard.Header.Text" xml:space="preserve">
+  <data name="CheckUpdateCard_Header.Text" xml:space="preserve">
     <value>التحديثات</value>
   </data>
-  <data name="CheckUpdateCard.Description.Text" xml:space="preserve">
+  <data name="CheckUpdateCard_Description.Text" xml:space="preserve">
     <value>ينزّل مثبّت الإصدار ويتحقق من SHA-256 المنشور قبل تشغيله.</value>
   </data>
   <data name="CheckUpdatesButton.Content" xml:space="preserve">
     <value>البحث عن تحديثات</value>
   </data>
-  <data name="LicenseCard.Header.Text" xml:space="preserve">
+  <data name="LicenseCard_Header.Text" xml:space="preserve">
     <value>SimpleScan</value>
   </data>
-  <data name="LicenseCard.Description.Text" xml:space="preserve">
+  <data name="LicenseCard_Description.Text" xml:space="preserve">
     <value>مبني على SimpleScan للمطوّر Jorge (jorjanion)، تحت رخصة MIT.</value>
   </data>
   <data name="RepositoryLink.Content" xml:space="preserve">
@@ -488,5 +488,32 @@
   </data>
   <data name="Status_PrintFailed" xml:space="preserve">
     <value>تعذّرت طباعة المستند: </value>
+  </data>
+  <data name="Page_Label" xml:space="preserve">
+    <value>صفحة {0}</value>
+  </data>
+  <data name="Status_Preview" xml:space="preserve">
+    <value>معاينة</value>
+  </data>
+  <data name="Dialog_ImageSaved" xml:space="preserve">
+    <value>تم حفظ الصورة</value>
+  </data>
+  <data name="Status_ImageSavedTo" xml:space="preserve">
+    <value>تم حفظ {0} في {1}</value>
+  </data>
+  <data name="PageMenu_RotateLeft.Text" xml:space="preserve">
+    <value>تدوير لليسار</value>
+  </data>
+  <data name="PageMenu_RotateRight.Text" xml:space="preserve">
+    <value>تدوير لليمين</value>
+  </data>
+  <data name="PageMenu_Save.Text" xml:space="preserve">
+    <value>حفظ هذه الصفحة</value>
+  </data>
+  <data name="PageMenu_CopyText.Text" xml:space="preserve">
+    <value>نسخ نص الصفحة</value>
+  </data>
+  <data name="PageMenu_Delete.Text" xml:space="preserve">
+    <value>حذف الصفحة</value>
   </data>
 </root>
