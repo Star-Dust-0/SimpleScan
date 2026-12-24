@@ -10,6 +10,7 @@ using SimpleScan.Core.Export;
 using SimpleScan.Core.Models;
 using SimpleScan.Core.Ocr;
 using SimpleScan.Core.Scanning;
+using SimpleScan.Core.Storage;
 using SimpleScan.WinUI.Services;
 using SimpleScan.WinUI.ViewModels;
 using Windows.ApplicationModel.DataTransfer;
@@ -21,6 +22,7 @@ namespace SimpleScan.WinUI;
 public sealed partial class MainWindow : Window
 {
     private readonly IntPtr _hwnd;
+    private readonly TaskbarProgress _taskbar;
     private bool _dialogOpen;
     private UpdateCheckResult? _availableUpdate;
     private readonly Microsoft.UI.Xaml.DispatcherTimer _updateTimer = new();
@@ -35,11 +37,14 @@ public sealed partial class MainWindow : Window
         _hwnd = WindowNative.GetWindowHandle(this);
 
         VM = new MainViewModel(
-            new WiaScannerService(),
+            new CompositeScannerService(),
             new WindowsOcrService(),
             new PdfExportService(),
             new ImageExportService(),
-            new SettingsService());
+            new SettingsService(),
+            new ScanSessionStore());
+
+        _taskbar = new TaskbarProgress(_hwnd);
 
         RootGrid.DataContext = VM;
         VM.UiDispatch = action => DispatcherQueue.TryEnqueue(() => action());
@@ -71,6 +76,8 @@ public sealed partial class MainWindow : Window
 
             // A setting changed in the last moment is still inside its debounce window.
             VM.FlushSettings();
+            VM.Shutdown();
+            _taskbar.Dispose();
             App.Log("Window closed.");
         };
 
@@ -266,6 +273,8 @@ public sealed partial class MainWindow : Window
         SavePdfButton.IsEnabled = hasPages && !VM.IsBusy;
         SaveImagesButton.IsEnabled = hasPages && !VM.IsBusy;
         CopyTextButton.IsEnabled = hasPages && !VM.IsBusy;
+        ShareButton.IsEnabled = hasPages && !VM.IsBusy;
+        PrintButton.IsEnabled = hasPages && !VM.IsBusy;
         ScanButton.IsEnabled = VM.CanScan && VM.SelectedScanner != null;
         AddPageCard.IsEnabled = VM.CanScan && VM.SelectedScanner != null;
         CancelButton.Visibility = VM.IsScanning ? Visibility.Visible : Visibility.Collapsed;
@@ -284,6 +293,10 @@ public sealed partial class MainWindow : Window
 
         BusyRing.IsActive = VM.IsBusy;
         BusyRing.Visibility = VM.IsBusy ? Visibility.Visible : Visibility.Collapsed;
+
+        // The taskbar shows the same work as the status ring, so a scan can be watched from the taskbar.
+        if (VM.IsBusy) _taskbar.SetIndeterminate();
+        else _taskbar.Clear();
     }
 
     private void ApplyTheme()
@@ -909,7 +922,7 @@ public sealed partial class MainWindow : Window
     /// Opens the folder scans are saved to. It reports a missing folder instead of opening
     /// Explorer on a path that is not there.
     /// </summary>
-    private void OnOpenSaveFolderClick(object sender, RoutedEventArgs e)
+    private async void OnOpenSaveFolderClick(object sender, RoutedEventArgs e)
     {
         string folder = VM.DefaultSaveDirectory;
         if (string.IsNullOrWhiteSpace(folder) || !System.IO.Directory.Exists(folder))
@@ -920,14 +933,67 @@ public sealed partial class MainWindow : Window
 
         try
         {
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", $"\"{folder}\"")
+            // The shell API, not explorer.exe: it opens the folder the way Windows does.
+            bool opened = await Windows.System.Launcher.LaunchFolderPathAsync(folder);
+            if (!opened)
             {
-                UseShellExecute = true
-            });
+                ShowNotice("Windows did not open the folder. It is: " + folder, InfoBarSeverity.Warning);
+            }
         }
         catch (Exception ex)
         {
             ShowNotice("Could not open the folder: " + ex.Message, InfoBarSeverity.Error);
+        }
+    }
+
+    /// <summary>Opens the Windows page where OCR language packs are installed.</summary>
+    private async void OnOpenOcrSettingsClick(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            await Windows.System.Launcher.LaunchUriAsync(new Uri("ms-settings:regionlanguage"));
+        }
+        catch (Exception ex)
+        {
+            ShowNotice("Could not open Windows settings: " + ex.Message, InfoBarSeverity.Error);
+        }
+    }
+
+    /// <summary>Shares the document as a PDF through the Windows share sheet.</summary>
+    private async void OnShareClick(object sender, RoutedEventArgs e)
+    {
+        if (!VM.HasPages) return;
+
+        try
+        {
+            // The share sheet needs a file, so the document is written to the session folder first
+            // and the person's own save folder is left alone.
+            string folder = Path.Combine(Path.GetTempPath(), "SimpleScan", "share");
+            Directory.CreateDirectory(folder);
+            string path = Path.Combine(folder, VM.SuggestedPdfName());
+
+            await VM.SaveAsPdfAsync(path);
+            if (!NativeShell.ShareFile(_hwnd, path, "SimpleScan document"))
+            {
+                ShowNotice("Windows did not open the share sheet. The PDF is saved at: " + path, InfoBarSeverity.Warning);
+            }
+        }
+        catch (Exception ex)
+        {
+            App.Log(ex);
+            ShowNotice("Could not share the document: " + ex.Message, InfoBarSeverity.Error);
+        }
+    }
+
+    /// <summary>Prints the pages through the Windows print dialog.</summary>
+    private void OnPrintClick(object sender, RoutedEventArgs e)
+    {
+        if (!VM.HasPages) return;
+
+        var pages = VM.Pages.Select(p => p.Model).ToList();
+        if (!NativeShell.PrintPages(_hwnd, pages, "SimpleScan document"))
+        {
+            ShowNotice("Windows did not open the print dialog.", InfoBarSeverity.Warning);
         }
     }
 

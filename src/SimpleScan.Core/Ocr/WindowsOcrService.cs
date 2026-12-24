@@ -4,6 +4,7 @@ using Windows.Globalization;
 using Windows.Graphics.Imaging;
 using Windows.Media.Ocr;
 using Windows.Storage.Streams;
+using SimpleScan.Core.Processing;
 using ModelOcrResult = SimpleScan.Core.Models.OcrResult;
 using ModelOcrLine = SimpleScan.Core.Models.OcrLine;
 using ModelOcrWord = SimpleScan.Core.Models.OcrWord;
@@ -46,6 +47,27 @@ public class WindowsOcrService : IOcrService
             return ModelOcrResult.Empty(languageTag ?? "en-US");
         }
 
+        using var stream = await ImageProcessingHelper.OpenReadAsync(imageBytes, null);
+        return await RecognizeTextCoreAsync(stream, languageTag, ct);
+    }
+
+    /// <summary>
+    /// Recognizes text on a page that is already on disk. The page is read through a file stream
+    /// instead of being copied into memory first.
+    /// </summary>
+    public async Task<ModelOcrResult> RecognizeTextFromFileAsync(string imageFilePath, string? languageTag = null, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(imageFilePath) || !File.Exists(imageFilePath))
+        {
+            return ModelOcrResult.Empty(languageTag ?? "en-US");
+        }
+
+        using var stream = await ImageProcessingHelper.OpenReadAsync(null, imageFilePath);
+        return await RecognizeTextCoreAsync(stream, languageTag, ct);
+    }
+
+    private static async Task<ModelOcrResult> RecognizeTextCoreAsync(IRandomAccessStream randomAccessStream, string? languageTag, CancellationToken ct)
+    {
         OcrEngine? engine = null;
         if (!string.IsNullOrWhiteSpace(languageTag))
         {
@@ -59,11 +81,11 @@ public class WindowsOcrService : IOcrService
             }
             catch
             {
-                // Fallback to user language
+                // Fallback to English below.
             }
         }
 
-        // Try English (US) if the requested language is not available
+        // Try English (US) if the requested language is not available.
         if (engine == null)
         {
             try
@@ -77,22 +99,12 @@ public class WindowsOcrService : IOcrService
             catch { }
         }
 
-        // Fallback to profile languages
+        // Fallback to profile languages.
         engine ??= OcrEngine.TryCreateFromUserProfileLanguages();
 
         if (engine == null)
         {
             return ModelOcrResult.Empty(languageTag ?? "en-US");
-        }
-
-        ct.ThrowIfCancellationRequested();
-
-        using var randomAccessStream = new InMemoryRandomAccessStream();
-        using (var writer = new DataWriter(randomAccessStream.GetOutputStreamAt(0)))
-        {
-            writer.WriteBytes(imageBytes);
-            await writer.StoreAsync();
-            await writer.FlushAsync();
         }
 
         ct.ThrowIfCancellationRequested();

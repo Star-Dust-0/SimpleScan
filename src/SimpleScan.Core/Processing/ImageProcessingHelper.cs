@@ -1,28 +1,61 @@
 using System.IO;
 using Windows.Graphics.Imaging;
+using Windows.Storage;
 using Windows.Storage.Streams;
 
 namespace SimpleScan.Core.Processing;
 
 public static class ImageProcessingHelper
 {
-    public static async Task<byte[]> RotateImageAsync(byte[] imageBytes, int rotationDegrees, string outputFormat = "png")
+    public static Task<byte[]> RotateImageAsync(byte[] imageBytes, int rotationDegrees, string outputFormat = "png")
+        => RotateCoreAsync(imageBytes, null, rotationDegrees, outputFormat);
+
+    /// <summary>
+    /// Turns a page that is already on disk. The page is read through a file stream, so nothing is
+    /// copied into memory before the decoder opens it.
+    /// </summary>
+    public static Task<byte[]> RotateImageFileAsync(string imageFilePath, int rotationDegrees, string outputFormat = "png")
+        => RotateCoreAsync(null, imageFilePath, rotationDegrees, outputFormat);
+
+    public static Task<(int width, int height, double dpiX, double dpiY)> GetImageDimensionsAsync(byte[] imageBytes)
+        => GetDimensionsCoreAsync(imageBytes, null);
+
+    public static Task<(int width, int height, double dpiX, double dpiY)> GetImageDimensionsFromFileAsync(string imageFilePath)
+        => GetDimensionsCoreAsync(null, imageFilePath);
+
+    /// <summary>
+    /// Opens a page for reading. A page on disk is opened as a file stream; bytes that only exist in
+    /// memory (a fresh scan, or a test) are wrapped without re-encoding.
+    /// </summary>
+    public static async Task<IRandomAccessStream> OpenReadAsync(byte[]? imageBytes, string? imageFilePath)
+    {
+        if (!string.IsNullOrEmpty(imageFilePath) && File.Exists(imageFilePath))
+        {
+            return await FileRandomAccessStream.OpenAsync(imageFilePath, FileAccessMode.Read);
+        }
+
+        var stream = new InMemoryRandomAccessStream();
+        if (imageBytes is { Length: > 0 })
+        {
+            using (var writer = new DataWriter(stream.GetOutputStreamAt(0)))
+            {
+                writer.WriteBytes(imageBytes);
+                await writer.StoreAsync();
+                await writer.FlushAsync();
+            }
+        }
+
+        stream.Seek(0);
+        return stream;
+    }
+
+    private static async Task<byte[]> RotateCoreAsync(byte[]? imageBytes, string? imageFilePath, int rotationDegrees, string outputFormat)
     {
         int normalizedRotation = ((rotationDegrees % 360) + 360) % 360;
 
         // The bytes are always re-encoded: a scanner hands back a BMP, and passing that through
         // unchanged is what made PDFs carry 10-20 MB of raw bitmap per page.
-
-
-        using var inStream = new InMemoryRandomAccessStream();
-        using (var writer = new DataWriter(inStream.GetOutputStreamAt(0)))
-        {
-            writer.WriteBytes(imageBytes);
-            await writer.StoreAsync();
-            await writer.FlushAsync();
-        }
-
-        inStream.Seek(0);
+        using var inStream = await OpenReadAsync(imageBytes, imageFilePath);
         var decoder = await BitmapDecoder.CreateAsync(inStream);
 
         var transform = new BitmapTransform();
@@ -80,19 +113,11 @@ public static class ImageProcessingHelper
         return resultBytes;
     }
 
-    public static async Task<(int width, int height, double dpiX, double dpiY)> GetImageDimensionsAsync(byte[] imageBytes)
+    private static async Task<(int width, int height, double dpiX, double dpiY)> GetDimensionsCoreAsync(byte[]? imageBytes, string? imageFilePath)
     {
         try
         {
-            using var stream = new InMemoryRandomAccessStream();
-            using (var writer = new DataWriter(stream.GetOutputStreamAt(0)))
-            {
-                writer.WriteBytes(imageBytes);
-                await writer.StoreAsync();
-                await writer.FlushAsync();
-            }
-
-            stream.Seek(0);
+            using var stream = await OpenReadAsync(imageBytes, imageFilePath);
             var decoder = await BitmapDecoder.CreateAsync(stream);
             return ((int)decoder.PixelWidth, (int)decoder.PixelHeight, decoder.DpiX, decoder.DpiY);
         }

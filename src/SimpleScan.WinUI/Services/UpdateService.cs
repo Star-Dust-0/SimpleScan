@@ -17,15 +17,44 @@ public sealed record UpdateDownloadResult(string? Path, string? Error);
 
 public static class UpdateService
 {
+    // One connection pool for the whole app. A new HttpClient per call leaked sockets and could
+    // exhaust them; the pooled lifetime keeps DNS changes from being pinned for the session.
+    private static readonly HttpClient Http = CreateClient();
+
+    private static HttpClient CreateClient()
+    {
+        var handler = new SocketsHttpHandler
+        {
+            PooledConnectionLifetime = TimeSpan.FromMinutes(2)
+        };
+
+        return new HttpClient(handler) { Timeout = TimeSpan.FromMinutes(10) };
+    }
+
+    private static HttpRequestMessage CreateRequest(string url, string accept, string version)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Get, url);
+        request.Headers.UserAgent.ParseAdd("SimpleScan/" + version);
+        request.Headers.Accept.ParseAdd(accept);
+        return request;
+    }
+
     public static async Task<UpdateCheckResult> CheckAsync(string repositorySlug, string currentVersion, CancellationToken ct = default)
     {
         try
         {
-            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
-            http.DefaultRequestHeaders.UserAgent.ParseAdd("SimpleScan/" + currentVersion);
-            http.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            timeout.CancelAfter(TimeSpan.FromSeconds(15));
 
-            string json = await http.GetStringAsync($"https://api.github.com/repos/{repositorySlug}/releases/latest", ct);
+            using var request = CreateRequest(
+                $"https://api.github.com/repos/{repositorySlug}/releases/latest",
+                "application/vnd.github+json",
+                currentVersion);
+
+            using var response = await Http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
+            response.EnsureSuccessStatusCode();
+
+            string json = await response.Content.ReadAsStringAsync(timeout.Token);
             using var document = JsonDocument.Parse(json);
             var root = document.RootElement;
 
@@ -88,12 +117,15 @@ public static class UpdateService
         string? partial = null;
         try
         {
-            using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(10) };
-            http.DefaultRequestHeaders.UserAgent.ParseAdd("SimpleScan/" + update.LatestVersion);
-            http.DefaultRequestHeaders.Accept.ParseAdd("application/octet-stream");
-
             progress?.Report("Checking the published checksums...");
-            string checksums = await http.GetStringAsync(update.ChecksumsUrl, ct);
+            string checksums;
+            using (var checksumRequest = CreateRequest(update.ChecksumsUrl!, "text/plain", update.LatestVersion ?? "0"))
+            using (var checksumResponse = await Http.SendAsync(checksumRequest, HttpCompletionOption.ResponseHeadersRead, ct))
+            {
+                checksumResponse.EnsureSuccessStatusCode();
+                checksums = await checksumResponse.Content.ReadAsStringAsync(ct);
+            }
+
             string? expected = FindChecksum(checksums, update.InstallerName);
             if (string.IsNullOrWhiteSpace(expected))
                 return new UpdateDownloadResult(null, $"SHA256SUMS.txt has no entry for {update.InstallerName}.");
@@ -105,7 +137,8 @@ public static class UpdateService
             partial = target + ".part";
 
             progress?.Report("Downloading the update...");
-            using (var response = await http.GetAsync(update.InstallerUrl, HttpCompletionOption.ResponseHeadersRead, ct))
+            using (var request = CreateRequest(update.InstallerUrl!, "application/octet-stream", update.LatestVersion ?? "0"))
+            using (var response = await Http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct))
             {
                 response.EnsureSuccessStatusCode();
                 await using var source = await response.Content.ReadAsStreamAsync(ct);

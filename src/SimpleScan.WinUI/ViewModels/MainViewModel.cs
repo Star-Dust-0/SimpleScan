@@ -8,6 +8,7 @@ using SimpleScan.Core.Models;
 using SimpleScan.Core.Processing;
 using SimpleScan.Core.Ocr;
 using SimpleScan.Core.Scanning;
+using SimpleScan.Core.Storage;
 using SimpleScan.WinUI.Services;
 
 namespace SimpleScan.WinUI.ViewModels;
@@ -22,10 +23,14 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private readonly IPdfExportService _pdfExportService;
     private readonly IImageExportService _imageExportService;
     private readonly SettingsService _settingsService;
+    private readonly ScanSessionStore _sessionStore;
+    private ScannerCapabilities _capabilities = ScannerCapabilities.Unknown;
+    private bool _supportsPreview;
 
     private readonly ScanSettings _settings;
     private ScannerDevice? _selectedScanner;
     private PageViewModel? _selectedPage;
+    private PageViewModel? _previewPage;
     private bool _isBusy;
     private bool _isScanning;
     private string _statusMessage = "Looking for scanners...";
@@ -63,6 +68,31 @@ public sealed class MainViewModel : INotifyPropertyChanged
     /// <summary>OCR languages installed on this PC. Empty when Windows OCR has none.</summary>
     public ObservableCollection<string> OcrLanguages { get; } = new();
 
+    /// <summary>The resolutions the active scanner reports. Falls back to the standard four.</summary>
+    public ObservableCollection<int> AvailableDpis { get; } = new();
+
+    /// <summary>The colour modes the active scanner reports.</summary>
+    public ObservableCollection<ScanColorMode> AvailableColorModes { get; } = new();
+
+    /// <summary>What the active scanner says it can do, asked of the device itself.</summary>
+    public ScannerCapabilities Capabilities
+    {
+        get => _capabilities;
+        private set
+        {
+            if (!SetField(ref _capabilities, value)) return;
+            OnPropertyChanged(nameof(SupportsFeeder));
+            OnPropertyChanged(nameof(SupportsDuplex));
+            OnPropertyChanged(nameof(SupportsPreview));
+        }
+    }
+
+    public bool SupportsFeeder => _capabilities.SupportsFeeder;
+
+    public bool SupportsDuplex => _capabilities.SupportsDuplex;
+
+    public bool SupportsPreview => _supportsPreview;
+
     /// <summary>Set by the window so work that finishes off the UI thread can report back safely.</summary>
     public Action<Action>? UiDispatch { get; set; }
 
@@ -81,8 +111,26 @@ public sealed class MainViewModel : INotifyPropertyChanged
             if (!SetField(ref _selectedPage, value)) return;
             if (_selectedPage != null) _selectedPage.IsSelected = true;
             OnPropertyChanged(nameof(HasSelectedPage));
+            OnPropertyChanged(nameof(DisplayedPage));
         }
     }
+
+    /// <summary>A low-resolution look shown in place of the document until a page is scanned.</summary>
+    public PageViewModel? PreviewPage
+    {
+        get => _previewPage;
+        private set
+        {
+            if (!SetField(ref _previewPage, value)) return;
+            OnPropertyChanged(nameof(DisplayedPage));
+            OnPropertyChanged(nameof(HasDisplayedPage));
+        }
+    }
+
+    /// <summary>What the canvas shows: a preview when there is one, otherwise the selected page.</summary>
+    public PageViewModel? DisplayedPage => PreviewPage ?? SelectedPage;
+
+    public bool HasDisplayedPage => DisplayedPage != null;
 
     public bool HasSelectedPage => SelectedPage != null;
 
@@ -355,13 +403,18 @@ public sealed class MainViewModel : INotifyPropertyChanged
         IOcrService ocrService,
         IPdfExportService pdfExportService,
         IImageExportService imageExportService,
-        SettingsService settingsService)
+        SettingsService settingsService,
+        ScanSessionStore? sessionStore = null)
     {
         _scannerService = scannerService;
         _ocrService = ocrService;
         _pdfExportService = pdfExportService;
         _imageExportService = imageExportService;
         _settingsService = settingsService;
+        _sessionStore = sessionStore ?? new ScanSessionStore();
+
+        // A session folder left behind by a crash is removed on the first start of the day.
+        _sessionStore.CleanOrphans();
 
         _settings = _settingsService.LoadSettings();
         ValidateSettings(_settings);
@@ -387,6 +440,15 @@ public sealed class MainViewModel : INotifyPropertyChanged
         _selectedOcrLanguage = _settings.OcrLanguage;
 
         LoadScannerSettings();
+
+        foreach (int dpi in ScannerCapabilities.Unknown.SupportedDpis) AvailableDpis.Add(dpi);
+        foreach (var mode in ScannerCapabilities.Unknown.SupportedColorModes) AvailableColorModes.Add(mode);
+
+        // Scanners that are plugged in or removed while the app runs are picked up without a refresh.
+        _scannerService.DevicesChanged += (_, _) =>
+        {
+            if (UiDispatch != null) UiDispatch(() => _ = RefreshScannersAsync());
+        };
 
         Pages.CollectionChanged += (_, _) =>
         {
@@ -644,6 +706,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
             if (Scanners.Count == 0)
             {
                 ApplySelectedScanner(null, persist: false);
+                await LoadCapabilitiesAsync();
                 StatusMessage = devices.Count > 0
                     ? "Every scanner you found is hidden in Settings. Turn one back on to scan."
                     : "No scanners detected. Make sure your printer is turned on and connected by USB or Wi-Fi.";
@@ -656,6 +719,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
             var preferred = Scanners.FirstOrDefault(s => s.Id == _settings.DefaultScannerId);
             var saved = Scanners.FirstOrDefault(s => s.Id == _settings.SelectedDeviceId);
             ApplySelectedScanner(preferred ?? saved ?? Scanners[0], persist: false);
+            await LoadCapabilitiesAsync();
 
             if (saved == null && preferred == null && !string.IsNullOrEmpty(_settings.SelectedDeviceId))
             {
@@ -693,7 +757,132 @@ public sealed class MainViewModel : INotifyPropertyChanged
         if (changed) StatusMessage = $"Ready. Active scanner: {value.Name}";
     }
 
-    public void CancelScan() => _scanCancellation?.Cancel();
+    /// <summary>The settings one scan uses, taken from the controls.</summary>
+    private ScanSettings BuildScanSettings() => new()
+    {
+        SelectedDeviceId = SelectedScanner?.Id,
+        Dpi = SelectedDpi,
+        ColorMode = SelectedColorMode,
+        Source = SelectedSource,
+        ItemType = SelectedItemType,
+        PageSides = SelectedPageSides,
+        PageSize = SelectedPageSize,
+        AutoOrient = AutoOrient,
+        EnableOcr = EnableOcr,
+        OcrLanguage = SelectedOcrLanguage
+    };
+
+    /// <summary>
+    /// A quick low-resolution pass shown in place of the document. It is not added to the pages:
+    /// a preview is a look at the framing, not a page to export.
+    /// </summary>
+    public async Task ScanPreviewAsync()
+    {
+        if (SelectedScanner == null)
+        {
+            StatusMessage = L("Select a scanner before scanning.");
+            return;
+        }
+
+        if (IsBusy) return;
+
+        IsBusy = true;
+        IsScanning = true;
+        _scanCancellation = new CancellationTokenSource();
+        var cancellation = _scanCancellation;
+
+        try
+        {
+            var progress = new Progress<string>(message => StatusMessage = message);
+            byte[]? preview = await _scannerService.ScanPreviewAsync(
+                SelectedScanner.Id, BuildScanSettings(), progress, cancellation.Token);
+
+            if (preview == null || preview.Length == 0)
+            {
+                StatusMessage = L("This scanner cannot show a preview. Scan a page instead.");
+                return;
+            }
+
+            string path = await _sessionStore.SavePageAsync(preview, 0, "png", cancellation.Token);
+            var dimensions = await ImageProcessingHelper.GetImageDimensionsFromFileAsync(path);
+            var previewPage = new PageViewModel(new ScannedPage(path, 0, SelectedDpi, dimensions.width, dimensions.height), 0);
+            await previewPage.LoadImagesAsync();
+
+            PreviewPage = previewPage;
+            StatusMessage = L("Preview scanned. Scan again for the full-resolution page.");
+        }
+        catch (OperationCanceledException)
+        {
+            StatusMessage = L("Scan cancelled.");
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = L("Scan failed: ") + ex.Message;
+            throw;
+        }
+        finally
+        {
+            IsScanning = false;
+            IsBusy = false;
+            _scanCancellation = null;
+        }
+    }
+
+    /// <summary>Asks the active scanner what it can do, and drops settings it cannot honour.</summary>
+    private async Task LoadCapabilitiesAsync()
+    {
+        var scanner = SelectedScanner;
+        if (scanner == null)
+        {
+            ApplyCapabilities(ScannerCapabilities.Unknown);
+            return;
+        }
+
+        ScannerCapabilities capabilities;
+        try
+        {
+            capabilities = await _scannerService.GetCapabilitiesAsync(scanner.Id);
+        }
+        catch
+        {
+            capabilities = ScannerCapabilities.Unknown;
+        }
+
+        ApplyCapabilities(capabilities);
+    }
+
+    private void ApplyCapabilities(ScannerCapabilities capabilities)
+    {
+        Capabilities = capabilities;
+        _supportsPreview = capabilities.SupportsPreview;
+        OnPropertyChanged(nameof(SupportsPreview));
+
+        AvailableDpis.Clear();
+        foreach (int dpi in capabilities.SupportedDpis) AvailableDpis.Add(dpi);
+
+        AvailableColorModes.Clear();
+        foreach (var mode in capabilities.SupportedColorModes) AvailableColorModes.Add(mode);
+
+        if (SelectedSource == DocumentSource.Feeder && !capabilities.SupportsFeeder)
+        {
+            SelectedSource = DocumentSource.Flatbed;
+        }
+
+        if (SelectedPageSides == ScanPageSides.TwoSided && !capabilities.SupportsDuplex)
+        {
+            SelectedPageSides = ScanPageSides.OneSided;
+        }
+
+        if (AvailableDpis.Count > 0 && !AvailableDpis.Contains(SelectedDpi))
+        {
+            SelectedDpi = AvailableDpis.Contains(300) ? 300 : AvailableDpis[0];
+        }
+
+        if (AvailableColorModes.Count > 0 && !AvailableColorModes.Contains(SelectedColorMode))
+        {
+            SelectedColorMode = AvailableColorModes[0];
+        }
+    }
 
     /// <summary>
     /// Writes the settings that are still inside their debounce window. The window calls this as it
@@ -750,19 +939,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
         try
         {
-            var settings = new ScanSettings
-            {
-                SelectedDeviceId = SelectedScanner.Id,
-                Dpi = SelectedDpi,
-                ColorMode = SelectedColorMode,
-                Source = SelectedSource,
-                ItemType = SelectedItemType,
-                PageSides = SelectedPageSides,
-                PageSize = SelectedPageSize,
-                AutoOrient = AutoOrient,
-                EnableOcr = EnableOcr,
-                OcrLanguage = SelectedOcrLanguage
-            };
+            var settings = BuildScanSettings();
 
             var scanTask = _scannerService.ScanPagesAsync(SelectedScanner.Id, settings, progress, cancellation.Token);
 
@@ -831,7 +1008,11 @@ public sealed class MainViewModel : INotifyPropertyChanged
                     // Dimensions are informational; the scan itself is already safe.
                 }
 
-                var scannedPage = new ScannedPage(pageBytes, pageNumber, SelectedDpi, width, height);
+                // The page goes to the session folder straight away: the pixels are already a few
+                // megabytes at 300 DPI and would cost gigabytes across a feeder run.
+                string imagePath = await _sessionStore.SavePageAsync(pageBytes, pageNumber, "png", cancellation.Token);
+
+                var scannedPage = new ScannedPage(imagePath, pageNumber, SelectedDpi, width, height);
 
                 if (EnableOcr && OcrAvailable)
                 {
@@ -840,7 +1021,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
                         : "Recognizing text with Windows OCR...";
                     try
                     {
-                        scannedPage.Ocr = await _ocrService.RecognizeTextAsync(pageBytes, SelectedOcrLanguage);
+                        scannedPage.Ocr = await _ocrService.RecognizeTextFromFileAsync(imagePath, SelectedOcrLanguage);
                     }
                     catch (Exception ocrEx)
                     {
@@ -855,6 +1036,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
                 // more than a thumbnail.
                 Pages.Add(pageViewModel);
                 SelectedPage = pageViewModel;
+                PreviewPage = null;
                 added++;
 
                 try
@@ -917,6 +1099,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         if (page == null) return;
         int index = Pages.IndexOf(page);
         Pages.Remove(page);
+        _sessionStore.DeletePage(page.Model.ImageFilePath);
 
         if (Pages.Count > 0) SelectedPage = index < Pages.Count ? Pages[index] : Pages[^1];
         else SelectedPage = null;
@@ -927,9 +1110,23 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public void ClearAllPages()
     {
         if (Pages.Count == 0) return;
+        foreach (var page in Pages) _sessionStore.DeletePage(page.Model.ImageFilePath);
         Pages.Clear();
         SelectedPage = null;
         StatusMessage = L("All pages cleared.");
+    }
+
+    /// <summary>Removes the session folder. The window calls this once, as it closes.</summary>
+    public void Shutdown()
+    {
+        try
+        {
+            _sessionStore.Dispose();
+        }
+        catch (Exception ex)
+        {
+            SimpleScan.WinUI.App.Log("Could not clean the session folder: " + ex.Message);
+        }
     }
 
     public string SuggestedPdfName() => $"Scan_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";

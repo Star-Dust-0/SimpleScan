@@ -4,7 +4,7 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using SimpleScan.Core.Models;
 using SimpleScan.Core.Processing;
-using Windows.Storage.Streams;
+using Windows.Graphics.Imaging;
 
 namespace SimpleScan.WinUI.ViewModels;
 
@@ -66,7 +66,11 @@ public sealed class PageViewModel : INotifyPropertyChanged
         _displayPageNumber = displayPageNumber;
     }
 
-    public async Task LoadImagesAsync() => await LoadFromAsync(_model.RawImageBytes);
+    public async Task LoadImagesAsync()
+    {
+        PreviewImage = await DecodeAsync(_model, PreviewDecodeWidth);
+        ThumbnailImage = await DecodeAsync(_model, ThumbnailDecodeWidth);
+    }
 
     public async Task RotateClockwiseAsync()
     {
@@ -80,38 +84,59 @@ public sealed class PageViewModel : INotifyPropertyChanged
         await RefreshAsync();
     }
 
+    /// <summary>
+    /// Turns the preview without re-encoding the page. The rotation is applied by the decoder while
+    /// it builds the small image, so a rotate click never touches the full-resolution file.
+    /// </summary>
     private async Task RefreshAsync()
     {
-        byte[] processed = await ImageProcessingHelper.RotateImageAsync(_model.RawImageBytes, _model.RotationDegrees, "png");
-        await LoadFromAsync(processed);
+        PreviewImage = await DecodeAsync(_model, PreviewDecodeWidth);
+        ThumbnailImage = await DecodeAsync(_model, ThumbnailDecodeWidth);
         OnPropertyChanged(nameof(RotationDegrees));
     }
 
-    private async Task LoadFromAsync(byte[] bytes)
+    private static async Task<ImageSource?> DecodeAsync(ScannedPage page, int decodeWidth)
     {
-        PreviewImage = await CreateImageAsync(bytes, PreviewDecodeWidth);
-        ThumbnailImage = await CreateImageAsync(bytes, ThumbnailDecodeWidth);
-    }
-
-    private static async Task<ImageSource> CreateImageAsync(byte[] bytes, int decodeWidth)
-    {
-        var bitmap = new BitmapImage
+        try
         {
-            DecodePixelType = DecodePixelType.Physical,
-            DecodePixelWidth = decodeWidth
-        };
+            byte[]? bytes = page.IsFileBacked ? null : await page.ReadImageBytesAsync();
+            using var stream = await ImageProcessingHelper.OpenReadAsync(bytes, page.ImageFilePath);
 
-        using var stream = new InMemoryRandomAccessStream();
-        using (var writer = new DataWriter(stream.GetOutputStreamAt(0)))
-        {
-            writer.WriteBytes(bytes);
-            await writer.StoreAsync();
-            await writer.FlushAsync();
+            var decoder = await BitmapDecoder.CreateAsync(stream);
+            if (decoder.PixelWidth == 0 || decoder.PixelHeight == 0) return null;
+
+            double longest = Math.Max(decoder.PixelWidth, decoder.PixelHeight);
+            double scale = Math.Min(1.0, decodeWidth / longest);
+
+            var transform = new BitmapTransform
+            {
+                ScaledWidth = (uint)Math.Max(1, Math.Round(decoder.PixelWidth * scale)),
+                ScaledHeight = (uint)Math.Max(1, Math.Round(decoder.PixelHeight * scale)),
+                Rotation = page.RotationDegrees switch
+                {
+                    90 => BitmapRotation.Clockwise90Degrees,
+                    180 => BitmapRotation.Clockwise180Degrees,
+                    270 => BitmapRotation.Clockwise270Degrees,
+                    _ => BitmapRotation.None
+                }
+            };
+
+            var bitmap = await decoder.GetSoftwareBitmapAsync(
+                BitmapPixelFormat.Bgra8,
+                BitmapAlphaMode.Premultiplied,
+                transform,
+                ExifOrientationMode.IgnoreExifOrientation,
+                ColorManagementMode.ColorManageToSRgb);
+
+            var source = new SoftwareBitmapSource();
+            await source.SetBitmapAsync(bitmap);
+            return source;
         }
-
-        stream.Seek(0);
-        await bitmap.SetSourceAsync(stream);
-        return bitmap;
+        catch (Exception ex)
+        {
+            SimpleScan.WinUI.App.Log($"Page {page.PageNumber}: the preview could not be built ({ex.Message}).");
+            return null;
+        }
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;

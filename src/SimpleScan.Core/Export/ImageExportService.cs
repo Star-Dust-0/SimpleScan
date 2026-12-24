@@ -36,10 +36,7 @@ public class ImageExportService : IImageExportService
                 progress?.Report($"Saving image {i + 1} of {count}...");
 
                 var page = pages[i];
-                byte[] processedBytes = await ImageProcessingHelper.RotateImageAsync(
-                    page.RawImageBytes,
-                    page.RotationDegrees,
-                    ext);
+                byte[] processedBytes = await page.GetRotatedImageAsync(page.RotationDegrees, ext, ct);
 
                 string fileName = count == 1
                     ? $"{baseFileName}.{ext}"

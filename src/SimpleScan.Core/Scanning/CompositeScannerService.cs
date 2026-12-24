@@ -1,0 +1,130 @@
+using SimpleScan.Core.Models;
+
+namespace SimpleScan.Core.Scanning;
+
+/// <summary>
+/// Uses the native Windows scanner stack for every device it can see, and the WIA automation
+/// interface only for the legacy devices it cannot. WIA stays for old USB scanners whose driver
+/// never exposed itself to the modern broker.
+/// </summary>
+public sealed class CompositeScannerService : IScannerService, IDisposable
+{
+    private readonly WinRtScannerService _native = new();
+    private readonly WiaScannerService _legacy = new();
+    private readonly HashSet<string> _nativeIds = new(StringComparer.OrdinalIgnoreCase);
+    private readonly SemaphoreSlim _discoveryGate = new(1, 1);
+    private bool _discovered;
+
+    public event EventHandler? DevicesChanged;
+
+    public CompositeScannerService()
+    {
+        _native.DevicesChanged += (_, _) =>
+        {
+            // A device appeared or left, so the ids have to be read again before the next scan.
+            _discovered = false;
+            DevicesChanged?.Invoke(this, EventArgs.Empty);
+        };
+    }
+
+    public async Task<IReadOnlyList<ScannerDevice>> GetDevicesAsync()
+    {
+        var devices = new List<ScannerDevice>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        try
+        {
+            foreach (var device in await _native.GetDevicesAsync())
+            {
+                devices.Add(device);
+                seen.Add(device.Id);
+                _nativeIds.Add(device.Id);
+            }
+        }
+        catch
+        {
+            // No native stack: the WIA list below is the whole list.
+        }
+
+        try
+        {
+            foreach (var device in await _legacy.GetDevicesAsync())
+            {
+                if (seen.Contains(device.Id)) continue;
+                devices.Add(device);
+            }
+        }
+        catch
+        {
+            // A machine without WIA automation keeps the native list.
+        }
+
+        _discovered = true;
+        return devices.OrderBy(d => d.Name, StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
+    public Task<ScannerCapabilities> GetCapabilitiesAsync(string? deviceId)
+        => IsNative(deviceId)
+            ? _native.GetCapabilitiesAsync(deviceId)
+            : Task.FromResult(ScannerCapabilities.Unknown);
+
+    public Task<byte[]> ScanPageAsync(
+        string? deviceId,
+        ScanSettings settings,
+        IProgress<string>? progress = null,
+        CancellationToken cancellationToken = default)
+        => IsNative(deviceId)
+            ? _native.ScanPageAsync(deviceId, settings, progress, cancellationToken)
+            : _legacy.ScanPageAsync(deviceId, settings, progress, cancellationToken);
+
+    public async Task<IReadOnlyList<byte[]>> ScanPagesAsync(
+        string? deviceId,
+        ScanSettings settings,
+        IProgress<string>? progress = null,
+        CancellationToken cancellationToken = default)
+    {
+        await EnsureDiscoveredAsync();
+        return IsNative(deviceId)
+            ? await _native.ScanPagesAsync(deviceId, settings, progress, cancellationToken)
+            : await _legacy.ScanPagesAsync(deviceId, settings, progress, cancellationToken);
+    }
+
+    public async Task<byte[]?> ScanPreviewAsync(
+        string? deviceId,
+        ScanSettings settings,
+        IProgress<string>? progress = null,
+        CancellationToken cancellationToken = default)
+    {
+        if (!IsNative(deviceId)) return null;
+        return await _native.ScanPreviewAsync(deviceId, settings, progress, cancellationToken);
+    }
+
+    private bool IsNative(string? deviceId)
+        => !string.IsNullOrWhiteSpace(deviceId) && _nativeIds.Contains(deviceId!);
+
+    /// <summary>
+    /// Makes sure the native id list is known. Without it a scan would be sent to WIA for a device
+    /// that only the native stack can reach.
+    /// </summary>
+    private async Task EnsureDiscoveredAsync()
+    {
+        if (_discovered) return;
+
+        await _discoveryGate.WaitAsync();
+        try
+        {
+            if (_discovered) return;
+            await GetDevicesAsync();
+        }
+        finally
+        {
+            _discoveryGate.Release();
+        }
+    }
+
+    public void Dispose()
+    {
+        _native.Dispose();
+        _discoveryGate.Dispose();
+    }
+}

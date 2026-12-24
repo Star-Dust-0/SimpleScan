@@ -103,10 +103,7 @@ public class PdfExportService : IPdfExportService
             var page = pages[i];
             progress?.Report($"Processing page {i + 1} of {totalPages}...");
 
-            byte[] processedBytes = await ImageProcessingHelper.RotateImageAsync(
-                page.RawImageBytes,
-                page.RotationDegrees,
-                "jpg");
+            byte[] processedBytes = await page.GetRotatedImageAsync(page.RotationDegrees, "jpg", ct);
 
             var (pixelWidth, pixelHeight, dpiX, dpiY) = await ImageProcessingHelper.GetImageDimensionsAsync(processedBytes);
 

@@ -357,6 +357,16 @@
                                         Click="OnSaveImagesClick" ToolTipService.ToolTip="Save every page as a JPG image"/>
                             </Grid>
                             <Button x:Name="CopyTextButton" Content="Copy recognized text" HorizontalAlignment="Stretch" Click="OnCopyTextClick"/>
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Button x:Name="ShareButton" Content="Share" HorizontalAlignment="Stretch" Click="OnShareClick"
+                                        ToolTipService.ToolTip="Share the document as a PDF through Windows"/>
+                                <Button x:Name="PrintButton" Grid.Column="1" Content="Print" HorizontalAlignment="Stretch" Click="OnPrintClick"
+                                        ToolTipService.ToolTip="Print the scanned pages"/>
+                            </Grid>
                         </StackPanel>
                     </Border>
                 </StackPanel>
@@ -592,6 +602,7 @@
                               PlaceholderText="No OCR language installed"/>
                     <TextBlock Text="Only languages installed in Windows are listed. Add more under Windows settings, Language and region."
                                FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
+                    <HyperlinkButton x:Name="OpenOcrSettingsLink" Content="Add Windows OCR languages" Click="OnOpenOcrSettingsClick" Padding="0"/>
                 </StackPanel>
                 <StackPanel Spacing="4">
                     <TextBlock Text="App theme" Style="{StaticResource FieldLabel}" Margin="0"/>
