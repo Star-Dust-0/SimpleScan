@@ -240,19 +240,19 @@
                 </AppBarButton>
                 <AppBarSeparator/>
                 <AppBarToggleButton x:Name="SingleViewButton" Label="Single" Tag="single" Click="OnViewModeClick">
-                    <AppBarButton.Icon>
+                    <AppBarToggleButton.Icon>
                         <FontIcon Glyph="&#xE7C3;"/>
-                    </AppBarButton.Icon>
+                    </AppBarToggleButton.Icon>
                 </AppBarToggleButton>
                 <AppBarToggleButton x:Name="BookletViewButton" Label="Booklet" Tag="booklet" Click="OnViewModeClick">
-                    <AppBarButton.Icon>
+                    <AppBarToggleButton.Icon>
                         <FontIcon Glyph="&#xE736;"/>
-                    </AppBarButton.Icon>
+                    </AppBarToggleButton.Icon>
                 </AppBarToggleButton>
                 <AppBarToggleButton x:Name="GridViewButton" Label="Grid" Tag="grid" Click="OnViewModeClick">
-                    <AppBarButton.Icon>
+                    <AppBarToggleButton.Icon>
                         <FontIcon Glyph="&#xE80A;"/>
-                    </AppBarButton.Icon>
+                    </AppBarToggleButton.Icon>
                 </AppBarToggleButton>
                 <AppBarSeparator/>
                 <AppBarButton x:Name="ZoomOutButton" Label="Zoom out" Click="OnZoomOutClick">
