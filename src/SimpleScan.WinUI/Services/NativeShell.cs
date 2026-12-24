@@ -2,10 +2,12 @@ using System.Runtime.InteropServices;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Imaging;
+using Microsoft.UI.Xaml.Printing;
 using SimpleScan.Core.Models;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.Graphics.Printing;
 using Windows.Storage;
+using Windows.Storage.Streams;
 
 namespace SimpleScan.WinUI.Services;
 
