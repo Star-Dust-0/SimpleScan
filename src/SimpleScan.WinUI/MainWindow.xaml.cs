@@ -275,9 +275,6 @@ public sealed partial class MainWindow : Window
     /// <summary>Opens the Windows share sheet for a file. The page owns what it shares; the window owns the handle.</summary>
     public bool ShareFile(string path) => NativeShell.ShareFile(_hwnd, path, "SimpleScan document");
 
-    /// <summary>Prints pages through the Windows print dialog.</summary>
-    public bool PrintPages(IReadOnlyList<ScannedPage> pages) => NativeShell.PrintPages(_hwnd, pages, "SimpleScan document");
-
     // ---------------------------------------------------------------- updates
 
     /// <summary>

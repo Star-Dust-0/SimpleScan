@@ -1,13 +1,7 @@
 using System.Runtime.InteropServices;
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Media.Imaging;
-using Microsoft.UI.Xaml.Printing;
-using SimpleScan.Core.Models;
 using Windows.ApplicationModel.DataTransfer;
-using Windows.Graphics.Printing;
 using Windows.Storage;
-using Windows.Storage.Streams;
 
 namespace SimpleScan.WinUI.Services;
 
@@ -100,107 +94,6 @@ internal static class NativeShell
         {
             App.Log("Share failed: " + ex.Message);
             return false;
-        }
-    }
-
-    // ---------------------------------------------------------------- print
-
-    [ComImport]
-    [Guid("c5435a42-8d73-4e43-a34f-2e42a88c3294")]
-    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    private interface IPrintManagerInterop
-    {
-        void GetForWindow([In] IntPtr appWindow, [In] ref Guid riid, out IntPtr printManager);
-        void ShowPrintUIForWindowAsync([In] IntPtr appWindow, [In] ref Guid riid, out IntPtr asyncOperation);
-    }
-
-    private static readonly Guid PrintManagerIid =
-        new(0xb35a49c3, 0xd9f0, 0x4e3e, 0xa9, 0x8f, 0x6b, 0x5b, 0x8a, 0x2e, 0x5c, 0x2a);
-
-    /// <summary>
-    /// Prints the given pages through the Windows print dialog. The pages are drawn from the session
-    /// files, so what is printed is what is on screen.
-    /// </summary>
-    public static bool PrintPages(IntPtr hwnd, IReadOnlyList<ScannedPage> pages, string jobName)
-    {
-        try
-        {
-            if (pages.Count == 0) return false;
-
-            var interop = GetInterop<IPrintManagerInterop>("Windows.Graphics.Printing.PrintManager");
-
-            Guid iid = PrintManagerIid;
-            interop.GetForWindow(hwnd, ref iid, out IntPtr managerPointer);
-            var printManager = WinRT.MarshalInterface<PrintManager>.FromAbi(managerPointer);
-
-            var document = new PrintDocument();
-            int previewPage = 1;
-
-            document.Paginate += (_, args) =>
-            {
-                document.SetPreviewPageCount(pages.Count, PreviewPageCountType.Final);
-            };
-
-            document.GetPreviewPage += (_, args) =>
-            {
-                previewPage = Math.Clamp(args.PageNumber, 1, pages.Count);
-                document.SetPreviewPage(args.PageNumber, BuildPage(pages[previewPage - 1]));
-            };
-
-            document.AddPages += (_, args) =>
-            {
-                foreach (var page in pages)
-                {
-                    args.AddPage(BuildPage(page));
-                }
-
-                args.AddPageComplete();
-            };
-
-            printManager.PrintTaskRequested += (_, args) =>
-            {
-                var task = args.Request.CreatePrintTask(jobName, source => source.SetSource(document));
-                task.Completed += (_, _) => { };
-            };
-
-            interop.ShowPrintUIForWindowAsync(hwnd, ref iid, out _);
-            return true;
-        }
-        catch (Exception ex)
-        {
-            App.Log("Print failed: " + ex.Message);
-            return false;
-        }
-    }
-
-    private static UIElement BuildPage(ScannedPage page)
-    {
-        var image = new Image
-        {
-            Stretch = Microsoft.UI.Xaml.Media.Stretch.Uniform,
-            Source = LoadPageImage(page)
-        };
-
-        return new Grid { Children = { image } };
-    }
-
-    private static BitmapImage? LoadPageImage(ScannedPage page)
-    {
-        try
-        {
-            if (page.IsFileBacked)
-            {
-                var bitmap = new BitmapImage();
-                bitmap.SetSource(FileRandomAccessStream.Open(page.ImageFilePath!, FileAccessMode.Read));
-                return bitmap;
-            }
-
-            return null;
-        }
-        catch (Exception ex)
-        {
-            App.Log("Could not load a page for printing: " + ex.Message);
-            return null;
         }
     }
 

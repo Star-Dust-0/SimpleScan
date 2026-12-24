@@ -411,4 +411,13 @@
   <data name="Update_InstallFailed" xml:space="preserve">
     <value>The installer could not be started: </value>
   </data>
+  <data name="Status_PrintFailed" xml:space="preserve">
+    <value>Windows did not open the document. It is saved at: </value>
+  </data>
+  <data name="Status_PrintOpened" xml:space="preserve">
+    <value>The document opened in your PDF viewer; print it from there.</value>
+  </data>
+  <data name="Status_PrintError" xml:space="preserve">
+    <value>Could not open the document for printing: </value>
+  </data>
 </root>

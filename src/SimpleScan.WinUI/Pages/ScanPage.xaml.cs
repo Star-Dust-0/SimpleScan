@@ -443,15 +443,40 @@ public sealed partial class ScanPage : Page
         UpdateVisualState();
     }
 
-    private void OnPrintClick(object sender, RoutedEventArgs e)
+    /// <summary>
+    /// Printing goes through the PDF: the document is written and opened in the default PDF viewer,
+    /// where the print dialog is one keystroke away. A print dialog hosted by the app would need a
+    /// print document source, which an unpackaged window cannot provide.
+    /// </summary>
+    private async void OnPrintClick(object sender, RoutedEventArgs e)
     {
         if (VM == null || !VM.HasPages) return;
 
-        var pages = VM.Pages.Select(p => p.Model).ToList();
-        if (MainWindow.Instance?.PrintPages(pages) != true)
+        try
         {
-            Notices.Warning(Loc.Get("Status_PrintFailed", "Windows did not open the print dialog."));
+            string folder = Path.Combine(Path.GetTempPath(), "SimpleScan", "print");
+            Directory.CreateDirectory(folder);
+            string path = Path.Combine(folder, VM.SuggestedPdfName());
+
+            await VM.SaveAsPdfAsync(path);
+
+            var file = await Windows.Storage.StorageFile.GetFileFromPathAsync(path);
+            if (!await Windows.System.Launcher.LaunchFileAsync(file))
+            {
+                Notices.Warning(Loc.Get("Status_PrintFailed", "Windows did not open the document. It is saved at: ") + path);
+            }
+            else
+            {
+                Notices.Show(Loc.Get("Status_PrintOpened", "The document opened in your PDF viewer; print it from there."));
+            }
         }
+        catch (Exception ex)
+        {
+            App.Log(ex);
+            Notices.Error(Loc.Get("Status_PrintError", "Could not open the document for printing: ") + ex.Message);
+        }
+
+        UpdateVisualState();
     }
 
     // -------------------------------------------------------------------- pages

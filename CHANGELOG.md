@@ -14,7 +14,7 @@
 - **Fixed: the searchable text layer on turned pages.** The invisible text was mapped from the already-turned image, which swapped its sides a second time at 90 and 270 degrees and pushed the text off the words.
 - **Fixed: auto orient.** A sideways page is turned before it is recognized, so the text layer, the preview and the thumbnail all start upright.
 - **Fixed: 200 DPI.** It is offered again, and it survives a restart.
-- **Share, Print and the taskbar.** Share a document through the Windows share sheet, print the pages through the Windows print dialog, and watch a long scan or export on the taskbar.
+- **Share, Print and the taskbar.** Share a document through the Windows share sheet, print by opening the finished PDF in your PDF viewer, and watch a long scan or export on the taskbar.
 - **English and Arabic through Windows.** The interface text lives in resource files, so the app follows the Windows application language and mirrors right to left in Arabic. A language change applies after a restart.
 - **Keyboard shortcuts.** F5 or Ctrl+N scan, Ctrl+S saves a PDF, Ctrl+Shift+S saves images, Ctrl+C copies the text, Ctrl+R and Ctrl+Shift+R rotate, Delete removes a page, Ctrl+plus, Ctrl+minus and Ctrl+0 zoom, Escape cancels.
 - The version lives in one place, so the app, the installer and the build cannot drift apart.
