@@ -6,7 +6,8 @@
 
     <Grid x:Name="RootGrid" Background="Transparent">
         <Grid.KeyboardAccelerators>
-            <KeyboardAccelerator Key="Comma" Modifiers="Control" Invoked="OnSettingsAccelerator"/>
+            <!-- 188 is VK_OEM_COMMA, the comma key; VirtualKey has no name for it. -->
+            <KeyboardAccelerator Key="188" Modifiers="Control" Invoked="OnSettingsAccelerator"/>
             <KeyboardAccelerator Key="Escape" Invoked="OnEscapeAccelerator"/>
         </Grid.KeyboardAccelerators>
 
