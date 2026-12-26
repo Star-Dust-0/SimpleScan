@@ -71,10 +71,6 @@ Open the [releases page](https://github.com/Star-Dust-0/SimpleScan/releases/late
 5. Rotate or delete pages if a sheet went in crooked.
 6. Press **Save as PDF** or **Save as images (JPG)**.
 
-## Built with
-
-C#, .NET 8, WinUI 3 (Windows App SDK), WIA 2.0 through COM interop, Windows Media OCR, and PdfSharpCore for PDF output.
-
 ## Credits
 
 - Original SimpleScan by [Jorge (jorjanion)](https://github.com/jorjanion/SimpleScan), MIT licensed.
