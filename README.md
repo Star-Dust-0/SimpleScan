@@ -1,83 +1,83 @@
 <p align="center">
-  <img src="assets/icon.png" width="96" height="96" alt="SimpleScan icon" />
+  <img src="assets/icon.png" width="96" height="96" alt="أيقونة SimpleScan" />
 </p>
 
 <h1 align="center">SimpleScan</h1>
 
 <p align="center">
-  <strong>A fast, native document scanner for Windows, with no accounts and no bloatware</strong>
+  <strong>ماسح مستندات سريع وأصلي لويندوز، من غير حسابات ومن غير برامج محشوّة</strong>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Star-Dust-0/SimpleScan/releases/latest"><img src="https://img.shields.io/github/v/release/Star-Dust-0/SimpleScan?color=2ea44f&label=Latest%20release" alt="Latest release" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" /></a>
-  <img src="https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-0078D6.svg" alt="Platform: Windows 10 and 11" />
-  <img src="https://img.shields.io/badge/UI-WinUI%203-0067C0.svg" alt="UI: WinUI 3" />
+  <a href="https://github.com/Star-Dust-0/SimpleScan/releases/latest"><img src="https://img.shields.io/github/v/release/Star-Dust-0/SimpleScan?color=2ea44f&label=%D8%A3%D8%AD%D8%AF%D8%AB%20%D8%A5%D8%B5%D8%AF%D8%A7%D8%B1" alt="أحدث إصدار" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="الترخيص: MIT" /></a>
+  <img src="https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-0078D6.svg" alt="المنصة: ويندوز 10 و11" />
+  <img src="https://img.shields.io/badge/UI-WinUI%203-0067C0.svg" alt="الواجهة: WinUI 3" />
 </p>
 
 ---
 
-SimpleScan scans documents from any WIA-compatible scanner or multifunction printer (HP, Canon, Epson, Brother and others) without a vendor account, telemetry or background services. It recognizes text locally with Windows OCR and saves searchable PDFs or JPG images.
+SimpleScan بيمسح المستندات من أي ماسح أو ماكينة متعددة الوظائف متوافقة مع WIA (HP وCanon وEpson وBrother وغيرهم) من غير حساب شركة ولا تتبّع ولا خدمات في الخلفية. بيتعرّف على النص محليًا بـWindows OCR، وبيحفظ PDF قابل للبحث أو صور JPG.
 
-This is the WinUI 3 rebuild of [SimpleScan by Jorge (jorjanion)](https://github.com/jorjanion/SimpleScan), with a native Windows 11 interface and an English and Arabic interface.
+دي إعادة بناء بـWinUI 3 لـ[SimpleScan بتاع Jorge (jorjanion)](https://github.com/jorjanion/SimpleScan)، بواجهة ويندوز 11 أصلية وواجهة إنجليزية وعربية.
 
 <p align="center">
-  <img src="docs/screenshot-main.png" alt="The SimpleScan window: scanner picker, resolution, color mode, document source, OCR toggle, export buttons and a page preview" width="900" />
+  <img src="docs/screenshot-main.png" alt="نافذة SimpleScan: اختيار الماسح والدقة ونمط اللون ومصدر المستند ومفتاح OCR وأزرار التصدير ومعاينة الصفحة" width="900" />
 </p>
 
-## Features
+## المميزات
 
 | | |
 | :--- | :--- |
-| **Native Windows 11 design** | WinUI 3 with a native title bar, Mica Alt backdrop, and a workspace and a settings page |
-| **No account, no telemetry** | Nothing to sign into, no background services, no data leaves the PC |
-| **Any Windows scanner** | Uses the Windows scanner stack, with a WIA fallback for older drivers: USB, network and multifunction printers |
-| **Scan quality control** | 150, 200, 300 or 600 DPI (from the range the scanner reports), in color, grayscale or black and white |
-| **Document feeder** | Scan every sheet in the automatic feeder in one pass, one or two sided, or one page at a time on the flatbed |
-| **Local OCR** | Windows OCR recognizes text on the device and embeds it in the PDF, in any language pack you have installed |
-| **Searchable PDF export** | Multi-page PDFs with an invisible text layer you can search and copy |
-| **Image export** | Save every page as a JPG or PNG image into a folder of your choice |
-| **Page tools** | Rotate, delete or reorder pages in a thumbnail strip before exporting |
-| **Cancel any scan** | A scan can be cancelled, and a scanner that stops answering times out instead of freezing the app |
-| **Copy text** | Copy the recognized text of one page or the whole document |
-| **Print and share** | Print the pages through the Windows print dialog, or share the document through the share sheet |
-| **Live scanner list** | Scanners appear and disappear on their own, and each one reports its own resolutions and colour modes |
-| **Low memory** | Pages are kept in a temp session folder, not in memory, so a long feeder run stays small |
-| **Settings page** | Appearance and language, save folder and image quality, OCR languages, scanner order, updates |
-| **Built-in update check** | Checks the project releases, verifies the installer's SHA-256, and installs on request |
+| **تصميم ويندوز 11 أصلي** | WinUI 3 بشريط عنوان أصلي وخلفية Mica Alt وصفحة شغل وصفحة إعدادات |
+| **من غير حساب ومن غير تتبّع** | مفيش حاجة تسجّل دخول عليها، ولا خدمات في الخلفية، ولا بيانات بتسيب الجهاز |
+| **أي ماسح في ويندوز** | بيستخدم منظومة المسح في ويندوز، مع بديل WIA للدرايفرات القديمة: USB وشبكة وطابعات متعددة الوظائف |
+| **تحكم في جودة المسح** | 150 أو 200 أو 300 أو 600 DPI (من المدى اللي الماسح بيبلّغ عنه)، ملوّن أو تدرّج رمادي أو أبيض وأسود |
+| **مغذّي المستندات** | امسح كل ورقة في المغذّي التلقائي في مرة واحدة، وجه واحد أو وجهين، أو ورقة واحدة على الزجاج |
+| **OCR محلي** | Windows OCR بيتعرّف على النص على الجهاز وبيحطه جوه الـPDF، بأي حزمة لغة مثبّتة عندك |
+| **تصدير PDF قابل للبحث** | PDF متعدد الصفحات بطبقة نص مخفية تقدر تبحث فيها وتنسخ منها |
+| **تصدير صور** | احفظ كل صفحة صورة JPG أو PNG في مجلد تختاره |
+| **أدوات الصفحات** | لفّ أو امسح أو رتّب الصفحات في شريط مصغّرات قبل التصدير |
+| **إلغاء أي مسح** | تقدر تلغي المسح، والماسح اللي بيبطّل يستجيب بيخرج بمهلة بدل ما يعلّق التطبيق |
+| **نسخ النص** | انسخ النص المتعرّف عليه لصفحة واحدة أو للمستند كله |
+| **طباعة ومشاركة** | اطبع الصفحات من حوار الطباعة في ويندوز، أو شارك المستند من قائمة المشاركة |
+| **قائمة مسحّات حيّة** | المسحّات بتظهر وتختفي لوحدها، وكل واحد بيبلّغ عن دقّاته وأنماط ألوانه |
+| **ذاكرة قليلة** | الصفحات بتتحفظ في مجلد جلسة مؤقت مش في الذاكرة، فمسح طويل في المغذّي بيفضل خفيف |
+| **صفحة إعدادات** | المظهر واللغة، ومجلد الحفظ وجودة الصورة، ولغات OCR، وترتيب المسحّات، والتحديثات |
+| **فحص تحديث مدمج** | بيتحقق من إصدارات المشروع، ويتأكد من SHA-256 للمثبّت، ويثبّت لما تطلب |
 
-## Download
+## التحميل
 
-Open the [releases page](https://github.com/Star-Dust-0/SimpleScan/releases/latest) and pick one of the three downloads:
+افتح [صفحة الإصدارات](https://github.com/Star-Dust-0/SimpleScan/releases/latest) واختار واحد من التلات تنزيلات:
 
-- **Portable**: unzip the whole archive and run `SimpleScan.exe`. Keep all files together.
-- **Installer**: installs to `C:\Program Files\SimpleScan`, offers a desktop shortcut, and closes a running copy before updating.
-- **Full offline kit**: the installer plus the original Microsoft runtime installers, for a PC with no internet access.
+- **Portable**: فك ضغط الأرشيف كله وشغّل `SimpleScan.exe`. سيب كل الملفات مع بعض.
+- **Installer**: بيثبّت في `C:\Program Files\SimpleScan`، وبيديك اختيار اختصار على سطح المكتب، وبيقفل أي نسخة شغالة قبل التحديث.
+- **Full offline kit**: المثبّت مع مثبّتات ميكروسوفت الأصلية للـruntime، لجهاز مفيهوش إنترنت.
 
-.NET and the Windows App SDK are bundled in every download, so nothing else needs to be installed.
+الـ.NET وWindows App SDK مضمومين في كل تنزيل، فمش محتاج تثبّت أي حاجة تانية.
 
-## Requirements
+## المتطلبات
 
-- Windows 10 version 2004 or later, or Windows 11, 64-bit
-- A scanner or multifunction printer with a WIA driver
-- A language pack with OCR support if you want text recognition (English is included with Windows)
+- ويندوز 10 إصدار 2004 أو أحدث، أو ويندوز 11، 64-بت
+- ماسح أو ماكينة متعددة الوظائف بدرايفر WIA
+- حزمة لغة فيها دعم OCR لو عايز التعرّف على النص (الإنجليزي جاي مع ويندوز)
 
-## Usage
+## طريقة الاستخدام
 
-1. Turn the scanner on and connect it by USB or Wi-Fi.
-2. Pick the scanner, resolution and color mode in the left panel.
-3. Choose the document source in the settings: **flatbed** for one sheet at a time, or **feeder** to pull every sheet in the tray.
-4. Press **Scan**. Pages collect in the strip at the bottom; **Cancel** stops a scan that is still running.
-5. Rotate or delete pages if a sheet went in crooked.
-6. Press **Save as PDF** or **Save as images (JPG)**.
+1. شغّل الماسح ووصّله بـUSB أو واي فاي.
+2. اختار الماسح والدقة ونمط اللون من اللوحة الشمال.
+3. اختار مصدر المستند من الإعدادات: **flatbed** لورقة واحدة في المرة، أو **feeder** لسحب كل الأوراق في الدرج.
+4. اضغط **مسح**. الصفحات بتتجمّع في الشريط تحت؛ و**إلغاء** بيوقف مسح شغال.
+5. لفّ أو امسح الصفحات لو ورقة دخلت مايلة.
+6. اضغط **حفظ كـPDF** أو **حفظ كصور (JPG)**.
 
-## Credits
+## الحقوق
 
-- Original SimpleScan by [Jorge (jorjanion)](https://github.com/jorjanion/SimpleScan), MIT licensed.
-- WinUI 3 interface and English rebuild by Mohamed Elnaggar.
+- SimpleScan الأصلي لـ[Jorge (jorjanion)](https://github.com/jorjanion/SimpleScan)، برخصة MIT.
+- واجهة WinUI 3 والنسخة الإنجليزية من تطوير محمد النجار.
 
 brought to you by [Instinct](https://instinct.com)
 
-## License
+## الترخيص
 
-[MIT](LICENSE). The original copyright notice is kept in the license file.
+[MIT](LICENSE). إشعار حقوق النشر الأصلي محفوظ في ملف الترخيص.
