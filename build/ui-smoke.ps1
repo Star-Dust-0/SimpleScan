@@ -165,94 +165,97 @@ function Save-Screen([string]$path) {
     $bitmap.Dispose()
 }
 
-$process = Start-Process $Exe -PassThru
-$failed = $false
+    $env:SIMPLESCAN_DIAG = '1'
+    $process = Start-Process $Exe -PassThru
+    $failed = $false
 
-try {
-    Start-Sleep -Seconds $StartupSeconds
-    Assert-Alive $process 'startup'
-
-    $window = Find-AppWindow $process.Id
-    if ($null -eq $window) { throw 'The SimpleScan window was not found.' }
-
-    if ($ExercisePages) {
-        # Exercise every preview toolbar button on real loaded pages.
-        Click-Control $window $process @('RotateRightButton') 1000
-        Click-Control $window $process @('RotateLeftButton') 1000
-        Click-Control $window $process @('BookletViewButton') 800
-        Click-Control $window $process @('GridViewButton') 800
-        Click-Control $window $process @('SingleViewButton') 800
-        Click-Control $window $process @('ZoomInButton') 600
-        Click-Control $window $process @('ZoomOutButton') 600
-        Click-Control $window $process @('FitButton') 600
-        Click-Control $window $process @('DeletePageButton') 1200
-        Click-Control $window $process @('DeletePageButton') 1200
-        Write-Host "::notice::Workspace toolbar buttons exercised cleanly ($Language, $Theme)."
-    }
-
-    $window = Find-AppWindow $process.Id
-    if ($null -eq $window) { throw 'The SimpleScan window disappeared before opening Settings.' }
-
-    Click-Control $window $process @('SettingsButton', 'Settings') 3000
-    if ($null -eq (Find-Control $window @('BackButton', 'Back'))) { throw 'Settings did not open: no Back button appeared.' }
-
-    if ($ScreenshotPath) {
-        New-Item -ItemType Directory -Force (Split-Path -Parent $ScreenshotPath) | Out-Null
-        Save-Screen $ScreenshotPath
-        Write-Host "Saved $ScreenshotPath"
-    }
-
-    Click-Control $window $process @('BackButton', 'Back') 2500
-    if ($null -eq (Find-Control $window @('ScanButton', 'Scan'))) { throw 'The workspace did not come back: no Scan button.' }
-
-    if (Test-Path $localLog) {
-        $logText = Get-Content $localLog -Raw
-        if ($logText -match 'WinRT\.Runtime|FileNotFoundException|UnhandledException|Demo page failed') {
-            $excerpt = ($logText -replace "`r?`n", ' | ')
-            if ($excerpt.Length -gt 600) { $excerpt = $excerpt.Substring(0, 600) }
-            throw "Errors were recorded in app.log: $excerpt"
-        }
-    }
-
-    Write-Host "::notice::UI smoke test passed cleanly ($Language, $Theme)."
-}
-catch {
-    $failed = $true
-    $errMsg = $_.Exception.Message -replace "`r?`n", ' '
-    $process.Refresh()
-    $state = if ($process.HasExited) { "exited=$($process.ExitCode)" } else { "running" }
-    $logTail = ''
-    if (Test-Path $localLog) {
-        $rawLog = (Get-Content $localLog -Tail 20) -join ' | '
-        if ($rawLog.Length -gt 500) { $rawLog = $rawLog.Substring($rawLog.Length - 500) }
-        $logTail = " | app.log: $rawLog"
-    }
-    $eventInfo = ''
     try {
-        $events = Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Level = 2; StartTime = (Get-Date).AddMinutes(-2) } -MaxEvents 2 -ErrorAction SilentlyContinue
-        if ($events) {
-            $joined = ($events | ForEach-Object { ($_.ProviderName + ': ' + ($_.Message -replace "`r?`n", ' ')) }) -join ' || '
-            if ($joined.Length -gt 500) { $joined = $joined.Substring(0, 500) }
-            $eventInfo = " | eventlog: $joined"
+        Start-Sleep -Seconds $StartupSeconds
+        Assert-Alive $process 'startup'
+
+        $window = Find-AppWindow $process.Id
+        if ($null -eq $window) { throw 'The SimpleScan window was not found.' }
+
+        if ($ExercisePages) {
+            # Exercise every preview toolbar button on real loaded pages.
+            Click-Control $window $process @('RotateRightButton') 1000
+            Click-Control $window $process @('RotateLeftButton') 1000
+            Click-Control $window $process @('BookletViewButton') 800
+            Click-Control $window $process @('GridViewButton') 800
+            Click-Control $window $process @('SingleViewButton') 800
+            Click-Control $window $process @('ZoomInButton') 600
+            Click-Control $window $process @('ZoomOutButton') 600
+            Click-Control $window $process @('FitButton') 600
+            Click-Control $window $process @('DeletePageButton') 2000
+            Click-Control $window $process @('DeletePageButton') 1500
+            Write-Host "::notice::Workspace toolbar buttons exercised cleanly ($Language, $Theme)."
         }
-    } catch { }
-    Write-Host "::error::UI smoke test failed ($Language, $Theme, $state): $errMsg$logTail$eventInfo"
-    foreach ($log in @((Join-Path $env:APPDATA 'SimpleScan\app.log'), $localLog)) {
-        if (Test-Path $log) {
-            Write-Host "--- $log ---"
-            Get-Content $log -Tail 80
+
+        $window = Find-AppWindow $process.Id
+        if ($null -eq $window) { throw 'The SimpleScan window disappeared before opening Settings.' }
+
+        Click-Control $window $process @('SettingsButton', 'Settings') 3000
+        if ($null -eq (Find-Control $window @('BackButton', 'Back'))) { throw 'Settings did not open: no Back button appeared.' }
+
+        if ($ScreenshotPath) {
+            New-Item -ItemType Directory -Force (Split-Path -Parent $ScreenshotPath) | Out-Null
+            Save-Screen $ScreenshotPath
+            Write-Host "Saved $ScreenshotPath"
+        }
+
+        Click-Control $window $process @('BackButton', 'Back') 2500
+        if ($null -eq (Find-Control $window @('ScanButton', 'Scan'))) { throw 'The workspace did not come back: no Scan button.' }
+
+        if (Test-Path $localLog) {
+            $logText = Get-Content $localLog -Raw
+            if ($logText -match 'WinRT\.Runtime|FileNotFoundException|UnhandledException|Demo page failed') {
+                $excerpt = ($logText -replace "`r?`n", ' | ')
+                if ($excerpt.Length -gt 600) { $excerpt = $excerpt.Substring(0, 600) }
+                throw "Errors were recorded in app.log: $excerpt"
+            }
+        }
+
+        Write-Host "::notice::UI smoke test passed cleanly ($Language, $Theme)."
+    }
+    catch {
+        $failed = $true
+        $errMsg = $_.Exception.Message -replace "`r?`n", ' '
+        $process.Refresh()
+        $state = if ($process.HasExited) { "exited=$($process.ExitCode)" } else { "running" }
+        $logTail = ''
+        if (Test-Path $localLog) {
+            $rawLog = (Get-Content $localLog -Tail 30) -join ' | '
+            if ($rawLog.Length -gt 1500) { $rawLog = $rawLog.Substring($rawLog.Length - 1500) }
+            $logTail = " | app.log: $rawLog"
+        }
+        $eventInfo = ''
+        try {
+            $events = Get-WinEvent -FilterHashtable @{ LogName = 'Application'; StartTime = (Get-Date).AddMinutes(-2) } -MaxEvents 10 -ErrorAction SilentlyContinue |
+                Where-Object { $_.Message -match 'SimpleScan' } | Select-Object -First 3
+            if ($events) {
+                $joined = ($events | ForEach-Object { ($_.ProviderName + ': ' + ($_.Message -replace "`r?`n", ' ')) }) -join ' || '
+                if ($joined.Length -gt 1200) { $joined = $joined.Substring(0, 1200) }
+                $eventInfo = " | eventlog: $joined"
+            }
+        } catch { }
+        Write-Host "::error::UI smoke test failed ($Language, $Theme, $state): $errMsg$logTail$eventInfo"
+        foreach ($log in @((Join-Path $env:APPDATA 'SimpleScan\app.log'), $localLog)) {
+            if (Test-Path $log) {
+                Write-Host "--- $log ---"
+                Get-Content $log -Tail 80
+            }
         }
     }
-}
-finally {
-    Remove-Item Env:SIMPLESCAN_DEMO_PAGE -ErrorAction SilentlyContinue
-    $process.Refresh()
-    if (-not $process.HasExited) { Stop-Process -Id $process.Id -Force }
-    if ($demoFiles.Count -gt 0) {
-        $parent = Split-Path -Parent $demoFiles[0]
-        if (Test-Path $parent) { Remove-Item $parent -Recurse -Force -ErrorAction SilentlyContinue }
+    finally {
+        Remove-Item Env:SIMPLESCAN_DEMO_PAGE -ErrorAction SilentlyContinue
+        Remove-Item Env:SIMPLESCAN_DIAG -ErrorAction SilentlyContinue
+        $process.Refresh()
+        if (-not $process.HasExited) { Stop-Process -Id $process.Id -Force }
+        if ($demoFiles.Count -gt 0) {
+            $parent = Split-Path -Parent $demoFiles[0]
+            if (Test-Path $parent) { Remove-Item $parent -Recurse -Force -ErrorAction SilentlyContinue }
+        }
     }
-}
 
 if ($failed) { exit 1 }
 exit 0

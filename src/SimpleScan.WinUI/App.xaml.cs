@@ -15,11 +15,34 @@ public partial class App : Application
 
     public static string LogFile { get; } = Path.Combine(LogFolder, "app.log");
 
+    [ThreadStatic]
+    private static bool _inFirstChance;
+
     public App()
     {
-        UnhandledException += (_, e) => Log(e.Exception);
+        UnhandledException += (_, e) =>
+        {
+            Log($"UnhandledException: {e.Message}");
+            if (e.Exception != null) Log(e.Exception);
+        };
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Log(e.ExceptionObject as Exception);
         TaskScheduler.UnobservedTaskException += (_, e) => { Log(e.Exception); e.SetObserved(); };
+        if (Environment.GetEnvironmentVariable("SIMPLESCAN_DIAG") == "1")
+        {
+            AppDomain.CurrentDomain.FirstChanceException += (_, e) =>
+            {
+                if (_inFirstChance) return;
+                _inFirstChance = true;
+                try
+                {
+                    Log($"[FirstChance] {e.Exception.GetType().Name}: {e.Exception.Message}");
+                }
+                finally
+                {
+                    _inFirstChance = false;
+                }
+            };
+        }
         InitializeComponent();
     }
 
