@@ -165,6 +165,16 @@ function Save-Screen([string]$path) {
     $bitmap.Dispose()
 }
 
+    $dumpDir = Join-Path $env:TEMP ('simplescan_dumps_' + [Guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Force $dumpDir | Out-Null
+    try {
+        $regPath = 'HKLM:\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps\SimpleScan.exe'
+        New-Item -Path $regPath -Force | Out-Null
+        New-ItemProperty -Path $regPath -Name 'DumpFolder' -Value $dumpDir -PropertyType ExpandString -Force | Out-Null
+        New-ItemProperty -Path $regPath -Name 'DumpType' -Value 2 -PropertyType DWord -Force | Out-Null
+        New-ItemProperty -Path $regPath -Name 'DumpCount' -Value 5 -PropertyType DWord -Force | Out-Null
+    } catch { }
+
     $env:SIMPLESCAN_DIAG = '1'
     $process = Start-Process $Exe -PassThru
     $failed = $false
@@ -224,39 +234,30 @@ function Save-Screen([string]$path) {
         $state = if ($process.HasExited) { "exited=$($process.ExitCode)" } else { "running" }
         $logTail = ''
         if (Test-Path $localLog) {
-            $rawLog = (Get-Content $localLog -Tail 30) -join ' | '
-            if ($rawLog.Length -gt 1500) { $rawLog = $rawLog.Substring($rawLog.Length - 1500) }
+            $rawLog = (Get-Content $localLog -Tail 20) -join ' | '
+            if ($rawLog.Length -gt 500) { $rawLog = $rawLog.Substring($rawLog.Length - 500) }
             $logTail = " | app.log: $rawLog"
         }
-        $eventInfo = ''
+        $dumpSummary = ''
         try {
-            $events = Get-WinEvent -FilterHashtable @{ LogName = 'Application'; StartTime = (Get-Date).AddMinutes(-2) } -MaxEvents 10 -ErrorAction SilentlyContinue |
-                Where-Object { $_.Message -match 'SimpleScan' } | Select-Object -First 3
-            if ($events) {
-                $joined = ($events | ForEach-Object { ($_.ProviderName + ': ' + ($_.Message -replace "`r?`n", ' ')) }) -join ' || '
-                if ($joined.Length -gt 800) { $joined = $joined.Substring(0, 800) }
-                $eventInfo = " | eventlog: $joined"
+            Start-Sleep -Milliseconds 1500
+            $dmp = Get-ChildItem -Path $dumpDir -Filter '*.dmp' -ErrorAction SilentlyContinue | Select-Object -First 1
+            $cdb = Get-ChildItem -Path 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\cdb.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($dmp -and $cdb) {
+                $cdbOut = & $cdb.FullName -z $dmp.FullName -y 'srv*https://msdl.microsoft.com/download/symbols' -c '!analyze -v; q' 2>&1 | Out-String
+                $lines = $cdbOut -split "`r?`n" | Where-Object {
+                    $_ -match 'FAILURE_BUCKET_ID:|ERROR_CODE:|EXCEPTION_CODE|STOWED_EXCEPTION|Microsoft_UI_Xaml!|SimpleScan|STACK_TEXT:|FOLLOWUP_NAME:|SYMBOL_NAME:|MODULE_NAME:|IMAGE_NAME:' -or
+                    $_ -match '^\s*[0-9a-f`]+ [0-9a-f`]+ : '
+                } | Select-Object -First 25
+                $dumpSummary = ' | cdb: ' + (($lines | ForEach-Object { $_.Trim() }) -join ' || ')
+                if ($dumpSummary.Length -gt 2400) { $dumpSummary = $dumpSummary.Substring(0, 2400) }
+            } else {
+                $dumpSummary = " | dmp=$($null -ne $dmp) cdb=$($null -ne $cdb)"
             }
-        } catch { }
-        $werInfo = ''
-        try {
-            $werRoots = @(
-                'C:\ProgramData\Microsoft\Windows\WER\ReportArchive',
-                'C:\ProgramData\Microsoft\Windows\WER\ReportQueue',
-                (Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\WER\ReportArchive'),
-                (Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\WER\ReportQueue')
-            ) | Where-Object { Test-Path $_ }
-            $werFile = Get-ChildItem -Path $werRoots -Recurse -Filter 'Report.wer' -ErrorAction SilentlyContinue |
-                Where-Object { $_.DirectoryName -match 'SimpleScan' } |
-                Sort-Object LastWriteTime -Descending | Select-Object -First 1
-            if ($werFile) {
-                $sigLines = Get-Content $werFile.FullName | Where-Object { $_ -match '^(EventType|Sig\[|DynamicSig\[|NsAppName)' }
-                $werText = ($sigLines -join ' ; ')
-                if ($werText.Length -gt 900) { $werText = $werText.Substring(0, 900) }
-                $werInfo = " | wer: $werText"
-            }
-        } catch { }
-        Write-Host "::error::UI smoke test failed ($Language, $Theme, $state): $errMsg$logTail$eventInfo$werInfo"
+        } catch {
+            $dumpSummary = " | cdbErr=$($_.Exception.Message)"
+        }
+        Write-Host "::error::UI smoke test failed ($Language, $Theme, $state): $errMsg$logTail$dumpSummary"
         foreach ($log in @((Join-Path $env:APPDATA 'SimpleScan\app.log'), $localLog)) {
             if (Test-Path $log) {
                 Write-Host "--- $log ---"
@@ -273,6 +274,7 @@ function Save-Screen([string]$path) {
             $parent = Split-Path -Parent $demoFiles[0]
             if (Test-Path $parent) { Remove-Item $parent -Recurse -Force -ErrorAction SilentlyContinue }
         }
+        if (Test-Path $dumpDir) { Remove-Item $dumpDir -Recurse -Force -ErrorAction SilentlyContinue }
     }
 
 if ($failed) { exit 1 }
