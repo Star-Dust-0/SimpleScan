@@ -101,16 +101,33 @@ function Find-AppWindow([int]$processId) {
     return $root.FindFirst([System.Windows.Automation.TreeScope]::Children, $condition)
 }
 
-function Find-Control($window, [string]$idOrName) {
+function Find-Control($window, [string[]]$idsOrNames) {
     if ($null -eq $window) { return $null }
-    $byId = New-Object System.Windows.Automation.PropertyCondition(
-        [System.Windows.Automation.AutomationElement]::AutomationIdProperty, $idOrName)
-    $found = $window.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $byId)
-    if ($null -ne $found) { return $found }
+    foreach ($idOrName in $idsOrNames) {
+        $byId = New-Object System.Windows.Automation.PropertyCondition(
+            [System.Windows.Automation.AutomationElement]::AutomationIdProperty, $idOrName)
+        $found = $window.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $byId)
+        if ($null -ne $found) { return $found }
 
-    $byName = New-Object System.Windows.Automation.PropertyCondition(
-        [System.Windows.Automation.AutomationElement]::NameProperty, $idOrName)
-    return $window.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $byName)
+        $byName = New-Object System.Windows.Automation.PropertyCondition(
+            [System.Windows.Automation.AutomationElement]::NameProperty, $idOrName)
+        $found = $window.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $byName)
+        if ($null -ne $found) { return $found }
+    }
+    return $null
+}
+
+function Dump-Buttons($window) {
+    if ($null -eq $window) { return '(no window)' }
+    $cond = New-Object System.Windows.Automation.PropertyCondition(
+        [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
+        [System.Windows.Automation.ControlType]::Button)
+    $all = $window.FindAll([System.Windows.Automation.TreeScope]::Descendants, $cond)
+    $items = @()
+    foreach ($el in $all) {
+        $items += "[$($el.Current.AutomationId):$($el.Current.Name)]"
+    }
+    return ($items -join ', ')
 }
 
 function Assert-Alive($process, [string]$step) {
@@ -118,9 +135,13 @@ function Assert-Alive($process, [string]$step) {
     if ($process.HasExited) { throw "SimpleScan exited during '$step' (exit code $($process.ExitCode))." }
 }
 
-function Click-Control($window, $process, [string]$idOrName, [int]$waitMs = 700) {
-    $element = Find-Control $window $idOrName
-    if ($null -eq $element) { throw "The '$idOrName' control was not found." }
+function Click-Control($window, $process, [string[]]$idsOrNames, [int]$waitMs = 700) {
+    $label = $idsOrNames[0]
+    $element = Find-Control $window $idsOrNames
+    if ($null -eq $element) {
+        $buttons = Dump-Buttons $window
+        throw "The '$label' control was not found. Visible buttons: $buttons"
+    }
     $invoke = $null
     $toggle = $null
     if ($element.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern, [ref]$invoke)) {
@@ -128,10 +149,10 @@ function Click-Control($window, $process, [string]$idOrName, [int]$waitMs = 700)
     } elseif ($element.TryGetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern, [ref]$toggle)) {
         $toggle.Toggle()
     } else {
-        throw "The '$idOrName' control supports neither InvokePattern nor TogglePattern."
+        throw "The '$label' control supports neither InvokePattern nor TogglePattern."
     }
     Start-Sleep -Milliseconds $waitMs
-    Assert-Alive $process $idOrName
+    Assert-Alive $process $label
 }
 
 function Save-Screen([string]$path) {
@@ -156,20 +177,20 @@ try {
 
     if ($ExercisePages) {
         # Exercise every preview toolbar button on real loaded pages.
-        Click-Control $window $process 'RotateRightButton' 1000
-        Click-Control $window $process 'RotateLeftButton' 1000
-        Click-Control $window $process 'BookletViewButton' 800
-        Click-Control $window $process 'GridViewButton' 800
-        Click-Control $window $process 'SingleViewButton' 800
-        Click-Control $window $process 'ZoomInButton' 600
-        Click-Control $window $process 'ZoomOutButton' 600
-        Click-Control $window $process 'FitButton' 600
-        Click-Control $window $process 'DeletePageButton' 800
+        Click-Control $window $process @('RotateRightButton') 1000
+        Click-Control $window $process @('RotateLeftButton') 1000
+        Click-Control $window $process @('BookletViewButton') 800
+        Click-Control $window $process @('GridViewButton') 800
+        Click-Control $window $process @('SingleViewButton') 800
+        Click-Control $window $process @('ZoomInButton') 600
+        Click-Control $window $process @('ZoomOutButton') 600
+        Click-Control $window $process @('FitButton') 600
+        Click-Control $window $process @('DeletePageButton') 800
         Write-Host "::notice::Workspace toolbar buttons exercised cleanly ($Language, $Theme)."
     }
 
-    Click-Control $window $process 'SettingsButton' 3000
-    if ($null -eq (Find-Control $window 'BackButton')) { throw 'Settings did not open: no Back button appeared.' }
+    Click-Control $window $process @('SettingsButton', 'Settings') 3000
+    if ($null -eq (Find-Control $window @('BackButton', 'Back'))) { throw 'Settings did not open: no Back button appeared.' }
 
     if ($ScreenshotPath) {
         New-Item -ItemType Directory -Force (Split-Path -Parent $ScreenshotPath) | Out-Null
@@ -177,8 +198,8 @@ try {
         Write-Host "Saved $ScreenshotPath"
     }
 
-    Click-Control $window $process 'BackButton' 2500
-    if ($null -eq (Find-Control $window 'ScanButton')) { throw 'The workspace did not come back: no Scan button.' }
+    Click-Control $window $process @('BackButton', 'Back') 2500
+    if ($null -eq (Find-Control $window @('ScanButton', 'Scan'))) { throw 'The workspace did not come back: no Scan button.' }
 
     if (Test-Path $localLog) {
         $logText = Get-Content $localLog -Raw
