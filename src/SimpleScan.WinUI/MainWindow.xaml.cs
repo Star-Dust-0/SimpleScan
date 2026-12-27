@@ -132,7 +132,6 @@ public sealed partial class MainWindow : Window
         try
         {
             var titleBar = AppWindow.TitleBar;
-            titleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
             titleBar.ButtonBackgroundColor = Colors.Transparent;
             titleBar.ButtonInactiveBackgroundColor = Colors.Transparent;
             SyncTitleBarColors();
