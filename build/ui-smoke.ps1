@@ -185,9 +185,12 @@ try {
         Click-Control $window $process @('ZoomInButton') 600
         Click-Control $window $process @('ZoomOutButton') 600
         Click-Control $window $process @('FitButton') 600
-        Click-Control $window $process @('DeletePageButton') 800
+        Click-Control $window $process @('DeletePageButton') 1500
         Write-Host "::notice::Workspace toolbar buttons exercised cleanly ($Language, $Theme)."
     }
+
+    $window = Find-AppWindow $process.Id
+    if ($null -eq $window) { throw 'The SimpleScan window disappeared before opening Settings.' }
 
     Click-Control $window $process @('SettingsButton', 'Settings') 3000
     if ($null -eq (Find-Control $window @('BackButton', 'Back'))) { throw 'Settings did not open: no Back button appeared.' }
@@ -215,7 +218,15 @@ try {
 catch {
     $failed = $true
     $errMsg = $_.Exception.Message -replace "`r?`n", ' '
-    Write-Host "::error::UI smoke test failed ($Language, $Theme): $errMsg"
+    $process.Refresh()
+    $state = if ($process.HasExited) { "exited=$($process.ExitCode)" } else { "running" }
+    $logTail = ''
+    if (Test-Path $localLog) {
+        $rawLog = (Get-Content $localLog -Tail 20) -join ' | '
+        if ($rawLog.Length -gt 700) { $rawLog = $rawLog.Substring($rawLog.Length - 700) }
+        $logTail = " | app.log: $rawLog"
+    }
+    Write-Host "::error::UI smoke test failed ($Language, $Theme, $state): $errMsg$logTail"
     foreach ($log in @((Join-Path $env:APPDATA 'SimpleScan\app.log'), $localLog)) {
         if (Test-Path $log) {
             Write-Host "--- $log ---"

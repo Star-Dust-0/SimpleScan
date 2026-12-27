@@ -1182,11 +1182,19 @@ public sealed class MainViewModel : INotifyPropertyChanged
         int index = Pages.IndexOf(page);
         if (index < 0) return;
 
+        // Move selection off the page before removing it so bound ListView/GridView selectors
+        // never try to reconcile a removed active container during CollectionChanged.
+        if (ReferenceEquals(SelectedPage, page))
+        {
+            if (Pages.Count <= 1) SelectedPage = null;
+            else SelectedPage = index + 1 < Pages.Count ? Pages[index + 1] : Pages[index - 1];
+        }
+
         Pages.RemoveAt(index);
         _sessionStore.DeletePage(page.Model.ImageFilePath);
 
-        if (Pages.Count > 0) SelectedPage = index < Pages.Count ? Pages[index] : Pages[^1];
-        else SelectedPage = null;
+        if (Pages.Count == 0) SelectedPage = null;
+        else if (SelectedPage == null) SelectedPage = index < Pages.Count ? Pages[index] : Pages[^1];
 
         StatusMessage = L("Page deleted.");
     }
@@ -1196,15 +1204,17 @@ public sealed class MainViewModel : INotifyPropertyChanged
         if (IsBusy) return;
         if (Pages.Count == 0 && PreviewPage == null) return;
 
-        foreach (var page in Pages) _sessionStore.DeletePage(page.Model.ImageFilePath);
+        SelectedPage = null;
+        var removed = Pages.ToList();
+        Pages.Clear();
+
+        foreach (var page in removed) _sessionStore.DeletePage(page.Model.ImageFilePath);
         if (PreviewPage != null)
         {
             _sessionStore.DeletePage(PreviewPage.Model.ImageFilePath);
             PreviewPage = null;
         }
 
-        Pages.Clear();
-        SelectedPage = null;
         StatusMessage = L("All pages cleared.");
     }
 
