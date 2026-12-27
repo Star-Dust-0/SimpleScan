@@ -377,9 +377,11 @@
                         </ScrollViewer>
 
                         <GridView x:Name="PagesGrid" Visibility="Collapsed" Padding="16"
-                                  ItemsSource="{Binding Pages}"
-                                  SelectedItem="{Binding SelectedPage, Mode=TwoWay}"
-                                  SelectionMode="Single" IsItemClickEnabled="False">
+                                  SelectionMode="Single" IsItemClickEnabled="False"
+                                  SelectionChanged="OnPagesGridSelectionChanged">
+                            <GridView.ItemContainerTransitions>
+                                <TransitionCollection/>
+                            </GridView.ItemContainerTransitions>
                             <GridView.ItemContainerStyle>
                                 <Style TargetType="GridViewItem">
                                     <Setter Property="Margin" Value="0,0,12,12"/>
@@ -449,61 +451,63 @@
                         </StackPanel>
                     </Grid>
 
-                    <!-- The strip scrolls, and Add page rides at the end of it instead of floating at the
-                         far edge of the window. -->
-                    <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
-                                  HorizontalScrollMode="Enabled" VerticalScrollMode="Disabled">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <ListView x:Name="PageStrip" ItemsSource="{Binding Pages}"
-                                      SelectedItem="{Binding SelectedPage, Mode=TwoWay}"
-                                      SelectionMode="Single" CanReorderItems="True" AllowDrop="True"
-                                      CanDragItems="True" IsSwipeEnabled="False"
-                                      HorizontalAlignment="Left"
-                                      ScrollViewer.HorizontalScrollMode="Disabled"
-                                      ScrollViewer.VerticalScrollMode="Disabled"
-                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                                <ListView.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <ItemsStackPanel Orientation="Horizontal"/>
-                                    </ItemsPanelTemplate>
-                                </ListView.ItemsPanel>
-                                <ListView.ItemContainerStyle>
-                                    <Style TargetType="ListViewItem">
-                                        <Setter Property="Padding" Value="0"/>
-                                        <Setter Property="Margin" Value="0,0,8,0"/>
-                                        <Setter Property="MinWidth" Value="0"/>
-                                        <Setter Property="CornerRadius" Value="6"/>
-                                    </Style>
-                                </ListView.ItemContainerStyle>
-                                <ListView.ItemTemplate>
-                                    <DataTemplate>
-                                        <Border Width="78" Height="98" CornerRadius="6"
-                                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
-                                            <Border.ContextFlyout>
-                                                <MenuFlyout>
-                                                    <MenuFlyoutItem x:Uid="PageMenu_RotateLeft" Text="Rotate left" Click="OnPageRotateLeftClick"/>
-                                                    <MenuFlyoutItem x:Uid="PageMenu_RotateRight" Text="Rotate right" Click="OnPageRotateRightClick"/>
-                                                    <MenuFlyoutItem x:Uid="PageMenu_Save" Text="Save this page" Click="OnPageSaveClick"/>
-                                                    <MenuFlyoutItem x:Uid="PageMenu_CopyText" Text="Copy page text" Click="OnPageCopyTextClick"/>
-                                                    <MenuFlyoutSeparator/>
-                                                    <MenuFlyoutItem x:Uid="PageMenu_Delete" Text="Delete page" Click="OnPageDeleteClick"/>
-                                                </MenuFlyout>
-                                            </Border.ContextFlyout>
-                                            <Grid>
-                                                <Image Source="{Binding ThumbnailImage}" Stretch="Uniform" Margin="4"/>
-                                                <Border VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,4"
-                                                        Background="#CC000000" CornerRadius="4" Padding="6,1">
-                                                    <TextBlock Text="{Binding PageLabel}" FontSize="11" Foreground="White"/>
-                                                </Border>
-                                            </Grid>
+                    <!-- The strip owns its horizontal ScrollViewer and Add page rides in its Footer
+                         so ItemsStackPanel gets a finite viewport instead of measuring against Infinity. -->
+                    <ListView x:Name="PageStrip" Grid.Row="1"
+                              ItemsSource="{Binding Pages}"
+                              SelectionMode="Single" CanReorderItems="True" AllowDrop="True"
+                              CanDragItems="True" IsSwipeEnabled="False"
+                              SelectionChanged="OnPageStripSelectionChanged"
+                              MinHeight="104" Padding="0,0,0,4"
+                              ScrollViewer.HorizontalScrollMode="Enabled"
+                              ScrollViewer.VerticalScrollMode="Disabled"
+                              ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                              ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                        <ListView.ItemContainerTransitions>
+                            <TransitionCollection/>
+                        </ListView.ItemContainerTransitions>
+                        <ListView.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <ItemsStackPanel Orientation="Horizontal"/>
+                            </ItemsPanelTemplate>
+                        </ListView.ItemsPanel>
+                        <ListView.ItemContainerStyle>
+                            <Style TargetType="ListViewItem">
+                                <Setter Property="Padding" Value="0"/>
+                                <Setter Property="Margin" Value="0,0,8,0"/>
+                                <Setter Property="MinWidth" Value="0"/>
+                                <Setter Property="CornerRadius" Value="6"/>
+                            </Style>
+                        </ListView.ItemContainerStyle>
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <Border Width="78" Height="98" CornerRadius="6"
+                                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                                    <Border.ContextFlyout>
+                                        <MenuFlyout>
+                                            <MenuFlyoutItem x:Uid="PageMenu_RotateLeft" Text="Rotate left" Click="OnPageRotateLeftClick"/>
+                                            <MenuFlyoutItem x:Uid="PageMenu_RotateRight" Text="Rotate right" Click="OnPageRotateRightClick"/>
+                                            <MenuFlyoutItem x:Uid="PageMenu_Save" Text="Save this page" Click="OnPageSaveClick"/>
+                                            <MenuFlyoutItem x:Uid="PageMenu_CopyText" Text="Copy page text" Click="OnPageCopyTextClick"/>
+                                            <MenuFlyoutSeparator/>
+                                            <MenuFlyoutItem x:Uid="PageMenu_Delete" Text="Delete page" Click="OnPageDeleteClick"/>
+                                        </MenuFlyout>
+                                    </Border.ContextFlyout>
+                                    <Grid>
+                                        <Image Source="{Binding ThumbnailImage}" Stretch="Uniform" Margin="4"/>
+                                        <Border VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,4"
+                                                Background="#CC000000" CornerRadius="4" Padding="6,1">
+                                            <TextBlock Text="{Binding PageLabel}" FontSize="11" Foreground="White"/>
                                         </Border>
-                                    </DataTemplate>
-                                </ListView.ItemTemplate>
-                            </ListView>
-
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                        <ListView.Footer>
                             <Button x:Name="AddPageButton" Width="78" Height="98" Padding="0"
                                     MinWidth="0" MinHeight="0" CornerRadius="6" BorderThickness="1"
+                                    VerticalAlignment="Top"
                                     Background="Transparent" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                     Click="OnScanClick" ToolTipService.ToolTip="Scan another page"
                                     AutomationProperties.Name="Add a page"
@@ -515,8 +519,8 @@
                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                                 </StackPanel>
                             </Button>
-                        </StackPanel>
-                    </ScrollViewer>
+                        </ListView.Footer>
+                    </ListView>
                 </Grid>
             </Border>
         </Grid>

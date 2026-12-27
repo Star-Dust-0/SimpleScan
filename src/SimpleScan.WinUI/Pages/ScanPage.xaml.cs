@@ -24,6 +24,7 @@ public sealed partial class ScanPage : Page
 {
     private MainViewModel? _vm;
     private bool _loadingControls;
+    private bool _syncingPageSelection;
 
     public ScanPage()
     {
@@ -56,6 +57,16 @@ public sealed partial class ScanPage : Page
     {
         base.OnNavigatedFrom(e);
         if (_vm != null) _vm.PropertyChanged -= OnViewModelPropertyChanged;
+        _syncingPageSelection = true;
+        try
+        {
+            PagesGrid.SelectedItem = null;
+            PagesGrid.ItemsSource = null;
+        }
+        finally
+        {
+            _syncingPageSelection = false;
+        }
     }
 
     private void OnPageLoaded(object sender, RoutedEventArgs e)
@@ -609,6 +620,24 @@ public sealed partial class ScanPage : Page
         }
     }
 
+    private void OnPageStripSelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_syncingPageSelection || VM == null) return;
+        if (PageStrip.SelectedItem is PageViewModel page && !ReferenceEquals(VM.SelectedPage, page))
+        {
+            VM.SelectedPage = page;
+        }
+    }
+
+    private void OnPagesGridSelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_syncingPageSelection || VM == null || PagesGrid.Visibility != Visibility.Visible) return;
+        if (PagesGrid.SelectedItem is PageViewModel page && !ReferenceEquals(VM.SelectedPage, page))
+        {
+            VM.SelectedPage = page;
+        }
+    }
+
     private PageViewModel? MenuPage(object sender) =>
         (sender as FrameworkElement)?.DataContext as PageViewModel;
 
@@ -791,7 +820,47 @@ public sealed partial class ScanPage : Page
         EmptyState.Visibility = hasDisplayed ? Visibility.Collapsed : Visibility.Visible;
         PreviewScroller.Visibility = showPreview ? Visibility.Visible : Visibility.Collapsed;
         PreviewFirstBorder.Visibility = showPreview ? Visibility.Visible : Visibility.Collapsed;
-        PagesGrid.Visibility = showGrid ? Visibility.Visible : Visibility.Collapsed;
+
+        _syncingPageSelection = true;
+        try
+        {
+            var validSelection = VM.SelectedPage != null && VM.Pages.Contains(VM.SelectedPage)
+                ? VM.SelectedPage
+                : null;
+
+            if (!ReferenceEquals(PageStrip.SelectedItem, validSelection))
+            {
+                PageStrip.SelectedItem = validSelection;
+            }
+
+            if (showGrid)
+            {
+                PagesGrid.Visibility = Visibility.Visible;
+                if (!ReferenceEquals(PagesGrid.ItemsSource, VM.Pages))
+                {
+                    PagesGrid.ItemsSource = VM.Pages;
+                }
+
+                if (!ReferenceEquals(PagesGrid.SelectedItem, validSelection))
+                {
+                    PagesGrid.SelectedItem = validSelection;
+                }
+            }
+            else
+            {
+                if (PagesGrid.ItemsSource != null)
+                {
+                    PagesGrid.SelectedItem = null;
+                    PagesGrid.ItemsSource = null;
+                }
+
+                PagesGrid.Visibility = Visibility.Collapsed;
+            }
+        }
+        finally
+        {
+            _syncingPageSelection = false;
+        }
 
         PageIndicator.Text = hasSelection
             ? Loc.Format("Status_PageOf", "Page {0} of {1}", VM.SelectedPage!.DisplayPageNumber, VM.Pages.Count)

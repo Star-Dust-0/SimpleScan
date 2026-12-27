@@ -185,7 +185,8 @@ try {
         Click-Control $window $process @('ZoomInButton') 600
         Click-Control $window $process @('ZoomOutButton') 600
         Click-Control $window $process @('FitButton') 600
-        Click-Control $window $process @('DeletePageButton') 1500
+        Click-Control $window $process @('DeletePageButton') 1200
+        Click-Control $window $process @('DeletePageButton') 1200
         Write-Host "::notice::Workspace toolbar buttons exercised cleanly ($Language, $Theme)."
     }
 
@@ -223,10 +224,19 @@ catch {
     $logTail = ''
     if (Test-Path $localLog) {
         $rawLog = (Get-Content $localLog -Tail 20) -join ' | '
-        if ($rawLog.Length -gt 700) { $rawLog = $rawLog.Substring($rawLog.Length - 700) }
+        if ($rawLog.Length -gt 500) { $rawLog = $rawLog.Substring($rawLog.Length - 500) }
         $logTail = " | app.log: $rawLog"
     }
-    Write-Host "::error::UI smoke test failed ($Language, $Theme, $state): $errMsg$logTail"
+    $eventInfo = ''
+    try {
+        $events = Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Level = 2; StartTime = (Get-Date).AddMinutes(-2) } -MaxEvents 2 -ErrorAction SilentlyContinue
+        if ($events) {
+            $joined = ($events | ForEach-Object { ($_.ProviderName + ': ' + ($_.Message -replace "`r?`n", ' ')) }) -join ' || '
+            if ($joined.Length -gt 500) { $joined = $joined.Substring(0, 500) }
+            $eventInfo = " | eventlog: $joined"
+        }
+    } catch { }
+    Write-Host "::error::UI smoke test failed ($Language, $Theme, $state): $errMsg$logTail$eventInfo"
     foreach ($log in @((Join-Path $env:APPDATA 'SimpleScan\app.log'), $localLog)) {
         if (Test-Path $log) {
             Write-Host "--- $log ---"
