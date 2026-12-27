@@ -32,6 +32,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private PageViewModel? _previewPage;
     private bool _isBusy;
     private bool _isScanning;
+    private bool _isCancelling;
     private string _statusMessage = "Looking for scanners...";
     private bool _enableOcr = true;
     private int _selectedDpi = 300;
@@ -58,6 +59,10 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private readonly SemaphoreSlim _settingsGate = new(1, 1);
     private IReadOnlyList<ScannerDevice> _lastDevices = Array.Empty<ScannerDevice>();
     private int _settingsSavePending;
+    private bool _refreshingScanners;
+    private bool _refreshPending;
+    private int _capabilitiesVersion;
+    private bool _suppressPageCollectionNotifications;
 
     public ObservableCollection<ScannerDevice> Scanners { get; } = new();
 
@@ -154,6 +159,12 @@ public sealed class MainViewModel : INotifyPropertyChanged
     {
         get => _isScanning;
         private set => SetField(ref _isScanning, value);
+    }
+
+    public bool IsCancelling
+    {
+        get => _isCancelling;
+        private set => SetField(ref _isCancelling, value);
     }
 
     public bool CanScan => !IsBusy;
@@ -401,7 +412,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     /// <summary>Interface text from code, in the language the window is showing.</summary>
     private string L(string text) => Localization.Translate(text, Language);
 
-    private static string NormalizeViewMode(string? mode) => mode is "grid" or "booklet" or "fit" ? mode : "single";
+    private static string NormalizeViewMode(string? mode) => mode is "grid" or "booklet" ? mode : "single";
 
     public bool AutoCheckUpdates
     {
@@ -492,8 +503,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
         Pages.CollectionChanged += (_, _) =>
         {
-            OnPropertyChanged(nameof(HasPages));
+            if (_suppressPageCollectionNotifications) return;
             RenumberPages();
+            OnPropertyChanged(nameof(HasPages));
         };
     }
 
@@ -543,6 +555,45 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
 
         await RefreshScannersAsync();
+        await LoadDemoPagesIfRequestedAsync();
+    }
+
+    /// <summary>
+    /// For CI smoke tests and screenshots: when SIMPLESCAN_DEMO_PAGE names one or more semicolon-separated
+    /// image files, load them through the same storage, OCR, and preview decode path as a real scan so
+    /// every toolbar button can be exercised on a machine without a physical scanner.
+    /// </summary>
+    private async Task LoadDemoPagesIfRequestedAsync()
+    {
+        string? raw = Environment.GetEnvironmentVariable("SIMPLESCAN_DEMO_PAGE");
+        if (string.IsNullOrWhiteSpace(raw)) return;
+
+        foreach (string candidate in raw.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            if (!File.Exists(candidate)) continue;
+            try
+            {
+                byte[] bytes = await File.ReadAllBytesAsync(candidate);
+                var (normalized, width, height) = await AutoOrientNormalizer.NormalizeAsync(bytes, AutoOrient, "png");
+                int pageNumber = Pages.Count + 1;
+                string stored = await _sessionStore.SavePageAsync(normalized, pageNumber, "png");
+                var page = new ScannedPage(stored, pageNumber, SelectedDpi, width, height);
+
+                if (EnableOcr && OcrAvailable)
+                {
+                    page.Ocr = await _ocrService.RecognizeTextFromFileAsync(stored, SelectedOcrLanguage);
+                }
+
+                var vm = new PageViewModel(page, pageNumber);
+                Pages.Add(vm);
+                SelectedPage = vm;
+                await vm.LoadImagesAsync();
+            }
+            catch (Exception ex)
+            {
+                SimpleScan.WinUI.App.Log("Demo page failed to load: " + ex);
+            }
+        }
     }
 
     private void LoadOcrLanguages()
@@ -696,37 +747,49 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     public async Task RefreshScannersAsync()
     {
+        if (_refreshingScanners)
+        {
+            _refreshPending = true;
+            return;
+        }
+
+        _refreshingScanners = true;
         IsBusy = true;
         StatusMessage = L("Looking for available scanners...");
         try
         {
-            var devices = await _scannerService.GetDevicesAsync();
-            _lastDevices = devices;
-            RememberScanners(devices);
-            FillScannerList();
-
-            if (Scanners.Count == 0)
+            do
             {
-                ApplySelectedScanner(null, persist: false);
+                _refreshPending = false;
+                var devices = await _scannerService.GetDevicesAsync();
+                _lastDevices = devices;
+                RememberScanners(devices);
+                FillScannerList();
+
+                if (Scanners.Count == 0)
+                {
+                    ApplySelectedScanner(null, persist: false);
+                    await LoadCapabilitiesAsync();
+                    StatusMessage = devices.Count > 0
+                        ? L("Every scanner you found is hidden in Settings. Turn one back on to scan.")
+                        : L("No scanners detected. Make sure your printer is turned on and connected by USB or Wi-Fi.");
+                    continue;
+                }
+
+                // Prefer the default scanner, then the one used last. When it is not connected, show
+                // another scanner without overwriting the saved choice, so it comes back when it
+                // reconnects.
+                var preferred = Scanners.FirstOrDefault(s => s.Id == _settings.DefaultScannerId);
+                var saved = Scanners.FirstOrDefault(s => s.Id == _settings.SelectedDeviceId);
+                ApplySelectedScanner(preferred ?? saved ?? Scanners[0], persist: false);
                 await LoadCapabilitiesAsync();
-                StatusMessage = devices.Count > 0
-                    ? L("Every scanner you found is hidden in Settings. Turn one back on to scan.")
-                    : L("No scanners detected. Make sure your printer is turned on and connected by USB or Wi-Fi.");
-                return;
-            }
 
-            // Prefer the default scanner, then the one used last. When it is not connected, show
-            // another scanner without overwriting the saved choice, so it comes back when it
-            // reconnects.
-            var preferred = Scanners.FirstOrDefault(s => s.Id == _settings.DefaultScannerId);
-            var saved = Scanners.FirstOrDefault(s => s.Id == _settings.SelectedDeviceId);
-            ApplySelectedScanner(preferred ?? saved ?? Scanners[0], persist: false);
-            await LoadCapabilitiesAsync();
-
-            if (saved == null && preferred == null && !string.IsNullOrEmpty(_settings.SelectedDeviceId))
-            {
-                StatusMessage = L("The scanner you used last is not connected. Using ") + Scanners[0].Name + ".";
+                if (saved == null && preferred == null && !string.IsNullOrEmpty(_settings.SelectedDeviceId))
+                {
+                    StatusMessage = L("The scanner you used last is not connected. Using ") + Scanners[0].Name + ".";
+                }
             }
+            while (_refreshPending);
         }
         catch (Exception ex)
         {
@@ -734,6 +797,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
         finally
         {
+            _refreshingScanners = false;
             IsBusy = false;
         }
     }
@@ -757,7 +821,11 @@ public sealed class MainViewModel : INotifyPropertyChanged
             SaveSettings();
         }
 
-        if (changed) StatusMessage = Loc.Get("Status_ReadyScanner", "Ready. Active scanner: ") + value.Name;
+        if (changed)
+        {
+            StatusMessage = Loc.Get("Status_ReadyScanner", "Ready. Active scanner: ") + value.Name;
+            if (persist) _ = LoadCapabilitiesAsync();
+        }
     }
 
     /// <summary>The settings one scan uses, taken from the controls.</summary>
@@ -791,8 +859,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
         IsBusy = true;
         IsScanning = true;
-        _scanCancellation = new CancellationTokenSource();
-        var cancellation = _scanCancellation;
+        IsCancelling = false;
+        var cancellation = new CancellationTokenSource();
+        _scanCancellation = cancellation;
 
         try
         {
@@ -825,15 +894,18 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
         finally
         {
+            IsCancelling = false;
             IsScanning = false;
             IsBusy = false;
             _scanCancellation = null;
+            cancellation.Dispose();
         }
     }
 
     /// <summary>Asks the active scanner what it can do, and drops settings it cannot honour.</summary>
     private async Task LoadCapabilitiesAsync()
     {
+        int requestVersion = ++_capabilitiesVersion;
         var scanner = SelectedScanner;
         if (scanner == null)
         {
@@ -851,6 +923,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
             capabilities = ScannerCapabilities.Unknown;
         }
 
+        if (requestVersion != _capabilitiesVersion) return;
         ApplyCapabilities(capabilities);
     }
 
@@ -892,7 +965,12 @@ public sealed class MainViewModel : INotifyPropertyChanged
         OnPropertyChanged(nameof(SelectedColorMode));
     }
 
-    public void CancelScan() => _scanCancellation?.Cancel();
+    public void CancelScan()
+    {
+        if (!IsScanning) return;
+        IsCancelling = true;
+        try { _scanCancellation?.Cancel(); } catch (ObjectDisposedException) { }
+    }
 
     /// <summary>
     /// Writes the settings that are still inside their debounce window. The window calls this as it
@@ -935,8 +1013,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
         IsBusy = true;
         IsScanning = true;
-        _scanCancellation = new CancellationTokenSource();
-        var cancellation = _scanCancellation;
+        IsCancelling = false;
+        var cancellation = new CancellationTokenSource();
+        _scanCancellation = cancellation;
 
         // A scanner that stops answering must not leave every control disabled, so the timeout
         // measures silence rather than the whole document: a feeder job reports progress per sheet.
@@ -964,8 +1043,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
                     _ = scanTask.ContinueWith(t => _ = t.Exception, TaskContinuationOptions.OnlyOnFaulted);
 
                     StatusMessage = cancellation.IsCancellationRequested
-                        ? "Scan cancelled. The scanner may still be finishing the current sheet."
-                        : "The scanner stopped responding. Check that it is switched on and connected, then try again.";
+                        ? L("Scan cancelled. The scanner may still be finishing the current sheet.")
+                        : Loc.Get("Status_ScannerTimeout", "The scanner stopped responding. Check that it is switched on and connected, then try again.");
                     return;
                 }
 
@@ -1017,15 +1096,15 @@ public sealed class MainViewModel : INotifyPropertyChanged
                 if (EnableOcr && OcrAvailable)
                 {
                     StatusMessage = images.Count > 1
-                        ? $"Recognizing text on page {pageNumber} with Windows OCR..."
-                        : "Recognizing text with Windows OCR...";
+                        ? Loc.Format("Status_OcrRunningPage", "Recognizing text on page {0} with Windows OCR...", pageNumber)
+                        : Loc.Get("Status_OcrRunning", "Recognizing text with Windows OCR...");
                     try
                     {
                         scannedPage.Ocr = await _ocrService.RecognizeTextFromFileAsync(imagePath, SelectedOcrLanguage);
                     }
                     catch (Exception ocrEx)
                     {
-                        ocrWarning = "Text recognition was skipped: " + ocrEx.Message;
+                        ocrWarning = Loc.Get("Status_OcrSkipped", "Text recognition was skipped: ") + ocrEx.Message;
                         StatusMessage = ocrWarning;
                     }
                 }
@@ -1051,11 +1130,11 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
             var lastPage = Pages[^1];
             string ocrNote = lastPage.HasOcr
-                ? " " + Loc.Format("Status_TextRecognized", $"Text recognized in {{0}}.", SelectedOcrLanguage)
+                ? " " + Loc.Format("Status_TextRecognized", "Text recognized in {0}.", SelectedOcrLanguage)
                 : string.Empty;
             string summary = added == 1
-                ? Loc.Format("Status_PageScanned", $"Page {{0}} scanned at {{1}} DPI.", lastPage.DisplayPageNumber, SelectedDpi) + ocrNote
-                : Loc.Format("Status_PagesScanned", $"{added} pages scanned at {{0}} DPI.", SelectedDpi) + ocrNote;
+                ? Loc.Format("Status_PageScanned", "Page {0} scanned at {1} DPI.", lastPage.DisplayPageNumber, SelectedDpi) + ocrNote
+                : Loc.Format("Status_PagesScanned", "{0} pages scanned at {1} DPI.", added, SelectedDpi) + ocrNote;
 
             StatusMessage = ocrWarning == null ? summary : summary + " " + ocrWarning;
         }
@@ -1070,25 +1149,28 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
         finally
         {
+            IsCancelling = false;
             IsScanning = false;
             IsBusy = false;
             _scanCancellation = null;
+            cancellation.Dispose();
         }
     }
 
     public async Task RotateSelectedPageAsync(bool clockwise)
     {
-        if (SelectedPage == null || IsBusy) return;
+        var page = SelectedPage;
+        if (page == null || IsBusy) return;
 
         IsBusy = true;
         try
         {
-            if (clockwise) await SelectedPage.RotateClockwiseAsync();
-            else await SelectedPage.RotateCounterClockwiseAsync();
+            if (clockwise) await page.RotateClockwiseAsync();
+            else await page.RotateCounterClockwiseAsync();
 
-            StatusMessage = SelectedPage.HasOcr
-                ? $"Page {SelectedPage.DisplayPageNumber} rotated. Its recognized text is kept."
-                : $"Page {SelectedPage.DisplayPageNumber} rotated.";
+            StatusMessage = page.HasOcr
+                ? Loc.Format("Status_PageRotatedOcr", "Page {0} rotated. Its recognized text is kept.", page.DisplayPageNumber)
+                : Loc.Format("Status_PageRotated", "Page {0} rotated.", page.DisplayPageNumber);
         }
         finally
         {
@@ -1096,25 +1178,78 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
     }
 
+    /// <summary>
+    /// Raised immediately before and after removing or clearing pages so WinUI 3 ListView/GridView
+    /// controls can detach before incremental Remove/Reset notifications hit native XAML layout.
+    /// </summary>
+    public event EventHandler? PagesResetting;
+    public event EventHandler? PagesReset;
+
     public void DeletePage(PageViewModel? page)
     {
-        if (page == null) return;
+        if (page == null || IsBusy) return;
         int index = Pages.IndexOf(page);
-        Pages.Remove(page);
+        if (index < 0) return;
+
+        // Move selection off the page before removing it so bound ListView/GridView selectors
+        // never try to reconcile a removed active container during CollectionChanged.
+        if (ReferenceEquals(SelectedPage, page))
+        {
+            if (Pages.Count <= 1) SelectedPage = null;
+            else SelectedPage = index + 1 < Pages.Count ? Pages[index + 1] : Pages[index - 1];
+        }
+
+        PagesResetting?.Invoke(this, EventArgs.Empty);
+        _suppressPageCollectionNotifications = true;
+        try
+        {
+            Pages.RemoveAt(index);
+        }
+        finally
+        {
+            _suppressPageCollectionNotifications = false;
+            PagesReset?.Invoke(this, EventArgs.Empty);
+        }
+
+        RenumberPages();
+        OnPropertyChanged(nameof(HasPages));
         _sessionStore.DeletePage(page.Model.ImageFilePath);
 
-        if (Pages.Count > 0) SelectedPage = index < Pages.Count ? Pages[index] : Pages[^1];
-        else SelectedPage = null;
+        if (Pages.Count == 0) SelectedPage = null;
+        else if (SelectedPage == null) SelectedPage = index < Pages.Count ? Pages[index] : Pages[^1];
 
         StatusMessage = L("Page deleted.");
     }
 
     public void ClearAllPages()
     {
-        if (Pages.Count == 0) return;
-        foreach (var page in Pages) _sessionStore.DeletePage(page.Model.ImageFilePath);
-        Pages.Clear();
+        if (IsBusy) return;
+        if (Pages.Count == 0 && PreviewPage == null) return;
+
         SelectedPage = null;
+        var removed = Pages.ToList();
+
+        PagesResetting?.Invoke(this, EventArgs.Empty);
+        _suppressPageCollectionNotifications = true;
+        try
+        {
+            Pages.Clear();
+        }
+        finally
+        {
+            _suppressPageCollectionNotifications = false;
+            PagesReset?.Invoke(this, EventArgs.Empty);
+        }
+
+        OnPropertyChanged(nameof(HasPages));
+
+        foreach (var page in removed) _sessionStore.DeletePage(page.Model.ImageFilePath);
+        if (PreviewPage != null)
+        {
+            _sessionStore.DeletePage(PreviewPage.Model.ImageFilePath);
+            PreviewPage = null;
+        }
+
         StatusMessage = L("All pages cleared.");
     }
 
@@ -1150,7 +1285,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
             await Task.Run(async () => await _pdfExportService.ExportToPdfAsync(
                 models, targetPath, EnableOcr, progress, CancellationToken.None,
                 outputPageSize, outputOrientation));
-            StatusMessage = $"PDF saved: {Path.GetFileName(targetPath)}";
+            StatusMessage = Loc.Format("Status_PdfSaved", "PDF saved: {0}", Path.GetFileName(targetPath));
         }
         finally
         {

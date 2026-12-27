@@ -17,7 +17,11 @@ public partial class App : Application
 
     public App()
     {
-        UnhandledException += (_, e) => Log(e.Exception);
+        UnhandledException += (_, e) =>
+        {
+            Log($"UnhandledException: {e.Message}");
+            if (e.Exception != null) Log(e.Exception);
+        };
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Log(e.ExceptionObject as Exception);
         TaskScheduler.UnobservedTaskException += (_, e) => { Log(e.Exception); e.SetObserved(); };
         InitializeComponent();
@@ -58,12 +62,17 @@ public partial class App : Application
         }
     }
 
+    private static readonly object LogLock = new();
+
     public static void Log(string message)
     {
         try
         {
-            Directory.CreateDirectory(LogFolder);
-            File.AppendAllText(LogFile, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}] {message}\r\n");
+            lock (LogLock)
+            {
+                Directory.CreateDirectory(LogFolder);
+                File.AppendAllText(LogFile, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}] {message}\r\n");
+            }
         }
         catch
         {

@@ -51,7 +51,7 @@ public static class Loc
     }
 
     /// <summary>Formats a translated string that carries placeholders.</summary>
-    public static string Format(string key, string fallback, params object[] arguments)
+    public static string Format(string key, string fallback, params object?[] arguments)
     {
         string pattern = Get(key, fallback);
         try

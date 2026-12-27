@@ -10,11 +10,19 @@
             </ResourceDictionary.MergedDictionaries>
 
             <Style x:Key="CardPanel" TargetType="Border">
-                <Setter Property="Background" Value="{ThemeResource LayerFillColorDefaultBrush}"/>
+                <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}"/>
                 <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}"/>
                 <Setter Property="BorderThickness" Value="1"/>
                 <Setter Property="CornerRadius" Value="8"/>
                 <Setter Property="Padding" Value="16"/>
+            </Style>
+
+            <Style x:Key="ToolbarCardPanel" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}"/>
+                <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="CornerRadius" Value="8"/>
+                <Setter Property="Padding" Value="4,0"/>
             </Style>
 
             <Style x:Key="SectionHeader" TargetType="TextBlock">
@@ -29,6 +37,7 @@
                 <Setter Property="Height" Value="32"/>
                 <Setter Property="Padding" Value="0"/>
                 <Setter Property="MinWidth" Value="0"/>
+                <Setter Property="CornerRadius" Value="4"/>
                 <Setter Property="Background" Value="Transparent"/>
                 <Setter Property="BorderThickness" Value="0"/>
                 <Setter Property="HorizontalContentAlignment" Value="Center"/>
@@ -40,6 +49,7 @@
                 <Setter Property="Height" Value="32"/>
                 <Setter Property="Padding" Value="0"/>
                 <Setter Property="MinWidth" Value="0"/>
+                <Setter Property="CornerRadius" Value="4"/>
                 <Setter Property="Background" Value="Transparent"/>
                 <Setter Property="BorderThickness" Value="0"/>
                 <Setter Property="HorizontalContentAlignment" Value="Center"/>

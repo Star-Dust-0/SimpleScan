@@ -6,7 +6,7 @@
     Background="Transparent">
 
     <ScrollViewer Padding="24,8,24,24" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Spacing="6" MaxWidth="980" HorizontalAlignment="Left">
+        <StackPanel Spacing="6" MaxWidth="980" HorizontalAlignment="Stretch">
 
             <TextBlock x:Uid="SettingsTitle" Text="Settings" Style="{StaticResource TitleTextBlockStyle}" Margin="0,4,0,12"/>
 
@@ -17,62 +17,65 @@
             <Border Style="{StaticResource CardPanel}">
                 <Grid ColumnSpacing="16">
                     <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                    <FontIcon Glyph="&#xE790;" FontSize="18" VerticalAlignment="Center"
+                              Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                         <TextBlock x:Uid="ThemeCard_Header" Text="App theme" TextWrapping="Wrap"/>
                         <TextBlock x:Uid="ThemeCard_Description" Text="Match Windows, or keep the app light or dark." Style="{StaticResource CaptionTextBlockStyle}"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
                     </StackPanel>
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <ComboBox x:Name="ThemeCombo" MinWidth="180" SelectionChanged="OnThemeChanged">
+                    <ComboBox x:Name="ThemeCombo" Grid.Column="2" MinWidth="180" VerticalAlignment="Center" SelectionChanged="OnThemeChanged">
                         <ComboBoxItem x:Uid="Theme_System" Content="Match Windows"/>
                         <ComboBoxItem x:Uid="Theme_Light" Content="Light"/>
                         <ComboBoxItem x:Uid="Theme_Dark" Content="Dark"/>
                     </ComboBox>
-                    </StackPanel>
                 </Grid>
             </Border>
 
             <Border Style="{StaticResource CardPanel}">
                 <Grid ColumnSpacing="16">
                     <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                    <FontIcon Glyph="&#xEF1F;" FontSize="18" VerticalAlignment="Center"
+                              Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                         <TextBlock x:Uid="BackdropCard_Header" Text="Window effect" TextWrapping="Wrap"/>
                         <TextBlock x:Uid="BackdropCard_Description" Text="Mica and Mica Alt tint the desktop behind the window; Acrylic blurs it." Style="{StaticResource CaptionTextBlockStyle}"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
                     </StackPanel>
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <ComboBox x:Name="BackdropCombo" MinWidth="180" SelectionChanged="OnBackdropChanged">
+                    <ComboBox x:Name="BackdropCombo" Grid.Column="2" MinWidth="180" VerticalAlignment="Center" SelectionChanged="OnBackdropChanged">
                         <ComboBoxItem x:Uid="Backdrop_Mica" Content="Mica"/>
                         <ComboBoxItem x:Uid="Backdrop_MicaAlt" Content="Mica Alt"/>
                         <ComboBoxItem x:Uid="Backdrop_Acrylic" Content="Acrylic"/>
                     </ComboBox>
-                    </StackPanel>
                 </Grid>
             </Border>
 
             <Border Style="{StaticResource CardPanel}">
                 <Grid ColumnSpacing="16">
                     <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                    <FontIcon Glyph="&#xF2B7;" FontSize="18" VerticalAlignment="Center"
+                              Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                         <TextBlock x:Uid="LanguageCard_Header" Text="Interface language" TextWrapping="Wrap"/>
                         <TextBlock x:Uid="LanguageCard_Description" Text="English or Arabic. The window mirrors right to left in Arabic, and a change applies after a restart." Style="{StaticResource CaptionTextBlockStyle}"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
                     </StackPanel>
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <ComboBox x:Name="LanguageCombo" MinWidth="180" SelectionChanged="OnLanguageChanged">
+                    <ComboBox x:Name="LanguageCombo" Grid.Column="2" MinWidth="180" VerticalAlignment="Center" SelectionChanged="OnLanguageChanged">
                         <ComboBoxItem x:Uid="Language_English" Content="English"/>
                         <ComboBoxItem x:Uid="Language_Arabic" Content="العربية"/>
                     </ComboBox>
-                    </StackPanel>
                 </Grid>
             </Border>
 
@@ -83,81 +86,86 @@
             <Border Style="{StaticResource CardPanel}">
                 <Grid ColumnSpacing="16">
                     <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                    <FontIcon Glyph="&#xE8B7;" FontSize="18" VerticalAlignment="Center"
+                              Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                         <TextBlock x:Uid="SaveFolderCard_Header" Text="Default save folder" TextWrapping="Wrap"/>
                         <TextBlock x:Uid="SaveFolderCard_Description" Text="Every export starts here." Style="{StaticResource CaptionTextBlockStyle}"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
                     </StackPanel>
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                         <TextBlock x:Name="SaveFolderText" Text="{Binding DefaultSaveDirectoryDisplay}"
-                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="320"
+                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="280"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                         <Button x:Uid="BrowseButton" Content="Browse" Click="OnBrowseFolderClick"/>
                         <HyperlinkButton x:Uid="OpenFolderLink" Content="Open folder" Click="OnOpenFolderClick" Padding="4,0"/>
                     </StackPanel>
-                    </StackPanel>
                 </Grid>
             </Border>
 
             <Border Style="{StaticResource CardPanel}">
                 <Grid ColumnSpacing="16">
                     <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                    <FontIcon Glyph="&#xE74E;" FontSize="18" VerticalAlignment="Center"
+                              Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                         <TextBlock x:Uid="AskSaveCard_Header" Text="Ask where to save each time" TextWrapping="Wrap"/>
                         <TextBlock x:Uid="AskSaveCard_Description" Text="Off means every export goes straight to the default folder." Style="{StaticResource CaptionTextBlockStyle}"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
                     </StackPanel>
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <ToggleSwitch IsOn="{Binding PromptSaveLocation, Mode=TwoWay}"/>
-                    </StackPanel>
+                    <ToggleSwitch Grid.Column="2" MinWidth="0" VerticalAlignment="Center"
+                                  IsOn="{Binding PromptSaveLocation, Mode=TwoWay}"/>
                 </Grid>
             </Border>
 
             <Border Style="{StaticResource CardPanel}">
                 <Grid ColumnSpacing="16">
                     <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                    <FontIcon Glyph="&#xEB9F;" FontSize="18" VerticalAlignment="Center"
+                              Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                         <TextBlock x:Uid="ImageFormatCard_Header" Text="Default image format" TextWrapping="Wrap"/>
                         <TextBlock x:Uid="ImageFormatCard_Description" Text="Used by Save as images and Save this page." Style="{StaticResource CaptionTextBlockStyle}"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
                     </StackPanel>
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <ComboBox x:Name="ImageFormatCombo" MinWidth="140" SelectionChanged="OnImageFormatChanged">
+                    <ComboBox x:Name="ImageFormatCombo" Grid.Column="2" MinWidth="140" VerticalAlignment="Center" SelectionChanged="OnImageFormatChanged">
                         <ComboBoxItem Content="JPG"/>
                         <ComboBoxItem Content="PNG"/>
                     </ComboBox>
-                    </StackPanel>
                 </Grid>
             </Border>
 
             <Border Style="{StaticResource CardPanel}">
                 <Grid ColumnSpacing="16">
                     <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                    <FontIcon Glyph="&#xE9E9;" FontSize="18" VerticalAlignment="Center"
+                              Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                         <TextBlock x:Uid="JpegQualityCard_Header" Text="JPEG quality" TextWrapping="Wrap"/>
                         <TextBlock x:Uid="JpegQualityCard_Description" Text="Higher keeps more detail and makes bigger files." Style="{StaticResource CaptionTextBlockStyle}"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
                     </StackPanel>
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-                        <Slider x:Name="JpegQualitySlider" MinWidth="200" Minimum="40" Maximum="100" Value="90"
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                        <Slider x:Name="JpegQualitySlider" MinWidth="180" Minimum="40" Maximum="100" Value="90"
                                 StepFrequency="1" TickFrequency="10" ValueChanged="OnJpegQualityChanged"/>
-                        <TextBlock x:Name="JpegQualityText" VerticalAlignment="Center" MinWidth="42"
+                        <TextBlock x:Name="JpegQualityText" VerticalAlignment="Center" MinWidth="40" TextAlignment="End"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-                    </StackPanel>
                     </StackPanel>
                 </Grid>
             </Border>
@@ -169,36 +177,39 @@
             <Border Style="{StaticResource CardPanel}">
                 <Grid ColumnSpacing="16">
                     <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                    <FontIcon Glyph="&#xE8D2;" FontSize="18" VerticalAlignment="Center"
+                              Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                         <TextBlock x:Uid="OcrLanguageCard_Header" Text="Text recognition language" TextWrapping="Wrap"/>
                         <TextBlock x:Uid="OcrLanguageCard_Description" Text="Only languages installed in Windows are listed." Style="{StaticResource CaptionTextBlockStyle}"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
                     </StackPanel>
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <ComboBox MinWidth="200" ItemsSource="{Binding OcrLanguages}"
+                    <ComboBox x:Name="SettingsOcrLanguageCombo" Grid.Column="2" MinWidth="200" VerticalAlignment="Center"
+                              ItemsSource="{Binding OcrLanguages}"
                               SelectedItem="{Binding SelectedOcrLanguage, Mode=TwoWay}"
                               PlaceholderText="No OCR language installed"/>
-                    </StackPanel>
                 </Grid>
             </Border>
 
             <Border Style="{StaticResource CardPanel}">
                 <Grid ColumnSpacing="16">
                     <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                    <FontIcon Glyph="&#xE774;" FontSize="18" VerticalAlignment="Center"
+                              Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                         <TextBlock x:Uid="OcrInstallCard_Header" Text="Add Windows OCR languages" TextWrapping="Wrap"/>
                         <TextBlock x:Uid="OcrInstallCard_Description" Text="Opens the Windows page where a language pack with OCR can be added." Style="{StaticResource CaptionTextBlockStyle}"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
                     </StackPanel>
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <Button x:Uid="OpenWindowsSettingsButton" Content="Open Windows settings" Click="OnOpenOcrSettingsClick"/>
-                    </StackPanel>
+                    <Button Grid.Column="2" VerticalAlignment="Center" x:Uid="OpenWindowsSettingsButton" Content="Open Windows settings" Click="OnOpenOcrSettingsClick"/>
                 </Grid>
             </Border>
 
@@ -206,47 +217,61 @@
             <TextBlock x:Uid="ScannersHeader" Text="Scanners"
                        Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,16,0,4"/>
 
-            <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+            <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" CornerRadius="8">
                 <Expander.Header>
-                    <StackPanel Spacing="2">
-                        <TextBlock x:Uid="ScannersExpander_Header" Text="Scanners" TextWrapping="Wrap"/>
-                        <TextBlock x:Uid="ScannersExpander_Description" Text="Show or hide a scanner, choose the default, and set the order of the list." Style="{StaticResource CaptionTextBlockStyle}"
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
-                    </StackPanel>
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <FontIcon Glyph="&#xE8FE;" FontSize="18" VerticalAlignment="Center"
+                                  Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                        <StackPanel Grid.Column="1" Spacing="2">
+                            <TextBlock x:Uid="ScannersExpander_Header" Text="Scanners" TextWrapping="Wrap"/>
+                            <TextBlock x:Uid="ScannersExpander_Description" Text="Show or hide a scanner, choose the default, and set the order of the list." Style="{StaticResource CaptionTextBlockStyle}"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Grid>
                 </Expander.Header>
-                <ItemsControl ItemsSource="{Binding ScannerSettings}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Grid ColumnSpacing="8" Margin="0,4,0,4">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                <ToggleSwitch Grid.Column="1" MinWidth="0" Margin="0"
-                                              IsOn="{Binding Enabled, Mode=TwoWay}"
-                                              Toggled="OnScannerEnabledToggled" Tag="{Binding}"/>
-                                <RadioButton Grid.Column="2" MinWidth="0" GroupName="DefaultScannerGroup"
-                                             IsChecked="{Binding IsDefault, Mode=OneWay}"
-                                             Click="OnScannerDefaultClick" Tag="{Binding}"
-                                             ToolTipService.ToolTip="Default scanner"
-                                             AutomationProperties.Name="Default scanner"/>
-                                <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4">
-                                    <Button Padding="8,2" Click="OnScannerMoveUpClick" Tag="{Binding}"
-                                            ToolTipService.ToolTip="Move up" AutomationProperties.Name="Move up">
-                                        <FontIcon Glyph="&#xE70E;" FontSize="12"/>
-                                    </Button>
-                                    <Button Padding="8,2" Click="OnScannerMoveDownClick" Tag="{Binding}"
-                                            ToolTipService.ToolTip="Move down" AutomationProperties.Name="Move down">
-                                        <FontIcon Glyph="&#xE70D;" FontSize="12"/>
-                                    </Button>
-                                </StackPanel>
-                            </Grid>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
+                <StackPanel Spacing="6">
+                    <TextBlock x:Name="NoScannersSavedText" Visibility="Collapsed"
+                               Text="No scanners detected yet."
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               Style="{StaticResource CaptionTextBlockStyle}"/>
+                    <ItemsControl ItemsSource="{Binding ScannerSettings}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnSpacing="8" Margin="0,4,0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                    <ToggleSwitch Grid.Column="1" MinWidth="0" Margin="0"
+                                                  IsOn="{Binding Enabled, Mode=OneWay}"
+                                                  Toggled="OnScannerEnabledToggled" Tag="{Binding}"/>
+                                    <RadioButton Grid.Column="2" MinWidth="0" GroupName="DefaultScannerGroup"
+                                                 IsChecked="{Binding IsDefault, Mode=OneWay}"
+                                                 Click="OnScannerDefaultClick" Tag="{Binding}"
+                                                 ToolTipService.ToolTip="Default scanner"
+                                                 AutomationProperties.Name="Default scanner"/>
+                                    <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4">
+                                        <Button Padding="8,2" Click="OnScannerMoveUpClick" Tag="{Binding}"
+                                                ToolTipService.ToolTip="Move up" AutomationProperties.Name="Move up">
+                                            <FontIcon Glyph="&#xE70E;" FontSize="12"/>
+                                        </Button>
+                                        <Button Padding="8,2" Click="OnScannerMoveDownClick" Tag="{Binding}"
+                                                ToolTipService.ToolTip="Move down" AutomationProperties.Name="Move down">
+                                            <FontIcon Glyph="&#xE70D;" FontSize="12"/>
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
             </Expander>
 
             <!-- Updates and about -->
@@ -256,51 +281,57 @@
             <Border Style="{StaticResource CardPanel}">
                 <Grid ColumnSpacing="16">
                     <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                    <FontIcon Glyph="&#xE946;" FontSize="18" VerticalAlignment="Center"
+                              Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                         <TextBlock x:Uid="VersionCard_Header" Text="Version" TextWrapping="Wrap"/>
                         <TextBlock x:Uid="VersionCard_Description" Text="SimpleScan for Windows, MIT License." Style="{StaticResource CaptionTextBlockStyle}"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
                     </StackPanel>
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock x:Name="VersionText" VerticalAlignment="Center"/>
-                    </StackPanel>
+                    <TextBlock x:Name="VersionText" Grid.Column="2" VerticalAlignment="Center"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                 </Grid>
             </Border>
 
             <Border Style="{StaticResource CardPanel}">
                 <Grid ColumnSpacing="16">
                     <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                    <FontIcon Glyph="&#xE895;" FontSize="18" VerticalAlignment="Center"
+                              Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                         <TextBlock x:Uid="AutoUpdateCard_Header" Text="Automatically check for updates" TextWrapping="Wrap"/>
                         <TextBlock x:Uid="AutoUpdateCard_Description" Text="Checks shortly after launch and then every six hours." Style="{StaticResource CaptionTextBlockStyle}"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
                     </StackPanel>
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <ToggleSwitch IsOn="{Binding AutoCheckUpdates, Mode=TwoWay}"/>
-                    </StackPanel>
+                    <ToggleSwitch Grid.Column="2" MinWidth="0" VerticalAlignment="Center"
+                                  IsOn="{Binding AutoCheckUpdates, Mode=TwoWay}"/>
                 </Grid>
             </Border>
 
             <Border Style="{StaticResource CardPanel}">
                 <Grid ColumnSpacing="16">
                     <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                    <FontIcon Glyph="&#xE896;" FontSize="18" VerticalAlignment="Center"
+                              Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                         <TextBlock x:Uid="CheckUpdateCard_Header" Text="Updates" TextWrapping="Wrap"/>
                         <TextBlock x:Uid="CheckUpdateCard_Description" Text="Downloads the release installer and checks it against the published SHA-256 before it runs." Style="{StaticResource CaptionTextBlockStyle}"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
                     </StackPanel>
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <StackPanel Spacing="8" VerticalAlignment="Center">
-                        <TextBlock x:Name="UpdateStatusText" TextWrapping="Wrap" MaxWidth="420"
+                    <StackPanel Grid.Column="2" Spacing="8" VerticalAlignment="Center">
+                        <TextBlock x:Name="UpdateStatusText" TextWrapping="Wrap" MaxWidth="360"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <Button x:Name="CheckUpdatesButton" x:Uid="CheckUpdatesButton" Content="Check for updates" Click="OnCheckUpdatesClick"/>
@@ -308,28 +339,28 @@
                                     Style="{StaticResource AccentButtonStyle}" Click="OnInstallUpdateClick"/>
                         </StackPanel>
                     </StackPanel>
-                    </StackPanel>
                 </Grid>
             </Border>
 
             <Border Style="{StaticResource CardPanel}">
                 <Grid ColumnSpacing="16">
                     <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                    <FontIcon Glyph="&#xE734;" FontSize="18" VerticalAlignment="Center"
+                              Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                         <TextBlock x:Uid="LicenseCard_Header" Text="SimpleScan" TextWrapping="Wrap"/>
                         <TextBlock x:Uid="LicenseCard_Description" Text="Based on SimpleScan by Jorge (jorjanion). Licensed under the MIT License." Style="{StaticResource CaptionTextBlockStyle}"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
                     </StackPanel>
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                         <HyperlinkButton x:Uid="RepositoryLink" Content="Repository" NavigateUri="https://github.com/Star-Dust-0/SimpleScan" Padding="4,0"/>
                         <HyperlinkButton x:Uid="ReleasesLink" Content="Releases" NavigateUri="https://github.com/Star-Dust-0/SimpleScan/releases" Padding="4,0"/>
                         <HyperlinkButton x:Uid="UpstreamLink" Content="Upstream" NavigateUri="https://github.com/jorjanion/SimpleScan" Padding="4,0"/>
                         <HyperlinkButton x:Uid="InstinctLink" Content="Instinct" NavigateUri="https://instinct.com" Padding="4,0"/>
-                    </StackPanel>
                     </StackPanel>
                 </Grid>
             </Border>

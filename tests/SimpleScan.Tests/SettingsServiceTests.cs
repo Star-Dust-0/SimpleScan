@@ -50,6 +50,28 @@ public class SettingsServiceTests
     }
 
     [Fact]
+    public void Dpi1200_SurvivesSaveLoadAndValidate()
+    {
+        string tempPath = Path.Combine(Path.GetTempPath(), $"settings_{Guid.NewGuid():N}.json");
+        try
+        {
+            var service = new SettingsService(tempPath);
+            var settings = new ScanSettings { Dpi = 1200 };
+
+            Assert.True(service.SaveSettings(settings));
+
+            var loaded = service.LoadSettings();
+            SettingsService.Validate(loaded);
+
+            Assert.Equal(1200, loaded.Dpi);
+        }
+        finally
+        {
+            if (File.Exists(tempPath)) File.Delete(tempPath);
+        }
+    }
+
+    [Fact]
     public void Validate_ReplacesValuesTheAppDoesNotOffer()
     {
         var settings = new ScanSettings

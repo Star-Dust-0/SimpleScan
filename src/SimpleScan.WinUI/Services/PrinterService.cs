@@ -25,7 +25,11 @@ public sealed record PrintOutcome(bool Printed, bool Cancelled, string? Error)
 public sealed class PrintSession : IDisposable
 {
     [DllImport("gdi32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool DeleteDC(IntPtr hdc);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern IntPtr GlobalFree(IntPtr hMem);
 
     private IntPtr _hdc;
     private IntPtr _devMode;
@@ -51,13 +55,13 @@ public sealed class PrintSession : IDisposable
 
         if (_devMode != IntPtr.Zero)
         {
-            try { Marshal.FreeHGlobal(_devMode); } catch { }
+            try { GlobalFree(_devMode); } catch { }
             _devMode = IntPtr.Zero;
         }
 
         if (_devNames != IntPtr.Zero)
         {
-            try { Marshal.FreeHGlobal(_devNames); } catch { }
+            try { GlobalFree(_devNames); } catch { }
             _devNames = IntPtr.Zero;
         }
     }
@@ -155,8 +159,8 @@ public static class PrinterService
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool PrintDlgW(ref PRINTDLGW printDlg);
 
-    [DllImport("gdi32.dll", SetLastError = true)]
-    private static extern IntPtr StartDocW(IntPtr hdc, ref DOCINFOW docInfo);
+    [DllImport("gdi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern int StartDocW(IntPtr hdc, ref DOCINFOW docInfo);
 
     [DllImport("gdi32.dll", SetLastError = true)]
     private static extern int StartPage(IntPtr hdc);
@@ -174,14 +178,22 @@ public static class PrinterService
     private static extern int GetDeviceCaps(IntPtr hdc, int index);
 
     [DllImport("gdi32.dll", SetLastError = true)]
+    private static extern int SetStretchBltMode(IntPtr hdc, int mode);
+
+    [DllImport("gdi32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetBrushOrgEx(IntPtr hdc, int x, int y, IntPtr previous);
+
+    [DllImport("gdi32.dll", SetLastError = true)]
     private static extern int StretchDIBits(
         IntPtr hdc, int xDest, int yDest, int destWidth, int destHeight,
         int xSrc, int ySrc, int srcWidth, int srcHeight,
         byte[] bits, ref BITMAPINFO bitmapInfo, uint usage, uint rop);
 
-    [DllImport("gdi32.dll", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool DeleteDC(IntPtr hdc);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern IntPtr GlobalFree(IntPtr hMem);
+
+    private const int HALFTONE = 4;
 
     /// <summary>
     /// Decodes the pages once, upright and at a print-friendly size, so the drawing itself can stay
@@ -329,6 +341,9 @@ public static class PrinterService
                         return PrintOutcome.Failed($"The printer refused a page (error {Marshal.GetLastWin32Error()}).");
                     }
 
+                    SetStretchBltMode(hdc, HALFTONE);
+                    SetBrushOrgEx(hdc, 0, 0, IntPtr.Zero);
+
                     var (drawWidth, drawHeight, offsetX, offsetY) = FitInside(page.Width, page.Height, pageWidth, pageHeight);
 
                     var bitmapInfo = new BITMAPINFO
@@ -401,8 +416,8 @@ public static class PrinterService
     {
         try
         {
-            if (dialog.hDevMode != IntPtr.Zero) Marshal.FreeHGlobal(dialog.hDevMode);
-            if (dialog.hDevNames != IntPtr.Zero) Marshal.FreeHGlobal(dialog.hDevNames);
+            if (dialog.hDevMode != IntPtr.Zero) GlobalFree(dialog.hDevMode);
+            if (dialog.hDevNames != IntPtr.Zero) GlobalFree(dialog.hDevNames);
         }
         catch
         {

@@ -24,6 +24,7 @@ public sealed partial class ScanPage : Page
 {
     private MainViewModel? _vm;
     private bool _loadingControls;
+    private bool _syncingPageSelection;
 
     public ScanPage()
     {
@@ -38,13 +39,23 @@ public sealed partial class ScanPage : Page
     {
         base.OnNavigatedTo(e);
 
+        if (_vm != null)
+        {
+            _vm.PropertyChanged -= OnViewModelPropertyChanged;
+            _vm.PagesResetting -= OnPagesResetting;
+            _vm.PagesReset -= OnPagesReset;
+        }
+
         if (e.Parameter is MainViewModel viewModel)
         {
             _vm = viewModel;
             DataContext = viewModel;
             viewModel.PropertyChanged += OnViewModelPropertyChanged;
+            viewModel.PagesResetting += OnPagesResetting;
+            viewModel.PagesReset += OnPagesReset;
         }
 
+        ApplyLocalizedStrings();
         BuildChoiceLists();
         SyncControlsFromViewModel();
     }
@@ -52,12 +63,67 @@ public sealed partial class ScanPage : Page
     protected override void OnNavigatedFrom(NavigationEventArgs e)
     {
         base.OnNavigatedFrom(e);
-        if (_vm != null) _vm.PropertyChanged -= OnViewModelPropertyChanged;
+        if (_vm != null)
+        {
+            _vm.PropertyChanged -= OnViewModelPropertyChanged;
+            _vm.PagesResetting -= OnPagesResetting;
+            _vm.PagesReset -= OnPagesReset;
+        }
+
+        DetachPageLists();
     }
 
-    private void OnPageLoaded(object sender, RoutedEventArgs e) => UpdateVisualState();
+    private void OnPagesResetting(object? sender, EventArgs e) => DetachPageLists();
 
-    private void OnPageUnloaded(object sender, RoutedEventArgs e) => UpdateVisualState();
+    private void OnPagesReset(object? sender, EventArgs e) => UpdateVisualState();
+
+    private void DetachPageLists()
+    {
+        _syncingPageSelection = true;
+        try
+        {
+            PageStrip.SelectedItem = null;
+            PageStrip.ItemsSource = null;
+            PagesGrid.SelectedItem = null;
+            PagesGrid.ItemsSource = null;
+        }
+        finally
+        {
+            _syncingPageSelection = false;
+        }
+    }
+
+    private void OnPageLoaded(object sender, RoutedEventArgs e)
+    {
+        UpdatePreviewCanvasBounds();
+        UpdateVisualState();
+    }
+
+    private void OnPageUnloaded(object sender, RoutedEventArgs e) { }
+
+    private void ApplyLocalizedStrings()
+    {
+        AutoOrientSwitch.Header = Loc.Get("AutoOrient_Header", "Auto orient");
+        OcrSwitch.Header = Loc.Get("OcrSwitch_Header", "Recognize text (OCR)");
+        OcrLanguageCombo.PlaceholderText = Loc.Get("OcrLanguage_Placeholder", "No OCR language installed");
+        OcrUnavailableText.Text = Loc.Get("OcrUnavailable_Text", "Windows OCR is not available on this PC.");
+        CancelButton.Content = Loc.Get("Common_Cancel", "Cancel");
+
+        ToolTipService.SetToolTip(RefreshScannersButton, Loc.Get("Tooltip_RefreshScanners", "Look for scanners again"));
+        ToolTipService.SetToolTip(ScanOptionsButton, Loc.Get("Tooltip_MoreScanOptions", "More scan options"));
+        ToolTipService.SetToolTip(CancelButton, Loc.Get("Tooltip_CancelScan", "Stop waiting for this scan"));
+        ToolTipService.SetToolTip(RotateLeftButton, Loc.Get("Tooltip_RotateLeft", "Rotate left"));
+        ToolTipService.SetToolTip(RotateRightButton, Loc.Get("Tooltip_RotateRight", "Rotate right"));
+        ToolTipService.SetToolTip(DeletePageButton, Loc.Get("Tooltip_DeletePage", "Delete page"));
+        ToolTipService.SetToolTip(SingleViewButton, Loc.Get("Tooltip_SingleView", "Single page"));
+        ToolTipService.SetToolTip(BookletViewButton, Loc.Get("Tooltip_BookletView", "Two pages"));
+        ToolTipService.SetToolTip(GridViewButton, Loc.Get("Tooltip_GridView", "Page grid"));
+        ToolTipService.SetToolTip(ZoomOutButton, Loc.Get("Tooltip_ZoomOut", "Zoom out"));
+        ToolTipService.SetToolTip(ZoomInButton, Loc.Get("Tooltip_ZoomIn", "Zoom in"));
+        ToolTipService.SetToolTip(FitButton, Loc.Get("Tooltip_FitWindow", "Fit to window"));
+        ToolTipService.SetToolTip(ClearAllButton, Loc.Get("Tooltip_ClearAll", "Remove every page from this document"));
+        ToolTipService.SetToolTip(AddPageButton, Loc.Get("Tooltip_AddPage", "Scan another page"));
+    }
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
@@ -319,7 +385,7 @@ public sealed partial class ScanPage : Page
     private void OnCancelScanClick(object sender, RoutedEventArgs e)
     {
         VM?.CancelScan();
-        CancelButton.IsEnabled = false;
+        UpdateVisualState();
     }
 
     // ------------------------------------------------------------------ export
@@ -328,7 +394,7 @@ public sealed partial class ScanPage : Page
 
     private async Task SavePdfAsync()
     {
-        if (VM == null || !VM.HasPages) return;
+        if (VM == null || !VM.HasPages || VM.IsBusy) return;
         MainWindow.Instance?.ClearNotice();
 
         try
@@ -374,7 +440,7 @@ public sealed partial class ScanPage : Page
 
     private async Task SaveImagesAsync(ExportImageFormat format)
     {
-        if (VM == null || !VM.HasPages) return;
+        if (VM == null || !VM.HasPages || VM.IsBusy) return;
         MainWindow.Instance?.ClearNotice();
 
         try
@@ -392,9 +458,13 @@ public sealed partial class ScanPage : Page
             }
 
             var exported = await VM.SaveAsImagesAsync(targetFolder, format);
+            string summary = exported.Count == 1
+                ? Loc.Get("Dialog_OneImageSavedTo", "1 image saved to:")
+                : Loc.Format("Dialog_ManyImagesSavedTo", "{0} images saved to:", exported.Count);
+
             await DialogHost.ShowAsync(XamlRoot,
                 Loc.Get("Dialog_ImagesSaved", "Images saved"),
-                exported.Count + Loc.Get("Dialog_ImagesSavedTo", " saved to:") + "\n" + targetFolder,
+                summary + "\n" + targetFolder,
                 Loc.Get("Common_OK", "OK"));
         }
         catch (Exception ex)
@@ -436,7 +506,7 @@ public sealed partial class ScanPage : Page
 
     private async void OnShareClick(object sender, RoutedEventArgs e)
     {
-        if (VM == null || !VM.HasPages) return;
+        if (VM == null || !VM.HasPages || VM.IsBusy) return;
 
         try
         {
@@ -470,7 +540,7 @@ public sealed partial class ScanPage : Page
     /// </summary>
     private async void OnPrintClick(object sender, RoutedEventArgs e)
     {
-        if (VM == null || !VM.HasPages) return;
+        if (VM == null || !VM.HasPages || VM.IsBusy) return;
 
         try
         {
@@ -497,7 +567,8 @@ public sealed partial class ScanPage : Page
             VM.IsBusy = true;
             try
             {
-                outcome = await Task.Run(() => PrinterService.RenderPages(choice.Session, pages, "SimpleScan document"));
+                using var session = choice.Session;
+                outcome = await Task.Run(() => PrinterService.RenderPages(session, pages, "SimpleScan document"));
             }
             finally
             {
@@ -529,7 +600,7 @@ public sealed partial class ScanPage : Page
 
     private async Task RotateAsync(bool clockwise)
     {
-        if (VM == null) return;
+        if (VM == null || !VM.HasSelectedPage || VM.IsBusy) return;
         try
         {
             await VM.RotateSelectedPageAsync(clockwise);
@@ -539,13 +610,19 @@ public sealed partial class ScanPage : Page
             App.Log(ex);
             Notices.Error(Loc.Get("Status_RotateFailed", "Could not rotate the page: ") + ex.Message);
         }
+
+        UpdateVisualState();
     }
 
-    private void OnDeletePageClick(object sender, RoutedEventArgs e) => VM?.DeletePage(VM.SelectedPage);
+    private void OnDeletePageClick(object sender, RoutedEventArgs e)
+    {
+        if (VM == null || !VM.HasSelectedPage || VM.IsBusy) return;
+        VM.DeletePage(VM.SelectedPage);
+    }
 
     private async void OnClearAllPagesClick(object sender, RoutedEventArgs e)
     {
-        if (VM == null || !VM.HasPages) return;
+        if (VM == null || !VM.HasPages || VM.IsBusy) return;
 
         bool confirmed = await DialogHost.ConfirmAsync(XamlRoot,
             Loc.Get("Dialog_ClearTitle", "Clear document"),
@@ -556,10 +633,33 @@ public sealed partial class ScanPage : Page
         if (confirmed) VM.ClearAllPages();
     }
 
-    private void OnThumbnailTapped(object sender, TappedRoutedEventArgs e)
+    private void OnGridPageDoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
     {
         if (VM == null) return;
-        if (sender is FrameworkElement { DataContext: PageViewModel page }) VM.SelectedPage = page;
+        if (sender is FrameworkElement { DataContext: PageViewModel page })
+        {
+            VM.SelectedPage = page;
+            VM.PreviewViewMode = "single";
+            UpdateVisualState();
+        }
+    }
+
+    private void OnPageStripSelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_syncingPageSelection || VM == null) return;
+        if (PageStrip.SelectedItem is PageViewModel page && !ReferenceEquals(VM.SelectedPage, page))
+        {
+            VM.SelectedPage = page;
+        }
+    }
+
+    private void OnPagesGridSelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_syncingPageSelection || VM == null || PagesGrid.Visibility != Visibility.Visible) return;
+        if (PagesGrid.SelectedItem is PageViewModel page && !ReferenceEquals(VM.SelectedPage, page))
+        {
+            VM.SelectedPage = page;
+        }
     }
 
     private PageViewModel? MenuPage(object sender) =>
@@ -567,7 +667,7 @@ public sealed partial class ScanPage : Page
 
     private async void OnPageRotateLeftClick(object sender, RoutedEventArgs e)
     {
-        if (VM == null) return;
+        if (VM == null || VM.IsBusy) return;
         var page = MenuPage(sender);
         if (page == null) return;
         VM.SelectedPage = page;
@@ -576,18 +676,22 @@ public sealed partial class ScanPage : Page
 
     private async void OnPageRotateRightClick(object sender, RoutedEventArgs e)
     {
-        if (VM == null) return;
+        if (VM == null || VM.IsBusy) return;
         var page = MenuPage(sender);
         if (page == null) return;
         VM.SelectedPage = page;
         await RotateAsync(clockwise: true);
     }
 
-    private void OnPageDeleteClick(object sender, RoutedEventArgs e) => VM?.DeletePage(MenuPage(sender));
+    private void OnPageDeleteClick(object sender, RoutedEventArgs e)
+    {
+        if (VM == null || VM.IsBusy) return;
+        VM.DeletePage(MenuPage(sender));
+    }
 
     private async void OnPageSaveClick(object sender, RoutedEventArgs e)
     {
-        if (VM == null) return;
+        if (VM == null || VM.IsBusy) return;
         var page = MenuPage(sender);
         if (page == null) return;
 
@@ -612,7 +716,7 @@ public sealed partial class ScanPage : Page
             var exported = await VM.SaveSinglePageAsImageAsync(page, targetFolder, DefaultExportImageFormat());
             await DialogHost.ShowAsync(XamlRoot,
                 Loc.Get("Dialog_ImageSaved", "Image saved"),
-                exported + "\n" + targetFolder,
+                Loc.Get("Dialog_SavedTo", "The document was saved to:") + "\n" + exported,
                 Loc.Get("Common_OK", "OK"));
         }
         catch (Exception ex)
@@ -666,19 +770,61 @@ public sealed partial class ScanPage : Page
 
     private void OnFitClick(object sender, RoutedEventArgs e)
     {
-        PreviewScroller.ChangeView(0, 0, 1);
-        ZoomText.Text = "100%";
+        if (VM == null || VM.PreviewViewMode == "grid" || !VM.HasDisplayedPage) return;
+        try
+        {
+            PreviewScroller.ChangeView(0, 0, 1.0f);
+            ZoomText.Text = "100%";
+        }
+        catch (Exception ex)
+        {
+            App.Log("Fit zoom failed: " + ex.Message);
+        }
     }
 
     private void ZoomBy(double factor)
     {
-        double next = Math.Clamp(PreviewScroller.ZoomFactor * factor,
-            PreviewScroller.MinZoomFactor, PreviewScroller.MaxZoomFactor);
-        PreviewScroller.ChangeView(null, null, (float)next);
+        if (VM == null || VM.PreviewViewMode == "grid" || !VM.HasDisplayedPage) return;
+        if (PreviewScroller.Visibility != Visibility.Visible) return;
+
+        try
+        {
+            double next = Math.Clamp(PreviewScroller.ZoomFactor * factor,
+                PreviewScroller.MinZoomFactor, PreviewScroller.MaxZoomFactor);
+            PreviewScroller.ChangeView(null, null, (float)next);
+            ZoomText.Text = $"{next * 100:0}%";
+        }
+        catch (Exception ex)
+        {
+            App.Log("Zoom failed: " + ex.Message);
+        }
     }
 
     private void OnPreviewViewChanged(object sender, ScrollViewerViewChangedEventArgs e)
-        => ZoomText.Text = $"{PreviewScroller.ZoomFactor * 100:0}%";
+    {
+        if (ZoomText != null) ZoomText.Text = $"{PreviewScroller.ZoomFactor * 100:0}%";
+    }
+
+    private void OnPreviewScrollerSizeChanged(object sender, SizeChangedEventArgs e) => UpdatePreviewCanvasBounds();
+
+    private void UpdatePreviewCanvasBounds()
+    {
+        if (PreviewScroller == null || PreviewCanvas == null) return;
+        if (PreviewScroller.ActualWidth <= 40 || PreviewScroller.ActualHeight <= 40) return;
+
+        double maxWidth = Math.Max(120, PreviewScroller.ActualWidth - 32);
+        double maxHeight = Math.Max(120, PreviewScroller.ActualHeight - 32);
+        PreviewCanvas.MaxWidth = maxWidth;
+        PreviewCanvas.MaxHeight = maxHeight;
+    }
+
+    private static string FormatPageCount(int count)
+    {
+        if (count == 1) return Loc.Get("Status_PageCountOne", "1 page");
+        if (count == 2 && Loc.IsRightToLeft) return Loc.Get("Status_PageCountTwo", "صفحتان");
+        if (count > 10 && Loc.IsRightToLeft) return Loc.Format("Status_PageCountMany", "{0} صفحة", count);
+        return Loc.Format("Status_PageCount", "{0} pages", count);
+    }
 
     private void UpdateVisualState()
     {
@@ -692,30 +838,86 @@ public sealed partial class ScanPage : Page
         // A preview scan is a page on the canvas too, even before the first real page exists: the
         // image and the empty state follow what is actually displayed, not the page count.
         bool hasDisplayed = VM.DisplayedPage != null;
+        bool showGrid = gridMode && hasPages;
+        bool showPreview = !showGrid && hasDisplayed;
 
-        EmptyState.Visibility = hasDisplayed || gridMode ? Visibility.Collapsed : Visibility.Visible;
-        PreviewScroller.Visibility = gridMode ? Visibility.Collapsed : Visibility.Visible;
-        PreviewImage.Visibility = hasDisplayed && !gridMode ? Visibility.Visible : Visibility.Collapsed;
-        PagesGrid.Visibility = gridMode ? Visibility.Visible : Visibility.Collapsed;
+        EmptyState.Visibility = hasDisplayed ? Visibility.Collapsed : Visibility.Visible;
+        PreviewScroller.Visibility = showPreview ? Visibility.Visible : Visibility.Collapsed;
+        PreviewFirstBorder.Visibility = showPreview ? Visibility.Visible : Visibility.Collapsed;
+
+        _syncingPageSelection = true;
+        try
+        {
+            var validSelection = VM.SelectedPage != null && VM.Pages.Contains(VM.SelectedPage)
+                ? VM.SelectedPage
+                : null;
+
+            if (!ReferenceEquals(PageStrip.ItemsSource, VM.Pages))
+            {
+                PageStrip.ItemsSource = VM.Pages;
+            }
+
+            if (!ReferenceEquals(PageStrip.SelectedItem, validSelection))
+            {
+                PageStrip.SelectedItem = validSelection;
+            }
+
+            if (showGrid)
+            {
+                PagesGrid.Visibility = Visibility.Visible;
+                if (!ReferenceEquals(PagesGrid.ItemsSource, VM.Pages))
+                {
+                    PagesGrid.ItemsSource = VM.Pages;
+                }
+
+                if (!ReferenceEquals(PagesGrid.SelectedItem, validSelection))
+                {
+                    PagesGrid.SelectedItem = validSelection;
+                }
+            }
+            else
+            {
+                if (PagesGrid.ItemsSource != null)
+                {
+                    PagesGrid.SelectedItem = null;
+                    PagesGrid.ItemsSource = null;
+                }
+
+                PagesGrid.Visibility = Visibility.Collapsed;
+            }
+        }
+        finally
+        {
+            _syncingPageSelection = false;
+        }
 
         PageIndicator.Text = hasSelection
-            ? Loc.Format("Status_PageOf", $"Page {{0}} of {{1}}", VM.SelectedPage!.DisplayPageNumber, VM.Pages.Count)
+            ? Loc.Format("Status_PageOf", "Page {0} of {1}", VM.SelectedPage!.DisplayPageNumber, VM.Pages.Count)
             : VM.PreviewPage != null
                 ? Loc.Get("Status_Preview", "Preview")
                 : Loc.Get("Status_NoPages", "No pages");
 
         PageCountText.Text = hasPages
-            ? Loc.Format("Status_PageCount", $"{VM.Pages.Count} pages", VM.Pages.Count)
+            ? FormatPageCount(VM.Pages.Count)
             : Loc.Get("Status_NoPagesYet", "No pages yet");
 
-        PreviewSecondColumn.Width = bookletMode ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
-        PreviewSecondImage.Visibility = bookletMode && hasSelection ? Visibility.Visible : Visibility.Collapsed;
-        if (bookletMode) PreviewSecondImage.Source = NextPageImage();
+        var nextImage = bookletMode && hasSelection ? NextPageImage() : null;
+        bool showSecondPage = bookletMode && nextImage != null;
+        PreviewSecondColumn.Width = showSecondPage ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+        PreviewSecondBorder.Visibility = showSecondPage ? Visibility.Visible : Visibility.Collapsed;
+        PreviewSecondImage.Source = showSecondPage ? nextImage : null;
+
+        bool canZoom = showPreview && !VM.IsBusy;
+        ZoomOutButton.IsEnabled = canZoom;
+        ZoomInButton.IsEnabled = canZoom;
+        FitButton.IsEnabled = canZoom;
+        ZoomText.Opacity = canZoom ? 1.0 : 0.45;
+        if (string.IsNullOrWhiteSpace(ZoomText.Text)) ZoomText.Text = $"{PreviewScroller.ZoomFactor * 100:0}%";
 
         RotateLeftButton.IsEnabled = hasSelection && !VM.IsBusy;
         RotateRightButton.IsEnabled = hasSelection && !VM.IsBusy;
         DeletePageButton.IsEnabled = hasSelection && !VM.IsBusy;
-        ClearAllButton.IsEnabled = hasPages && !VM.IsBusy;
+        ClearAllButton.IsEnabled = (hasPages || VM.PreviewPage != null) && !VM.IsBusy;
         SavePdfButton.IsEnabled = hasPages && !VM.IsBusy;
         SaveImagesButton.IsEnabled = hasPages && !VM.IsBusy;
         CopyTextButton.IsEnabled = hasPages && !VM.IsBusy;
@@ -726,6 +928,7 @@ public sealed partial class ScanPage : Page
         EmptyScanButton.IsEnabled = VM.CanStartScan;
         AddPageButton.IsEnabled = VM.CanStartScan;
         CancelButton.Visibility = VM.IsScanning ? Visibility.Visible : Visibility.Collapsed;
+        CancelButton.IsEnabled = VM.IsScanning && !VM.IsCancelling;
         RefreshScannersButton.IsEnabled = !VM.IsBusy;
 
         SourceCombo.IsEnabled = !VM.IsBusy && (VM.SupportsFeeder || VM.SelectedSource == DocumentSource.Flatbed);
@@ -763,6 +966,9 @@ public sealed partial class ScanPage : Page
 
     private async Task<string?> PickPdfPathAsync(string suggestedName)
     {
+        var window = MainWindow.Instance;
+        if (window == null) return null;
+
         var picker = new FileSavePicker
         {
             SuggestedStartLocation = PickerLocationId.DocumentsLibrary,
@@ -770,7 +976,7 @@ public sealed partial class ScanPage : Page
         };
 
         picker.FileTypeChoices.Add("PDF document", new List<string> { ".pdf" });
-        InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(MainWindow.Instance));
+        InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(window));
 
         var file = await picker.PickSaveFileAsync();
         return file?.Path;
@@ -778,9 +984,12 @@ public sealed partial class ScanPage : Page
 
     private async Task<string?> PickFolderAsync(string description)
     {
+        var window = MainWindow.Instance;
+        if (window == null) return null;
+
         var picker = new FolderPicker { SuggestedStartLocation = PickerLocationId.DocumentsLibrary };
         picker.FileTypeFilter.Add("*");
-        InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(MainWindow.Instance));
+        InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(window));
 
         var folder = await picker.PickSingleFolderAsync();
         return folder?.Path;
@@ -790,18 +999,21 @@ public sealed partial class ScanPage : Page
 
     private void OnScanAccelerator(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
+        if (VM?.CanStartScan != true) return;
         args.Handled = true;
         _ = RunScanAsync();
     }
 
     private void OnSavePdfAccelerator(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
+        if (VM == null || !VM.HasPages || VM.IsBusy) return;
         args.Handled = true;
         _ = SavePdfAsync();
     }
 
     private void OnSaveImagesAccelerator(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
+        if (VM == null || !VM.HasPages || VM.IsBusy) return;
         args.Handled = true;
         _ = SaveImagesAsync(DefaultExportImageFormat());
     }
@@ -810,18 +1022,21 @@ public sealed partial class ScanPage : Page
     {
         // Ctrl+C belongs to a text box when one has focus.
         if (FocusManager.GetFocusedElement(XamlRoot) is TextBox) return;
+        if (VM == null || !VM.HasPages || VM.IsBusy) return;
         args.Handled = true;
         CopyRecognizedText();
     }
 
     private void OnRotateRightAccelerator(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
+        if (VM == null || !VM.HasSelectedPage || VM.IsBusy) return;
         args.Handled = true;
         _ = RotateAsync(clockwise: true);
     }
 
     private void OnRotateLeftAccelerator(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
+        if (VM == null || !VM.HasSelectedPage || VM.IsBusy) return;
         args.Handled = true;
         _ = RotateAsync(clockwise: false);
     }
@@ -829,24 +1044,28 @@ public sealed partial class ScanPage : Page
     private void OnDeleteAccelerator(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
         if (FocusManager.GetFocusedElement(XamlRoot) is TextBox or ComboBox) return;
+        if (VM == null || !VM.HasSelectedPage || VM.IsBusy) return;
         args.Handled = true;
-        VM?.DeletePage(VM.SelectedPage);
+        VM.DeletePage(VM.SelectedPage);
     }
 
     private void OnZoomInAccelerator(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
+        if (VM == null || VM.PreviewViewMode == "grid" || !VM.HasDisplayedPage) return;
         args.Handled = true;
         ZoomBy(1.25);
     }
 
     private void OnZoomOutAccelerator(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
+        if (VM == null || VM.PreviewViewMode == "grid" || !VM.HasDisplayedPage) return;
         args.Handled = true;
         ZoomBy(1 / 1.25);
     }
 
     private void OnFitAccelerator(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
+        if (VM == null || VM.PreviewViewMode == "grid" || !VM.HasDisplayedPage) return;
         args.Handled = true;
         OnFitClick(sender, new RoutedEventArgs());
     }
@@ -856,5 +1075,6 @@ public sealed partial class ScanPage : Page
         if (VM?.IsScanning != true) return;
         args.Handled = true;
         VM.CancelScan();
+        UpdateVisualState();
     }
 }
