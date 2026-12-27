@@ -454,7 +454,6 @@
                     <!-- The strip owns its horizontal ScrollViewer and Add page rides in its Footer
                          so ItemsStackPanel gets a finite viewport instead of measuring against Infinity. -->
                     <ListView x:Name="PageStrip" Grid.Row="1"
-                              ItemsSource="{Binding Pages}"
                               SelectionMode="Single" CanReorderItems="True" AllowDrop="True"
                               CanDragItems="True" IsSwipeEnabled="False"
                               SelectionChanged="OnPageStripSelectionChanged"

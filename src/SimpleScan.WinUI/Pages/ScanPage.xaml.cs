@@ -39,13 +39,20 @@ public sealed partial class ScanPage : Page
     {
         base.OnNavigatedTo(e);
 
-        if (_vm != null) _vm.PropertyChanged -= OnViewModelPropertyChanged;
+        if (_vm != null)
+        {
+            _vm.PropertyChanged -= OnViewModelPropertyChanged;
+            _vm.PagesResetting -= OnPagesResetting;
+            _vm.PagesReset -= OnPagesReset;
+        }
 
         if (e.Parameter is MainViewModel viewModel)
         {
             _vm = viewModel;
             DataContext = viewModel;
             viewModel.PropertyChanged += OnViewModelPropertyChanged;
+            viewModel.PagesResetting += OnPagesResetting;
+            viewModel.PagesReset += OnPagesReset;
         }
 
         ApplyLocalizedStrings();
@@ -56,10 +63,27 @@ public sealed partial class ScanPage : Page
     protected override void OnNavigatedFrom(NavigationEventArgs e)
     {
         base.OnNavigatedFrom(e);
-        if (_vm != null) _vm.PropertyChanged -= OnViewModelPropertyChanged;
+        if (_vm != null)
+        {
+            _vm.PropertyChanged -= OnViewModelPropertyChanged;
+            _vm.PagesResetting -= OnPagesResetting;
+            _vm.PagesReset -= OnPagesReset;
+        }
+
+        DetachPageLists();
+    }
+
+    private void OnPagesResetting(object? sender, EventArgs e) => DetachPageLists();
+
+    private void OnPagesReset(object? sender, EventArgs e) => UpdateVisualState();
+
+    private void DetachPageLists()
+    {
         _syncingPageSelection = true;
         try
         {
+            PageStrip.SelectedItem = null;
+            PageStrip.ItemsSource = null;
             PagesGrid.SelectedItem = null;
             PagesGrid.ItemsSource = null;
         }
@@ -827,6 +851,11 @@ public sealed partial class ScanPage : Page
             var validSelection = VM.SelectedPage != null && VM.Pages.Contains(VM.SelectedPage)
                 ? VM.SelectedPage
                 : null;
+
+            if (!ReferenceEquals(PageStrip.ItemsSource, VM.Pages))
+            {
+                PageStrip.ItemsSource = VM.Pages;
+            }
 
             if (!ReferenceEquals(PageStrip.SelectedItem, validSelection))
             {

@@ -1178,6 +1178,13 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
     }
 
+    /// <summary>
+    /// Raised immediately before and after removing or clearing pages so WinUI 3 ListView/GridView
+    /// controls can detach before incremental Remove/Reset notifications hit native XAML layout.
+    /// </summary>
+    public event EventHandler? PagesResetting;
+    public event EventHandler? PagesReset;
+
     public void DeletePage(PageViewModel? page)
     {
         if (page == null || IsBusy) return;
@@ -1196,6 +1203,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
 
         if (diag) SimpleScan.WinUI.App.Log("[Diag] DeletePage before RemoveAt");
+        PagesResetting?.Invoke(this, EventArgs.Empty);
         _suppressPageCollectionNotifications = true;
         try
         {
@@ -1204,6 +1212,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         finally
         {
             _suppressPageCollectionNotifications = false;
+            PagesReset?.Invoke(this, EventArgs.Empty);
         }
 
         if (diag) SimpleScan.WinUI.App.Log("[Diag] DeletePage after RemoveAt");
@@ -1226,6 +1235,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         SelectedPage = null;
         var removed = Pages.ToList();
 
+        PagesResetting?.Invoke(this, EventArgs.Empty);
         _suppressPageCollectionNotifications = true;
         try
         {
@@ -1234,6 +1244,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         finally
         {
             _suppressPageCollectionNotifications = false;
+            PagesReset?.Invoke(this, EventArgs.Empty);
         }
 
         OnPropertyChanged(nameof(HasPages));

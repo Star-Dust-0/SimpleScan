@@ -234,11 +234,29 @@ function Save-Screen([string]$path) {
                 Where-Object { $_.Message -match 'SimpleScan' } | Select-Object -First 3
             if ($events) {
                 $joined = ($events | ForEach-Object { ($_.ProviderName + ': ' + ($_.Message -replace "`r?`n", ' ')) }) -join ' || '
-                if ($joined.Length -gt 1200) { $joined = $joined.Substring(0, 1200) }
+                if ($joined.Length -gt 800) { $joined = $joined.Substring(0, 800) }
                 $eventInfo = " | eventlog: $joined"
             }
         } catch { }
-        Write-Host "::error::UI smoke test failed ($Language, $Theme, $state): $errMsg$logTail$eventInfo"
+        $werInfo = ''
+        try {
+            $werRoots = @(
+                'C:\ProgramData\Microsoft\Windows\WER\ReportArchive',
+                'C:\ProgramData\Microsoft\Windows\WER\ReportQueue',
+                (Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\WER\ReportArchive'),
+                (Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\WER\ReportQueue')
+            ) | Where-Object { Test-Path $_ }
+            $werFile = Get-ChildItem -Path $werRoots -Recurse -Filter 'Report.wer' -ErrorAction SilentlyContinue |
+                Where-Object { $_.DirectoryName -match 'SimpleScan' } |
+                Sort-Object LastWriteTime -Descending | Select-Object -First 1
+            if ($werFile) {
+                $sigLines = Get-Content $werFile.FullName | Where-Object { $_ -match '^(EventType|Sig\[|DynamicSig\[|NsAppName)' }
+                $werText = ($sigLines -join ' ; ')
+                if ($werText.Length -gt 900) { $werText = $werText.Substring(0, 900) }
+                $werInfo = " | wer: $werText"
+            }
+        } catch { }
+        Write-Host "::error::UI smoke test failed ($Language, $Theme, $state): $errMsg$logTail$eventInfo$werInfo"
         foreach ($log in @((Join-Path $env:APPDATA 'SimpleScan\app.log'), $localLog)) {
             if (Test-Path $log) {
                 Write-Host "--- $log ---"
