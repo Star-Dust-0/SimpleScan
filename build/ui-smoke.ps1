@@ -23,19 +23,36 @@ Add-Type -AssemblyName System.Drawing, System.Windows.Forms
 
 if (-not (Test-Path $Exe)) { throw "SimpleScan.exe not found: $Exe" }
 
-# Verify WinRT.Runtime.dll satisfies SimpleScan.Core.dll so OCR and WinRT imaging never fail at runtime.
+# Verify WinRT.Runtime.dll satisfies SimpleScan.Core.dll using PE metadata (no assembly load lock).
 $buildDir = Split-Path -Parent (Resolve-Path $Exe).Path
 $winRtPath = Join-Path $buildDir 'WinRT.Runtime.dll'
 $corePath = Join-Path $buildDir 'SimpleScan.Core.dll'
-if (-not (Test-Path $winRtPath)) { throw "Missing bundled dependency: $winRtPath" }
+if (-not (Test-Path $winRtPath)) {
+    Write-Host "::error::Missing bundled dependency: $winRtPath"
+    exit 1
+}
+$shippedWinRt = [System.Reflection.AssemblyName]::GetAssemblyName($winRtPath).Version
+$coreWinRt = $null
 if (Test-Path $corePath) {
-    $shippedWinRt = [System.Reflection.AssemblyName]::GetAssemblyName($winRtPath).Version
-    $coreAsm = [System.Reflection.Assembly]::LoadFrom($corePath)
-    $coreWinRt = ($coreAsm.GetReferencedAssemblies() | Where-Object { $_.Name -eq 'WinRT.Runtime' } | Select-Object -First 1).Version
-    Write-Host "WinRT.Runtime shipped: $shippedWinRt | SimpleScan.Core references: $coreWinRt"
-    if ($coreWinRt -and ($shippedWinRt -lt $coreWinRt)) {
-        throw "WinRT.Runtime mismatch: shipped $shippedWinRt is older than SimpleScan.Core reference $coreWinRt"
-    }
+    $fs = [System.IO.File]::OpenRead($corePath)
+    try {
+        $pe = New-Object System.Reflection.PortableExecutable.PEReader($fs)
+        try {
+            $md = [System.Reflection.Metadata.PEReaderExtensions]::GetMetadataReader($pe)
+            foreach ($handle in $md.AssemblyReferences) {
+                $ref = $md.GetAssemblyReference($handle)
+                if ($md.GetString($ref.Name) -eq 'WinRT.Runtime') {
+                    $coreWinRt = $ref.Version
+                    break
+                }
+            }
+        } finally { $pe.Dispose() }
+    } finally { $fs.Dispose() }
+}
+Write-Host "::notice::WinRT.Runtime shipped=$shippedWinRt, SimpleScan.Core references=$coreWinRt ($Language/$Theme)"
+if ($coreWinRt -and ($shippedWinRt -lt $coreWinRt)) {
+    Write-Host "::error::WinRT.Runtime mismatch: shipped $shippedWinRt < SimpleScan.Core reference $coreWinRt"
+    exit 1
 }
 
 $ExercisePages = (-not $SkipPages) -and [string]::IsNullOrWhiteSpace($ScreenshotPath)
@@ -104,6 +121,8 @@ function Assert-Alive($process, [string]$step) {
 function Click-Control($window, $process, [string]$idOrName, [int]$waitMs = 700) {
     $element = Find-Control $window $idOrName
     if ($null -eq $element) { throw "The '$idOrName' control was not found." }
+    $invoke = $null
+    $toggle = $null
     if ($element.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern, [ref]$invoke)) {
         $invoke.Invoke()
     } elseif ($element.TryGetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern, [ref]$toggle)) {
@@ -146,7 +165,7 @@ try {
         Click-Control $window $process 'ZoomOutButton' 600
         Click-Control $window $process 'FitButton' 600
         Click-Control $window $process 'DeletePageButton' 800
-        Write-Host "Workspace toolbar buttons exercised cleanly ($Language, $Theme)."
+        Write-Host "::notice::Workspace toolbar buttons exercised cleanly ($Language, $Theme)."
     }
 
     Click-Control $window $process 'SettingsButton' 3000
@@ -164,16 +183,18 @@ try {
     if (Test-Path $localLog) {
         $logText = Get-Content $localLog -Raw
         if ($logText -match 'WinRT\.Runtime|FileNotFoundException|UnhandledException|Demo page failed') {
-            Write-Host $logText
-            throw 'Errors were recorded in app.log during the smoke test.'
+            $excerpt = ($logText -replace "`r?`n", ' | ')
+            if ($excerpt.Length -gt 600) { $excerpt = $excerpt.Substring(0, 600) }
+            throw "Errors were recorded in app.log: $excerpt"
         }
     }
 
-    Write-Host "UI smoke test passed cleanly ($Language, $Theme)."
+    Write-Host "::notice::UI smoke test passed cleanly ($Language, $Theme)."
 }
 catch {
     $failed = $true
-    Write-Host "UI smoke test failed: $_"
+    $errMsg = $_.Exception.Message -replace "`r?`n", ' '
+    Write-Host "::error::UI smoke test failed ($Language, $Theme): $errMsg"
     foreach ($log in @((Join-Path $env:APPDATA 'SimpleScan\app.log'), $localLog)) {
         if (Test-Path $log) {
             Write-Host "--- $log ---"
