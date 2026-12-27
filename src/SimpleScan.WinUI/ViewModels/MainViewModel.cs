@@ -62,6 +62,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private bool _refreshingScanners;
     private bool _refreshPending;
     private int _capabilitiesVersion;
+    private bool _suppressPageCollectionNotifications;
 
     public ObservableCollection<ScannerDevice> Scanners { get; } = new();
 
@@ -502,8 +503,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
         Pages.CollectionChanged += (_, _) =>
         {
-            OnPropertyChanged(nameof(HasPages));
+            if (_suppressPageCollectionNotifications) return;
             RenumberPages();
+            OnPropertyChanged(nameof(HasPages));
         };
     }
 
@@ -1182,6 +1184,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
         int index = Pages.IndexOf(page);
         if (index < 0) return;
 
+        bool diag = Environment.GetEnvironmentVariable("SIMPLESCAN_DIAG") == "1";
+        if (diag) SimpleScan.WinUI.App.Log($"[Diag] DeletePage start: index={index}, count={Pages.Count}");
+
         // Move selection off the page before removing it so bound ListView/GridView selectors
         // never try to reconcile a removed active container during CollectionChanged.
         if (ReferenceEquals(SelectedPage, page))
@@ -1190,13 +1195,27 @@ public sealed class MainViewModel : INotifyPropertyChanged
             else SelectedPage = index + 1 < Pages.Count ? Pages[index + 1] : Pages[index - 1];
         }
 
-        Pages.RemoveAt(index);
+        if (diag) SimpleScan.WinUI.App.Log("[Diag] DeletePage before RemoveAt");
+        _suppressPageCollectionNotifications = true;
+        try
+        {
+            Pages.RemoveAt(index);
+        }
+        finally
+        {
+            _suppressPageCollectionNotifications = false;
+        }
+
+        if (diag) SimpleScan.WinUI.App.Log("[Diag] DeletePage after RemoveAt");
+        RenumberPages();
+        OnPropertyChanged(nameof(HasPages));
         _sessionStore.DeletePage(page.Model.ImageFilePath);
 
         if (Pages.Count == 0) SelectedPage = null;
         else if (SelectedPage == null) SelectedPage = index < Pages.Count ? Pages[index] : Pages[^1];
 
         StatusMessage = L("Page deleted.");
+        if (diag) SimpleScan.WinUI.App.Log($"[Diag] DeletePage done: count={Pages.Count}");
     }
 
     public void ClearAllPages()
@@ -1206,7 +1225,18 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
         SelectedPage = null;
         var removed = Pages.ToList();
-        Pages.Clear();
+
+        _suppressPageCollectionNotifications = true;
+        try
+        {
+            Pages.Clear();
+        }
+        finally
+        {
+            _suppressPageCollectionNotifications = false;
+        }
+
+        OnPropertyChanged(nameof(HasPages));
 
         foreach (var page in removed) _sessionStore.DeletePage(page.Model.ImageFilePath);
         if (PreviewPage != null)
