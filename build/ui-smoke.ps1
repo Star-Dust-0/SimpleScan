@@ -175,7 +175,6 @@ function Save-Screen([string]$path) {
         New-ItemProperty -Path $regPath -Name 'DumpCount' -Value 5 -PropertyType DWord -Force | Out-Null
     } catch { }
 
-    $env:SIMPLESCAN_DIAG = '1'
     $process = Start-Process $Exe -PassThru
     $failed = $false
 
@@ -187,7 +186,7 @@ function Save-Screen([string]$path) {
         if ($null -eq $window) { throw 'The SimpleScan window was not found.' }
 
         if ($ExercisePages) {
-            # Exercise every preview toolbar button on real loaded pages.
+            # Exercise every preview toolbar button on real loaded pages, including deleting both pages.
             Click-Control $window $process @('RotateRightButton') 1000
             Click-Control $window $process @('RotateLeftButton') 1000
             Click-Control $window $process @('BookletViewButton') 800
@@ -196,8 +195,8 @@ function Save-Screen([string]$path) {
             Click-Control $window $process @('ZoomInButton') 600
             Click-Control $window $process @('ZoomOutButton') 600
             Click-Control $window $process @('FitButton') 600
-            Click-Control $window $process @('DeletePageButton') 2000
-            Click-Control $window $process @('DeletePageButton') 1500
+            Click-Control $window $process @('DeletePageButton') 1200
+            Click-Control $window $process @('DeletePageButton') 1200
             Write-Host "::notice::Workspace toolbar buttons exercised cleanly ($Language, $Theme)."
         }
 

@@ -126,8 +126,10 @@ public sealed class PageViewModel : INotifyPropertyChanged
                 }
             };
 
-            // Disposed as soon as the image source has copied it: the native buffer is the largest
-            // thing a preview allocates, and it used to live until the next collection.
+            // Copy pixels synchronously into a WriteableBitmap before disposing the SoftwareBitmap.
+            // SoftwareBitmapSource keeps referencing the SoftwareBitmap for lazy GPU surface uploads
+            // (AsyncCopyToSurfaceTask), so disposing the SoftwareBitmap early triggers RO_E_CLOSED
+            // (0x80000013) and a native 0xC000027B fail-fast when switching views or pages.
             using var bitmap = await decoder.GetSoftwareBitmapAsync(
                 BitmapPixelFormat.Bgra8,
                 BitmapAlphaMode.Premultiplied,
@@ -135,8 +137,9 @@ public sealed class PageViewModel : INotifyPropertyChanged
                 ExifOrientationMode.IgnoreExifOrientation,
                 ColorManagementMode.ColorManageToSRgb);
 
-            var source = new SoftwareBitmapSource();
-            await source.SetBitmapAsync(bitmap);
+            var source = new WriteableBitmap(bitmap.PixelWidth, bitmap.PixelHeight);
+            bitmap.CopyToBuffer(source.PixelBuffer);
+            source.Invalidate();
             return source;
         }
         catch (Exception ex)
