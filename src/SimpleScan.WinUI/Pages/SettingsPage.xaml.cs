@@ -34,6 +34,8 @@ public sealed partial class SettingsPage : Page
     {
         base.OnNavigatedTo(e);
 
+        if (_vm != null) _vm.PropertyChanged -= OnViewModelPropertyChanged;
+
         if (e.Parameter is MainViewModel viewModel)
         {
             _vm = viewModel;
@@ -41,18 +43,22 @@ public sealed partial class SettingsPage : Page
             viewModel.PropertyChanged += OnViewModelPropertyChanged;
         }
 
+        SettingsOcrLanguageCombo.PlaceholderText = Loc.Get("OcrLanguage_Placeholder", "No OCR language installed");
+        NoScannersSavedText.Text = Loc.Get("Scanners_NoneSaved", "No scanners detected yet.");
+
         SyncControlsFromViewModel();
 
-        if (MainWindow.Instance != null)
+        var window = MainWindow.Instance;
+        if (window != null)
         {
-            MainWindow.Instance.UpdateStatusChanged += OnUpdateStatusChanged;
+            window.UpdateStatusChanged -= OnUpdateStatusChanged;
+            window.UpdateStatusChanged += OnUpdateStatusChanged;
         }
 
         VersionText.Text = $"SimpleScan {AppInfo.Version}";
 
         // An update found before this page opened stays on screen instead of being replaced by
         // "not checked yet".
-        var window = MainWindow.Instance;
         string? lastStatus = window?.LastUpdateStatus;
         if (!string.IsNullOrEmpty(lastStatus))
         {
@@ -93,6 +99,7 @@ public sealed partial class SettingsPage : Page
             ImageFormatCombo.SelectedIndex = string.Equals(VM.ImageFormat, "png", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
             JpegQualitySlider.Value = VM.JpegQuality;
             JpegQualityText.Text = $"{VM.JpegQuality}%";
+            NoScannersSavedText.Visibility = VM.ScannerSettings.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         }
         finally
         {
@@ -216,6 +223,7 @@ public sealed partial class SettingsPage : Page
         if (_loadingControls || VM == null) return;
         if (sender is ToggleSwitch { Tag: ScannerPreference preference } toggle)
         {
+            if (preference.Enabled == toggle.IsOn) return;
             VM.SetScannerEnabled(preference, toggle.IsOn);
         }
     }

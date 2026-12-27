@@ -11,9 +11,10 @@ public sealed class CompositeScannerService : IScannerService, IDisposable
 {
     private readonly WinRtScannerService _native = new();
     private readonly WiaScannerService _legacy = new();
+    private readonly object _nativeIdsLock = new();
     private readonly HashSet<string> _nativeIds = new(StringComparer.OrdinalIgnoreCase);
     private readonly SemaphoreSlim _discoveryGate = new(1, 1);
-    private bool _discovered;
+    private volatile bool _discovered;
 
     /// <summary>The stand-in device the screenshot job asks for, so the ready state can be photographed.</summary>
     private const string DemoScannerId = "demo-scanner";
@@ -37,10 +38,15 @@ public sealed class CompositeScannerService : IScannerService, IDisposable
 
         try
         {
-            foreach (var device in await _native.GetDevicesAsync())
+            var foundNative = await _native.GetDevicesAsync();
+            native.AddRange(foundNative);
+            lock (_nativeIdsLock)
             {
-                native.Add(device);
-                _nativeIds.Add(device.Id);
+                _nativeIds.Clear();
+                foreach (var device in foundNative)
+                {
+                    if (!string.IsNullOrWhiteSpace(device.Id)) _nativeIds.Add(device.Id);
+                }
             }
         }
         catch
@@ -110,7 +116,13 @@ public sealed class CompositeScannerService : IScannerService, IDisposable
     }
 
     private bool IsNative(string? deviceId)
-        => !string.IsNullOrWhiteSpace(deviceId) && _nativeIds.Contains(deviceId!);
+    {
+        if (string.IsNullOrWhiteSpace(deviceId)) return false;
+        lock (_nativeIdsLock)
+        {
+            return _nativeIds.Contains(deviceId!);
+        }
+    }
 
     /// <summary>
     /// Makes sure the native id list is known. Without it a scan would be sent to WIA for a device

@@ -516,4 +516,103 @@
   <data name="PageMenu_Delete.Text" xml:space="preserve">
     <value>حذف الصفحة</value>
   </data>
+  <data name="AutoOrient_Header" xml:space="preserve">
+    <value>ضبط الاتجاه تلقائيًا</value>
+  </data>
+  <data name="OcrSwitch_Header" xml:space="preserve">
+    <value>التعرف على النص (OCR)</value>
+  </data>
+  <data name="OcrLanguage_Placeholder" xml:space="preserve">
+    <value>لا توجد لغة OCR مثبتة</value>
+  </data>
+  <data name="OcrUnavailable_Text" xml:space="preserve">
+    <value>التعرف على النص غير متاح على هذا الجهاز.</value>
+  </data>
+  <data name="Scanners_NoneSaved" xml:space="preserve">
+    <value>لم يتم اكتشاف أي ماسح ضوئي بعد.</value>
+  </data>
+  <data name="Tooltip_Back" xml:space="preserve">
+    <value>رجوع</value>
+  </data>
+  <data name="Tooltip_Settings" xml:space="preserve">
+    <value>الإعدادات</value>
+  </data>
+  <data name="Tooltip_RefreshScanners" xml:space="preserve">
+    <value>البحث عن الماسحات مجددًا</value>
+  </data>
+  <data name="Tooltip_MoreScanOptions" xml:space="preserve">
+    <value>خيارات مسح إضافية</value>
+  </data>
+  <data name="Tooltip_CancelScan" xml:space="preserve">
+    <value>إيقاف انتظار هذا المسح</value>
+  </data>
+  <data name="Tooltip_RotateLeft" xml:space="preserve">
+    <value>تدوير لليسار</value>
+  </data>
+  <data name="Tooltip_RotateRight" xml:space="preserve">
+    <value>تدوير لليمين</value>
+  </data>
+  <data name="Tooltip_DeletePage" xml:space="preserve">
+    <value>حذف الصفحة</value>
+  </data>
+  <data name="Tooltip_SingleView" xml:space="preserve">
+    <value>صفحة واحدة</value>
+  </data>
+  <data name="Tooltip_BookletView" xml:space="preserve">
+    <value>صفحتان</value>
+  </data>
+  <data name="Tooltip_GridView" xml:space="preserve">
+    <value>شبكة الصفحات</value>
+  </data>
+  <data name="Tooltip_ZoomOut" xml:space="preserve">
+    <value>تصغير</value>
+  </data>
+  <data name="Tooltip_ZoomIn" xml:space="preserve">
+    <value>تكبير</value>
+  </data>
+  <data name="Tooltip_FitWindow" xml:space="preserve">
+    <value>ملاءمة النافذة</value>
+  </data>
+  <data name="Tooltip_ClearAll" xml:space="preserve">
+    <value>إزالة كل الصفحات من هذا المستند</value>
+  </data>
+  <data name="Tooltip_AddPage" xml:space="preserve">
+    <value>مسح صفحة أخرى</value>
+  </data>
+  <data name="Status_PageCountOne" xml:space="preserve">
+    <value>صفحة واحدة</value>
+  </data>
+  <data name="Status_PageCountTwo" xml:space="preserve">
+    <value>صفحتان</value>
+  </data>
+  <data name="Status_PageCountMany" xml:space="preserve">
+    <value>{0} صفحة</value>
+  </data>
+  <data name="Dialog_OneImageSavedTo" xml:space="preserve">
+    <value>تم حفظ صورة واحدة في:</value>
+  </data>
+  <data name="Dialog_ManyImagesSavedTo" xml:space="preserve">
+    <value>تم حفظ {0} صور في:</value>
+  </data>
+  <data name="Status_ScannerTimeout" xml:space="preserve">
+    <value>توقّف الماسح عن الاستجابة. تأكد أنه يعمل ومتصل ثم حاول مجددًا.</value>
+  </data>
+  <data name="Status_OcrRunning" xml:space="preserve">
+    <value>جارٍ التعرف على النص باستخدام OCR في ويندوز...</value>
+  </data>
+  <data name="Status_OcrRunningPage" xml:space="preserve">
+    <value>جارٍ التعرف على النص في الصفحة {0} باستخدام OCR في ويندوز...</value>
+  </data>
+  <data name="Status_OcrSkipped" xml:space="preserve">
+    <value>تم تخطي التعرف على النص: </value>
+  </data>
+  <data name="Status_PageRotated" xml:space="preserve">
+    <value>تم تدوير الصفحة {0}.</value>
+  </data>
+  <data name="Status_PageRotatedOcr" xml:space="preserve">
+    <value>تم تدوير الصفحة {0} مع الاحتفاظ بالنص المتعرَّف عليه.</value>
+  </data>
+  <data name="Status_PdfSaved" xml:space="preserve">
+    <value>تم حفظ PDF: {0}</value>
+  </data>
 </root>

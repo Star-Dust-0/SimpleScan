@@ -58,12 +58,17 @@ public partial class App : Application
         }
     }
 
+    private static readonly object LogLock = new();
+
     public static void Log(string message)
     {
         try
         {
-            Directory.CreateDirectory(LogFolder);
-            File.AppendAllText(LogFile, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}] {message}\r\n");
+            lock (LogLock)
+            {
+                Directory.CreateDirectory(LogFolder);
+                File.AppendAllText(LogFile, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}] {message}\r\n");
+            }
         }
         catch
         {

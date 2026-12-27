@@ -9,6 +9,9 @@ public class SettingsService
     /// <summary>The resolutions the app offers when a scanner does not report its own.</summary>
     public static readonly int[] StandardDpi = { 150, 200, 300, 600 };
 
+    /// <summary>Resolutions any supported scanner may report, including 1200 DPI flatbeds.</summary>
+    private static readonly int[] AllowedDpi = { 150, 200, 300, 600, 1200 };
+
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         WriteIndented = true
@@ -40,7 +43,7 @@ public class SettingsService
     /// </summary>
     public static void Validate(ScanSettings settings)
     {
-        if (!StandardDpi.Contains(settings.Dpi)) settings.Dpi = 300;
+        if (!AllowedDpi.Contains(settings.Dpi)) settings.Dpi = 300;
 
         if (!Enum.IsDefined(typeof(ScanColorMode), settings.ColorMode)) settings.ColorMode = ScanColorMode.Color;
         if (!Enum.IsDefined(typeof(DocumentSource), settings.Source)) settings.Source = DocumentSource.Flatbed;

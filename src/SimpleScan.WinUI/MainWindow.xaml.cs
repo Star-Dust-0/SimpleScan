@@ -29,6 +29,7 @@ namespace SimpleScan.WinUI;
 public sealed partial class MainWindow : Window
 {
     private readonly IntPtr _hwnd;
+    private readonly CompositeScannerService _scannerService;
     private readonly TaskbarProgress _taskbar;
     private readonly DispatcherTimer _updateTimer = new();
     private UpdateCheckResult? _availableUpdate;
@@ -58,9 +59,10 @@ public sealed partial class MainWindow : Window
 
         Title = "SimpleScan";
         _hwnd = WindowNative.GetWindowHandle(this);
+        _scannerService = new CompositeScannerService();
 
         VM = new MainViewModel(
-            new CompositeScannerService(),
+            _scannerService,
             new WindowsOcrService(),
             new PdfExportService(),
             new ImageExportService(),
@@ -71,6 +73,9 @@ public sealed partial class MainWindow : Window
         RootGrid.FlowDirection = Loc.Direction;
         VM.UiDispatch = action => DispatcherQueue.TryEnqueue(() => action());
         _taskbar = new TaskbarProgress(_hwnd);
+
+        ToolTipService.SetToolTip(BackButton, Loc.Get("Tooltip_Back", "Back"));
+        ToolTipService.SetToolTip(SettingsButton, Loc.Get("Tooltip_Settings", "Settings"));
 
         ApplyBackdrop();
         ExtendsContentIntoTitleBar = true;
@@ -105,8 +110,10 @@ public sealed partial class MainWindow : Window
             _updateTimer.Stop();
             VM.FlushSettings();
             VM.Shutdown();
+            _scannerService.Dispose();
             _taskbar.Dispose();
             Notices.Raised -= OnNoticeRaised;
+            Instance = null;
             App.Log("Window closed.");
         };
 
@@ -125,6 +132,7 @@ public sealed partial class MainWindow : Window
         try
         {
             var titleBar = AppWindow.TitleBar;
+            titleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
             titleBar.ButtonBackgroundColor = Colors.Transparent;
             titleBar.ButtonInactiveBackgroundColor = Colors.Transparent;
             SyncTitleBarColors();
@@ -212,9 +220,9 @@ public sealed partial class MainWindow : Window
 
     private void OnFrameNavigated(object sender, NavigationEventArgs e)
     {
-        BackButton.Visibility = ContentFrame.CurrentSourcePageType == typeof(SettingsPage)
-            ? Visibility.Visible
-            : Visibility.Collapsed;
+        bool onSettings = ContentFrame.CurrentSourcePageType == typeof(SettingsPage);
+        BackButton.Visibility = onSettings ? Visibility.Visible : Visibility.Collapsed;
+        SettingsButton.Visibility = onSettings ? Visibility.Collapsed : Visibility.Visible;
 
         RootGrid.FlowDirection = Loc.Direction;
         ApplyTheme();
@@ -254,6 +262,11 @@ public sealed partial class MainWindow : Window
     {
         if (e.PropertyName == nameof(MainViewModel.Theme)) ApplyTheme();
         if (e.PropertyName == nameof(MainViewModel.Backdrop)) ApplyBackdrop();
+        if (e.PropertyName == nameof(MainViewModel.AutoCheckUpdates))
+        {
+            if (VM.AutoCheckUpdates && !_updateTimer.IsEnabled) _updateTimer.Start();
+            else if (!VM.AutoCheckUpdates && _updateTimer.IsEnabled) _updateTimer.Stop();
+        }
         UpdateVisualState();
     }
 
@@ -292,6 +305,12 @@ public sealed partial class MainWindow : Window
 
     public void ShowNotice(string message, InfoBarSeverity severity)
     {
+        if (!DispatcherQueue.HasThreadAccess)
+        {
+            DispatcherQueue.TryEnqueue(() => ShowNotice(message, severity));
+            return;
+        }
+
         NoticeBar.Message = message;
         NoticeBar.Severity = severity;
         NoticeBar.Title = severity switch
@@ -307,6 +326,12 @@ public sealed partial class MainWindow : Window
 
     public void ClearNotice()
     {
+        if (!DispatcherQueue.HasThreadAccess)
+        {
+            DispatcherQueue.TryEnqueue(ClearNotice);
+            return;
+        }
+
         NoticeBar.IsOpen = false;
         NoticeBar.Visibility = Visibility.Collapsed;
     }

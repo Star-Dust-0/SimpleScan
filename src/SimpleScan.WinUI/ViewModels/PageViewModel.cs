@@ -91,8 +91,12 @@ public sealed class PageViewModel : INotifyPropertyChanged
     /// </summary>
     private async Task RefreshAsync()
     {
-        PreviewImage = await DecodeAsync(_model, PreviewDecodeWidth);
-        ThumbnailImage = await DecodeAsync(_model, ThumbnailDecodeWidth);
+        var preview = await DecodeAsync(_model, PreviewDecodeWidth);
+        var thumbnail = await DecodeAsync(_model, ThumbnailDecodeWidth);
+
+        if (preview != null) PreviewImage = preview;
+        if (thumbnail != null) ThumbnailImage = thumbnail;
+
         OnPropertyChanged(nameof(RotationDegrees));
     }
 

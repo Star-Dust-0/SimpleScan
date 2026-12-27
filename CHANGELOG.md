@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.1.0
+
+- **Fixed: crashes when using preview toolbar controls, OCR, and Release-mode page collections.** Removed the stale `WindowsSdkPackageVersion` pin (`10.0.19041.41`) that caused `SimpleScan.WinUI` to ship an older `WinRT.Runtime` than `SimpleScan.Core` (`2.2.0.0`), breaking Windows OCR, WinRT scanning, auto-orient, and triggering Release-mode WinUI 3 `ObservableCollection` crashes. CI now verifies `WinRT.Runtime` version alignment and exercises every toolbar button on real loaded pages.
+- **Fixed: broken and reversed rotation icons.** Added `RenderTransformOrigin="0.5,0.5"` and aligned the rotate-left (counter-clockwise) and rotate-right (clockwise) icons so they sit cleanly centered in their 32×32 buttons with accurate directions.
+- **Fixed: page Grid view stability and usability.** Replaced the plain `ItemsControl` + `ItemsWrapGrid` (an unsupported WinUI 3 pairing that lacked scrolling and could crash on collection updates) with a native `GridView` featuring selection highlight, scrolling, right-click page actions, and double-click to open a page in Single view. Empty state now stays visible when switching to Grid view with no pages.
+- **Fixed: zoom toolbar and preview fitting.** The zoom percentage now initializes to `100%` instead of leaving an empty gap, zoom buttons disable cleanly in Grid view and empty state, and pages fit cleanly inside the preview viewport at 100% before zooming.
+- **Fixed: printing and sharing native interop.** Corrected `StartDocW`'s x64 return type, replaced `Marshal.FreeHGlobal` with Win32 `GlobalFree` for `PRINTDLGW` handles, enabled `HALFTONE` scaling for sharper printed text, ensured print session cleanup on errors, and released the COM pointer in `NativeShell.ShareFile`.
+- **Fixed: subtle state and workflow bugs.** Switching scanners now refreshes device capabilities immediately, scanner refresh events are coalesced safely, the Cancel button properly re-enables for subsequent scans, 1200 DPI survives restarts, `Status_PagesScanned` passes both count and DPI, keyboard shortcuts respect busy/empty state, and Settings scanner toggles no longer fire spurious writes when expanding the list.
+- **WinUI 3 Fluent Design polish.** Unified card surfaces (`CardBackgroundFillColorDefaultBrush`) across the command bar, preview pane, booklet second page, page strip, and Settings cards; added Fluent icons and full-width alignment to Settings cards; separated interactive title bar buttons from the window drag region with Tall title bar alignment; and localized tooltips, pluralized page counts ("1 page" / "صفحة واحدة"), and status messages in both English and Arabic.
+
 ## 2.0.2
 
 - **Fixed: Settings crashed the app.** Two things in that page failed as it was built: the JPEG quality slider pushed its value to its own minimum while the label beside it did not exist yet, and fourteen card headings carried a dot in their resource id, which Windows does not accept. The page opens now, in English and in Arabic, and the test build opens it and leaves it on every run so this cannot come back quietly.

@@ -76,7 +76,17 @@ internal static class NativeShell
 
             Guid iid = DataTransferManagerIid;
             IntPtr managerPointer = interop.GetForWindow(hwnd, ref iid);
-            var manager = WinRT.MarshalInterface<DataTransferManager>.FromAbi(managerPointer);
+            if (managerPointer == IntPtr.Zero) return false;
+
+            DataTransferManager manager;
+            try
+            {
+                manager = WinRT.MarshalInterface<DataTransferManager>.FromAbi(managerPointer);
+            }
+            finally
+            {
+                Marshal.Release(managerPointer);
+            }
 
             // One handler at a time: without this the previous share's handler stayed attached and
             // fired again on the next share, attaching the old file too.

@@ -516,4 +516,103 @@
   <data name="PageMenu_Delete.Text" xml:space="preserve">
     <value>Delete page</value>
   </data>
+  <data name="AutoOrient_Header" xml:space="preserve">
+    <value>Auto orient</value>
+  </data>
+  <data name="OcrSwitch_Header" xml:space="preserve">
+    <value>Recognize text (OCR)</value>
+  </data>
+  <data name="OcrLanguage_Placeholder" xml:space="preserve">
+    <value>No OCR language installed</value>
+  </data>
+  <data name="OcrUnavailable_Text" xml:space="preserve">
+    <value>Windows OCR is not available on this PC.</value>
+  </data>
+  <data name="Scanners_NoneSaved" xml:space="preserve">
+    <value>No scanners detected yet.</value>
+  </data>
+  <data name="Tooltip_Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="Tooltip_Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Tooltip_RefreshScanners" xml:space="preserve">
+    <value>Look for scanners again</value>
+  </data>
+  <data name="Tooltip_MoreScanOptions" xml:space="preserve">
+    <value>More scan options</value>
+  </data>
+  <data name="Tooltip_CancelScan" xml:space="preserve">
+    <value>Stop waiting for this scan</value>
+  </data>
+  <data name="Tooltip_RotateLeft" xml:space="preserve">
+    <value>Rotate left</value>
+  </data>
+  <data name="Tooltip_RotateRight" xml:space="preserve">
+    <value>Rotate right</value>
+  </data>
+  <data name="Tooltip_DeletePage" xml:space="preserve">
+    <value>Delete page</value>
+  </data>
+  <data name="Tooltip_SingleView" xml:space="preserve">
+    <value>Single page</value>
+  </data>
+  <data name="Tooltip_BookletView" xml:space="preserve">
+    <value>Two pages</value>
+  </data>
+  <data name="Tooltip_GridView" xml:space="preserve">
+    <value>Page grid</value>
+  </data>
+  <data name="Tooltip_ZoomOut" xml:space="preserve">
+    <value>Zoom out</value>
+  </data>
+  <data name="Tooltip_ZoomIn" xml:space="preserve">
+    <value>Zoom in</value>
+  </data>
+  <data name="Tooltip_FitWindow" xml:space="preserve">
+    <value>Fit to window</value>
+  </data>
+  <data name="Tooltip_ClearAll" xml:space="preserve">
+    <value>Remove every page from this document</value>
+  </data>
+  <data name="Tooltip_AddPage" xml:space="preserve">
+    <value>Scan another page</value>
+  </data>
+  <data name="Status_PageCountOne" xml:space="preserve">
+    <value>1 page</value>
+  </data>
+  <data name="Status_PageCountTwo" xml:space="preserve">
+    <value>2 pages</value>
+  </data>
+  <data name="Status_PageCountMany" xml:space="preserve">
+    <value>{0} pages</value>
+  </data>
+  <data name="Dialog_OneImageSavedTo" xml:space="preserve">
+    <value>1 image saved to:</value>
+  </data>
+  <data name="Dialog_ManyImagesSavedTo" xml:space="preserve">
+    <value>{0} images saved to:</value>
+  </data>
+  <data name="Status_ScannerTimeout" xml:space="preserve">
+    <value>The scanner stopped responding. Check that it is switched on and connected, then try again.</value>
+  </data>
+  <data name="Status_OcrRunning" xml:space="preserve">
+    <value>Recognizing text with Windows OCR...</value>
+  </data>
+  <data name="Status_OcrRunningPage" xml:space="preserve">
+    <value>Recognizing text on page {0} with Windows OCR...</value>
+  </data>
+  <data name="Status_OcrSkipped" xml:space="preserve">
+    <value>Text recognition was skipped: </value>
+  </data>
+  <data name="Status_PageRotated" xml:space="preserve">
+    <value>Page {0} rotated.</value>
+  </data>
+  <data name="Status_PageRotatedOcr" xml:space="preserve">
+    <value>Page {0} rotated. Its recognized text is kept.</value>
+  </data>
+  <data name="Status_PdfSaved" xml:space="preserve">
+    <value>PDF saved: {0}</value>
+  </data>
 </root>
